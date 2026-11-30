@@ -62,10 +62,10 @@ const StockVideoBeat: React.FC<{ beat: Beat }> = ({ beat }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const maskReveal = interpolate(frame, [0, 15], [50, 0], { extrapolateRight: 'clamp' });
+  const maskReveal = Math.max(0, 45 - frame * 2.5);
   const zoom = interpolate(frame, [0, beat.durationInFrames], [1.0, 1.15]);
   const textPop = spring({ frame: frame - 8, fps, config: { damping: 14 } });
-  const textScale = interpolate(textPop, [0, 1], [0.9, 1]);
+  const textScale = 0.9 + textPop * 0.1;
 
   return (
     <AbsoluteFill style={{ clipPath: `inset(${maskReveal}% 0% ${maskReveal}% 0%)` }}>
@@ -176,9 +176,7 @@ const ExplainerGraphBeat: React.FC<{ beat: Beat }> = ({ beat }) => {
   const frame = useCurrentFrame();
   const svgRef = useRef<SVGSVGElement | null>(null);
   const labels = beat.labels || ['Step 1', 'Step 2', 'Step 3'];
-  const boxes =;
-
-  const progress = interpolate(frame, [0, 45], [0, 1], { extrapolateRight: 'clamp' });
+  const progress = Math.min(1, frame / 45);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -186,7 +184,8 @@ const ExplainerGraphBeat: React.FC<{ beat: Beat }> = ({ beat }) => {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     const rc = rough.svg(svg);
 
-    boxes.forEach((x, i) => {
+    for (let i = 0; i < 3; i++) {
+      const x = 220 + i * 570;
       if (progress > i * 0.25) {
         svg.appendChild(
           rc.rectangle(x, 420, 340, 180, {
@@ -199,11 +198,11 @@ const ExplainerGraphBeat: React.FC<{ beat: Beat }> = ({ beat }) => {
         );
       }
       if (i < 2 && progress > (i + 1) * 0.35) {
-        svg.appendChild(rc.line(x + 355, 510, x + 535, 510, { stroke: '#38BDF8', strokeWidth: 5 }));
-        svg.appendChild(rc.line(x + 515, 490, x + 535, 510, { stroke: '#38BDF8', strokeWidth: 5 }));
-        svg.appendChild(rc.line(x + 515, 530, x + 535, 510, { stroke: '#38BDF8', strokeWidth: 5 }));
+        svg.appendChild(rc.line(x + 355, 510, x + 555, 510, { stroke: '#38BDF8', strokeWidth: 5 }));
+        svg.appendChild(rc.line(x + 535, 490, x + 555, 510, { stroke: '#38BDF8', strokeWidth: 5 }));
+        svg.appendChild(rc.line(x + 535, 530, x + 555, 510, { stroke: '#38BDF8', strokeWidth: 5 }));
       }
-    });
+    }
   }, [progress]);
 
   return (
@@ -230,12 +229,12 @@ const ExplainerGraphBeat: React.FC<{ beat: Beat }> = ({ beat }) => {
         {beat.headline}
       </h2>
       <svg ref={svgRef} width={1920} height={1080} style={{ position: 'absolute' }} />
-      {boxes.map((x, i) => (
+      {[0, 1, 2].map((i) => (
         <div
           key={i}
           style={{
             position: 'absolute',
-            left: x,
+            left: 220 + i * 570,
             top: 420,
             width: 340,
             height: 180,
@@ -248,7 +247,7 @@ const ExplainerGraphBeat: React.FC<{ beat: Beat }> = ({ beat }) => {
             fontWeight: 800,
             textAlign: 'center',
             padding: 20,
-            opacity: interpolate(frame, [10 + i * 12, 22 + i * 12], [0, 1], { extrapolateRight: 'clamp' }),
+            opacity: Math.min(1, Math.max(0, (frame - (10 + i * 12)) / 12)),
           }}
         >
           {labels[i]}
@@ -261,11 +260,7 @@ const ExplainerGraphBeat: React.FC<{ beat: Beat }> = ({ beat }) => {
 const NewspaperProofBeat: React.FC<{ beat: Beat }> = ({ beat }) => {
   const frame = useCurrentFrame();
   const zoom = interpolate(frame, [0, beat.durationInFrames], [0.95, 1.12]);
-  const marker = interpolate(frame, [15, 55], [0, 100], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-    easing: Easing.out(Easing.cubic),
-  });
+  const marker = Math.min(100, Math.max(0, ((frame - 15) / 35) * 100));
 
   const text = beat.articleText || '';
   const target = beat.highlightText || '';
