@@ -54,9 +54,7 @@ jobs:
           EOF
           python3 make_audio.py
 
-          # Subtle Mechanical & Camera Foley SFX (No Harsh Beeps)
           ffmpeg -y -f lavfi -i "anoisesrc=c=pink:d=0.4" -af "bandpass=f=500:w=250,afade=t=in:st=0:d=0.15,afade=t=out:st=0.2:d=0.2,volume=0.28" public/swoosh.mp3
-          ffmpeg -y -f lavfi -i "sine=f=180:d=0.06" -af "afade=t=out:st=0.01:d=0.05,volume=0.22" public/tick.mp3
           ffmpeg -y -f lavfi -i "sine=f=95:d=60" -af "lowpass=f=140,volume=0.05" public/room_tone.mp3
 
           cat << 'EOF' > src/index.ts
@@ -72,7 +70,6 @@ jobs:
           } from 'remotion';
           import captions from './captions.json';
 
-          // 1. Masked Text Reveal (Curtain Wipe via clipPath - Nothing pops suddenly)
           const MaskedReveal: React.FC<{
             children: React.ReactNode;
             delay?: number;
@@ -96,12 +93,11 @@ jobs:
             );
           };
 
-          // 2. Real-Time SVG Pen Highlighter & Line Draw
           const LiveHighlighter: React.FC<{ delay?: number; width?: number; color?: string }> = ({
             delay = 0, width = 420, color = '#D97706'
           }) => {
             const frame = useCurrentFrame();
-            const draw = interpolate(frame - delay, [0, 22], [width, 0], {
+            const draw = interpolate(frame - delay, [0, 35], [width, 0], {
               extrapolateLeft: 'clamp',
               extrapolateRight: 'clamp',
               easing: Easing.out(Easing.cubic)
@@ -118,16 +114,15 @@ jobs:
             );
           };
 
-          // 3. Real-Time Animated SVG Growth Curve (Draws itself frame by frame)
           const LiveChartNode: React.FC = () => {
             const frame = useCurrentFrame();
             const pathLen = 900;
-            const dashOffset = interpolate(frame, [0, 120], [pathLen, 0], {
+            const dashOffset = interpolate(frame, [15, 130], [pathLen, 0], {
               extrapolateLeft: 'clamp',
               extrapolateRight: 'clamp',
               easing: Easing.inOut(Easing.ease)
             });
-            const counter = Math.round(interpolate(frame, [0, 120], [1, 1000], {
+            const counter = Math.round(interpolate(frame, [15, 130], [1, 100], {
               extrapolateLeft: 'clamp',
               extrapolateRight: 'clamp'
             }));
@@ -153,7 +148,6 @@ jobs:
               </div>
             );
           };
-          // 4. Minimal Masked Captions (Smooth Slide-Up, No Ugly Boxes)
           const SmoothCaptions: React.FC = () => {
             const frame = useCurrentFrame();
             const { fps } = useVideoConfig();
@@ -177,8 +171,7 @@ jobs:
                       fontWeight: 800,
                       color: isCurrent ? '#F59E0B' : '#F4F4F5',
                       opacity: isCurrent ? 1 : 0.72,
-                      transform: `translateY(${isCurrent ? -6 : 0}px)`,
-                      transition: 'transform 0.12s ease, color 0.12s ease'
+                      transform: `translateY(${isCurrent ? -6 : 0}px)`
                     }}>
                       {w.text}
                     </span>
@@ -192,7 +185,6 @@ jobs:
             const frame = useCurrentFrame();
             const { durationInFrames } = useVideoConfig();
 
-            // Continuous Keyframe Camera Movement across a Single Giant Canvas (No Hard Cuts!)
             const camX = interpolate(
               frame,
 ,
@@ -202,7 +194,8 @@ jobs:
             const camScale = interpolate(
               frame,
 ,
-              [1.0, 1.06, 0.96, 1.05, 0.97, 1.06, 0.96, 1.05, 0.98, 1.04]
+              [1.0, 1.05, 0.96, 1.04, 1.05, 0.96, 1.04, 1.05, 0.96, 1.04],
+              { extrapolateRight: 'clamp' }
             );
             const progress = (frame / durationInFrames) * 100;
 
@@ -211,13 +204,11 @@ jobs:
                 <Audio src={staticFile('voice.mp3')} />
                 <Audio src={staticFile('room_tone.mp3')} />
 
-                {/* Subtle Mechanical Swoosh on Camera Pan Keyframes */}
                 <Sequence from={320}><Audio src={staticFile('swoosh.mp3')} /></Sequence>
                 <Sequence from={720}><Audio src={staticFile('swoosh.mp3')} /></Sequence>
                 <Sequence from={1140}><Audio src={staticFile('swoosh.mp3')} /></Sequence>
                 <Sequence from={1500}><Audio src={staticFile('swoosh.mp3')} /></Sequence>
 
-                {/* Subtle Texture Dot-Grid Paper Background that moves with Parallax */}
                 <div style={{
                   position: 'absolute', width: '600%', height: '100%',
                   backgroundImage: 'radial-gradient(#27272A 2px, transparent 2px)',
@@ -225,7 +216,6 @@ jobs:
                   transform: `translateX(${camX * 0.4}px)`
                 }} />
 
-                {/* Single Continuous 5400px Wide Motion Canvas */}
                 <div style={{
                   display: 'flex',
                   width: 5400,
@@ -233,7 +223,6 @@ jobs:
                   transform: `translateX(${camX}px) scale(${camScale})`,
                   transformOrigin: 'center center'
                 }}>
-                  {/* Node 1 (0s - 12s): Masked Title + Real-Time Pen Highlighter */}
                   <div style={{ width: 1080, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 90px' }}>
                     <MaskedReveal delay={10} direction="left">
                       <div style={{ color: '#A1A1AA', fontSize: 30, fontWeight: 700, letterSpacing: 4 }}>THE SHIFT</div>
@@ -251,7 +240,6 @@ jobs:
                     </MaskedReveal>
                   </div>
 
-                  {/* Node 2 (12s - 25s): Live Self-Drawing SVG Curve */}
                   <div style={{ width: 1080, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
                     <Sequence from={350} layout="none">
                       <MaskedReveal delay={0}>
@@ -263,7 +251,6 @@ jobs:
                     </Sequence>
                   </div>
 
-                  {/* Node 3 (25s - 39s): Masked Split Comparison */}
                   <div style={{ width: 1080, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 90px', gap: 50 }}>
                     <Sequence from={750} layout="none">
                       <MaskedReveal delay={10} direction="left">
@@ -281,7 +268,6 @@ jobs:
                     </Sequence>
                   </div>
 
-                  {/* Node 4 (39s - 51s): Masked Editorial Question */}
                   <div style={{ width: 1080, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 90px' }}>
                     <Sequence from={1170} layout="none">
                       <MaskedReveal delay={10}>
@@ -295,7 +281,6 @@ jobs:
                     </Sequence>
                   </div>
 
-                  {/* Node 5 (51s - 60s): Clean Finale Reveal */}
                   <div style={{ width: 1080, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '0 80px', textAlign: 'center' }}>
                     <Sequence from={1530} layout="none">
                       <MaskedReveal delay={10}>
@@ -308,7 +293,6 @@ jobs:
                   </div>
                 </div>
 
-                {/* Realistic Film Vignette & Light Overlay */}
                 <div style={{
                   position: 'absolute', inset: 0, pointerEvents: 'none',
                   background: 'radial-gradient(circle at 50% 40%, rgba(245,158,11,0.06), rgba(0,0,0,0.72) 100%)'
