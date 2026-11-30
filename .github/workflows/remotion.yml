@@ -6,52 +6,153 @@ jobs:
   render:
     runs-on: ubuntu-latest
     steps:
-      - name: Setup & Render Remotion Pro Sample
+      - name: Setup Voice & Remotion
         run: |
+          pip install edge-tts
           mkdir my-video && cd my-video
           npm init -y
           npm install --save-exact remotion @remotion/cli react react-dom
-          mkdir src
+          mkdir -p src public
+          edge-tts --voice hi-IN-MadhurNeural --rate="+6%" --text "Swagat hai aapke AI Studio mein. Dekhiye Remotion kya kar sakta hai. Live animated data charts aur badhte hue numbers. Split screen comparison aur 3D glass cards. Bolti hui aawaz ke saath naachte audio waveforms. Yeh sab kuch bina kisi mehenge editor ke, sirf aapke robot ke dimaag se." --write-media public/voice.mp3
+
           cat << 'EOF' > src/index.ts
           import { registerRoot } from 'remotion';
-          import { MyComp } from './Video';
-          registerRoot(MyComp);
+          import { RootVideo } from './Video';
+          registerRoot(RootVideo);
           EOF
+
           cat << 'EOF' > src/Video.tsx
           import React from 'react';
-          import { Composition, AbsoluteFill, useCurrentFrame, useVideoConfig, spring, interpolate } from 'remotion';
+          import { Composition, AbsoluteFill, Sequence, Audio, staticFile, useCurrentFrame, useVideoConfig, spring, interpolate } from 'remotion';
 
-          const Scene: React.FC = () => {
+          const Scene1: React.FC = () => {
             const frame = useCurrentFrame();
             const { fps } = useVideoConfig();
-            const scale = spring({ frame, fps, config: { damping: 12, stiffness: 120 } });
-            const opacity = interpolate(frame, [0, 20], [0, 1], { extrapolateRight: 'clamp' });
-            const barWidth = interpolate(frame, [15, 75], [0, 800], { extrapolateRight: 'clamp' });
-
+            const scale = spring({ frame, fps, config: { damping: 10, stiffness: 100 } });
+            const rot = interpolate(frame, [0, 60], [-6, 0], { extrapolateRight: 'clamp' });
             return (
-              <AbsoluteFill style={{ backgroundColor: '#050811', justifyContent: 'center', alignItems: 'center', fontFamily: 'sans-serif' }}>
-                <div style={{ transform: `scale(${scale})`, opacity, textAlign: 'center' }}>
-                  <div style={{ color: '#00F0FF', fontSize: 32, letterSpacing: 8, fontWeight: 'bold', marginBottom: 20 }}>
-                    REMOTION PRO ENGINE
-                  </div>
-                  <div style={{ color: 'white', fontSize: 90, fontWeight: 900, textShadow: '0 0 40px rgba(0,240,255,0.6)' }}>
-                    60 FPS MOTION
-                  </div>
-                  <div style={{ width: 800, height: 14, backgroundColor: '#1e293b', borderRadius: 10, margin: '40px auto 0', overflow: 'hidden' }}>
-                    <div style={{ width: barWidth, height: '100%', background: 'linear-gradient(90deg, #00F0FF, #FF2A6D)' }} />
-                  </div>
+              <AbsoluteFill style={{ backgroundColor: '#040711', justifyContent: 'center', alignItems: 'center', fontFamily: 'sans-serif', overflow: 'hidden' }}>
+                <div style={{ position: 'absolute', width: '200%', height: '200%', backgroundImage: 'linear-gradient(rgba(0,240,255,0.12) 2px, transparent 2px), linear-gradient(90deg, rgba(0,240,255,0.12) 2px, transparent 2px)', backgroundSize: '80px 80px', transform: `perspective(600px) rotateX(45deg) translateY(${frame * 2}px)` }} />
+                <div style={{ transform: `scale(${scale}) rotate(${rot}deg)`, textAlign: 'center', zIndex: 2, padding: '50px 80px', border: '3px solid #00F0FF', borderRadius: 24, backgroundColor: 'rgba(5,10,25,0.85)', boxShadow: '0 0 60px rgba(0,240,255,0.4)' }}>
+                  <div style={{ color: '#00F0FF', fontSize: 30, letterSpacing: 10, fontWeight: 700 }}>AI MOTION ENGINE</div>
+                  <div style={{ color: 'white', fontSize: 95, fontWeight: 900, marginTop: 15 }}>PRO SHOWCASE</div>
+                  <div style={{ color: '#FF2A6D', fontSize: 34, fontWeight: 700, marginTop: 15 }}>1080P // SPRING PHYSICS // 3D</div>
                 </div>
               </AbsoluteFill>
             );
           };
 
-          export const MyComp: React.FC = () => (
-            <Composition id="ProDemo" component={Scene} durationInFrames={120} fps={30} width={1920} height={1080} />
+          const Scene2: React.FC = () => {
+            const frame = useCurrentFrame();
+            const { fps } = useVideoConfig();
+            const counter = Math.min(99.8, interpolate(frame, [0, 150], [0, 99.8], { extrapolateRight: 'clamp' })).toFixed(1);
+            const bars = [
+              { label: 'SPEED', val: 92, color: '#00F0FF' },
+              { label: 'QUALITY', val: 98, color: '#FF2A6D' },
+              { label: 'ACCURACY', val: 95, color: '#FFD700' },
+              { label: 'AUTOMATION', val: 100, color: '#00FF88' }
+            ];
+            return (
+              <AbsoluteFill style={{ backgroundColor: '#070B19', padding: 90, fontFamily: 'sans-serif', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div>
+                    <div style={{ color: '#00F0FF', fontSize: 28, letterSpacing: 6 }}>COMPLEX TASK 01</div>
+                    <div style={{ color: 'white', fontSize: 64, fontWeight: 900 }}>LIVE DATA & CHARTS</div>
+                  </div>
+                  <div style={{ color: '#00FF88', fontSize: 96, fontWeight: 900 }}>{counter}%</div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around', height: 550, borderBottom: '4px solid #334155', paddingBottom: 20 }}>
+                  {bars.map((b, i) => {
+                    const hProg = spring({ frame: frame - i * 8, fps, config: { damping: 12 } });
+                    return (
+                      <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 220 }}>
+                        <div style={{ color: 'white', fontSize: 32, fontWeight: 800, marginBottom: 15 }}>{Math.round(b.val * hProg)}%</div>
+                        <div style={{ width: 140, height: b.val * 4.5 * hProg, backgroundColor: b.color, borderRadius: '16px 16px 0 0' }} />
+                        <div style={{ color: '#94A3B8', fontSize: 26, fontWeight: 700, marginTop: 20 }}>{b.label}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </AbsoluteFill>
+            );
+          };
+          const Scene3: React.FC = () => {
+            const frame = useCurrentFrame();
+            const { fps } = useVideoConfig();
+            const leftX = interpolate(spring({ frame, fps }), [0, 1], [-800, 0]);
+            const rightX = interpolate(spring({ frame: frame - 10, fps }), [0, 1], [800, 0]);
+            return (
+              <AbsoluteFill style={{ backgroundColor: '#050811', flexDirection: 'row', fontFamily: 'sans-serif' }}>
+                <div style={{ flex: 1, backgroundColor: '#111827', justifyContent: 'center', alignItems: 'center', display: 'flex', flexDirection: 'column', borderRight: '4px solid #00F0FF', transform: `translateX(${leftX}px)` }}>
+                  <div style={{ color: '#EF4444', fontSize: 30, fontWeight: 800 }}>OLD METHOD</div>
+                  <div style={{ color: 'white', fontSize: 60, fontWeight: 900, marginTop: 20 }}>MANUAL EDITING</div>
+                  <div style={{ color: '#9CA3AF', fontSize: 30, marginTop: 20 }}>Slow • Expensive</div>
+                </div>
+                <div style={{ flex: 1, background: 'linear-gradient(135deg, #06182C, #1A0B2E)', justifyContent: 'center', alignItems: 'center', display: 'flex', flexDirection: 'column', transform: `translateX(${rightX}px)` }}>
+                  <div style={{ color: '#00F0FF', fontSize: 30, fontWeight: 800 }}>ROBOT STUDIO</div>
+                  <div style={{ color: 'white', fontSize: 60, fontWeight: 900, marginTop: 20 }}>AI REMOTION</div>
+                  <div style={{ color: '#00FF88', fontSize: 30, marginTop: 20 }}>Fast • Free • Unlimited</div>
+                </div>
+              </AbsoluteFill>
+            );
+          };
+
+          const Scene4: React.FC = () => {
+            const frame = useCurrentFrame();
+            const waves = Array.from({ length: 28 });
+            return (
+              <AbsoluteFill style={{ backgroundColor: '#040711', justifyContent: 'center', alignItems: 'center', fontFamily: 'sans-serif' }}>
+                <div style={{ color: '#FF2A6D', fontSize: 30, letterSpacing: 8, fontWeight: 800, marginBottom: 20 }}>AUDIO REACTIVE</div>
+                <div style={{ color: 'white', fontSize: 72, fontWeight: 900, marginBottom: 60 }}>VOICE WAVEFORM</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 16, height: 280 }}>
+                  {waves.map((_, i) => {
+                    const barH = 40 + Math.abs(Math.sin(frame * 0.25 + i * 0.5) * Math.cos(frame * 0.15 - i * 0.3)) * 220;
+                    return <div key={i} style={{ width: 22, height: barH, borderRadius: 12, background: i % 2 === 0 ? '#00F0FF' : '#FF2A6D' }} />;
+                  })}
+                </div>
+              </AbsoluteFill>
+            );
+          };
+
+          const Scene5: React.FC = () => {
+            const frame = useCurrentFrame();
+            const { fps } = useVideoConfig();
+            const pop = spring({ frame, fps, config: { damping: 10 } });
+            return (
+              <AbsoluteFill style={{ backgroundColor: '#050811', justifyContent: 'center', alignItems: 'center', fontFamily: 'sans-serif' }}>
+                <div style={{ transform: `scale(${pop})`, textAlign: 'center' }}>
+                  <div style={{ color: '#FFD700', fontSize: 34, letterSpacing: 8, fontWeight: 800 }}>READY FOR YOUR ROBOT</div>
+                  <div style={{ color: 'white', fontSize: 95, fontWeight: 900, marginTop: 20 }}>UNLIMITED CREATIVITY</div>
+                </div>
+              </AbsoluteFill>
+            );
+          };
+
+          const FullShowcase: React.FC = () => {
+            const frame = useCurrentFrame();
+            const { durationInFrames } = useVideoConfig();
+            const progress = (frame / durationInFrames) * 100;
+            return (
+              <AbsoluteFill style={{ backgroundColor: '#050811' }}>
+                <Audio src={staticFile('voice.mp3')} />
+                <Sequence from={0} durationInFrames={180}><Scene1 /></Sequence>
+                <Sequence from={180} durationInFrames={240}><Scene2 /></Sequence>
+                <Sequence from={420} durationInFrames={240}><Scene3 /></Sequence>
+                <Sequence from={660} durationInFrames={210}><Scene4 /></Sequence>
+                <Sequence from={870} durationInFrames={210}><Scene5 /></Sequence>
+                <div style={{ position: 'absolute', bottom: 0, left: 0, width: `${progress}%`, height: 14, background: 'linear-gradient(90deg, #00F0FF, #FF2A6D, #FFD700)' }} />
+              </AbsoluteFill>
+            );
+          };
+
+          export const RootVideo: React.FC = () => (
+            <Composition id="ProShowcase36s" component={FullShowcase} durationInFrames={1080} fps={30} width={1920} height={1080} />
           );
           EOF
-          npx remotion render src/index.ts ProDemo out/remotion_sample.mp4
-      - name: Download Sample Video
+
+          npx remotion render src/index.ts ProShowcase36s out/remotion_36s_showcase.mp4
+      - name: Download 36s Pro Showcase
         uses: actions/upload-artifact@v4
         with:
-          name: Remotion-Pro-Sample
-          path: my-video/out/remotion_sample.mp4
+          name: Remotion-36s-Showcase
+          path: my-video/out/remotion_36s_showcase.mp4
