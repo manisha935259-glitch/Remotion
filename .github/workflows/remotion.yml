@@ -8,7 +8,7 @@ jobs:
     steps:
       - name: Create Official Remotion Project
         run: |
-          npx --yes create-video@latest my-video --template blank
+          printf "my-video\n\n\n" | npx --yes create-video@latest -- --template helloworld
           cd my-video
           npm install
       - name: Render 1080p Motion Video
