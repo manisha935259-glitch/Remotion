@@ -1,0 +1,85 @@
+name: Render 3D Cinema Documentary
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render-3d-movie:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Remotion, Three.js & Audio Tools
+        run: |
+          pip install edge-tts
+          mkdir -p my-video/src my-video/public
+          cd my-video && npm init -y
+          npm install remotion @remotion/cli react react-dom three @types/three roughjs
+          npm install -D typescript @types/react
+
+      - name: Generate Voice, Cinema Soundtrack & Word Timings
+        run: |
+          python scripts/studio_audio.py
+
+      - name: Assemble Multi-File 3D Studio
+        run: |
+          cp src/Universe3D.tsx my-video/src/Universe3D.tsx
+          cp src/VoxGraphics.tsx my-video/src/VoxGraphics.tsx
+          cp src/MainDocumentary.tsx my-video/src/MainDocumentary.tsx
+
+          cat << 'EOF' > my-video/tsconfig.json
+          {
+            "compilerOptions": {
+              "target": "ES2022",
+              "module": "commonjs",
+              "jsx": "react-jsx",
+              "strict": false,
+              "esModuleInterop": true,
+              "resolveJsonModule": true,
+              "skipLibCheck": true
+            }
+          }
+          EOF
+
+          cat << 'EOF' > my-video/src/Root.tsx
+          import { Composition } from 'remotion';
+          import { MainDocumentary } from './MainDocumentary';
+          import studioData from '../public/studio_data.json';
+
+          export const RemotionRoot = () => {
+            const frames = Math.ceil((studioData.durationInSeconds || 180) * 30);
+            return (
+              <Composition
+                id="CinemaDoc3D"
+                component={MainDocumentary}
+                durationInFrames={frames}
+                fps={30}
+                width={1920}
+                height={1080}
+              />
+            );
+          };
+          EOF
+
+          cat << 'EOF' > my-video/src/index.ts
+          import { registerRoot } from 'remotion';
+          import { RemotionRoot } from './Root';
+          registerRoot(RemotionRoot);
+          EOF
+
+      - name: Render 1080p 3D WebGL Documentary
+        run: |
+          cd my-video
+          npx remotion render src/index.ts CinemaDoc3D out/blackhole-3d-cinema.mp4 --gl=swangle
+
+      - name: Upload Final 3D Cinema Video
+        uses: actions/upload-artifact@v4
+        with:
+          name: BlackHole-3D-Cinema-Documentary
+          path: my-video/out/blackhole-3d-cinema.mp4
