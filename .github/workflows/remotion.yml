@@ -1,0 +1,40 @@
+name: Render Pro Documentary Video
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Browser & FFmpeg Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2
+
+      - name: Install Packages
+        run: npm install
+
+      - name: Download Free HD Videos & Photos
+        run: node fetch_assets.js
+
+      - name: Render Master Video
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts DocumentaryVideo out/master_video.mp4 --concurrency=4
+
+      - name: Downloadable MP4 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dhruv-rathee-style-video
+          path: out/master_video.mp4
