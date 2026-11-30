@@ -31,7 +31,7 @@ jobs:
       - name: Render Master Video
         run: |
           mkdir -p out
-          npx remotion render src/index.ts DocumentaryVideo out/master_video.mp4 --concurrency=4
+          npx remotion render src/index.ts DocumentaryVideo out/master_video.mp4 --concurrency=2
 
       - name: Downloadable MP4 Artifact
         uses: actions/upload-artifact@v4
