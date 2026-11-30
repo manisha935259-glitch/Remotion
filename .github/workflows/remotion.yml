@@ -1,40 +1,43 @@
-name: Pro 60s 3D AI Reel Studio
+name: Realistic Editorial 60s Reel
 on:
   workflow_dispatch:
 
 jobs:
-  render-reel:
+  render-realistic-reel:
     runs-on: ubuntu-latest
     steps:
-      - name: Install System Dependencies
+      - name: Install Dependencies
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
-          pip install edge-tts
+          pip install edge-tts requests
 
-      - name: Build 60s 3D Vertical Reel
+      - name: Setup Assets & Audio
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: |
-          mkdir pro-reel && cd pro-reel
+          mkdir real-reel && cd real-reel
           npm init -y
           npm install --save-exact remotion @remotion/cli @remotion/media-utils react react-dom
           mkdir -p src public
 
-          cat << 'EOF' > make_audio.py
-          import asyncio, edge_tts, json
+          cat << 'EOF' > prepare_assets.py
+          import asyncio, edge_tts, json, os, requests
 
           TEXT = (
-              "Kya aap jaante hain, jo kaam pehle insaan ko karne mein tees saal lagte the, "
-              "aaj ek AI model use sirf tees second mein poora kar deta hai? "
-              "Iska raaz hai Neural Networks. Jaise hamare dimaag mein billions neurons hote hain, "
-              "waise hi AI laakhon data patterns ko ek saath padhkar seekhta hai. "
-              "Pehle coding, video editing, aur research ke liye badi teams chahiye hoti thi. "
-              "Lekin aaj, ek akela creator apne phone ya laptop se poora studio chala sakta hai. "
-              "Sawal yeh nahi hai ki AI aapki jagah lega ya nahi. "
-              "Asli sawal yeh hai ki kya aap AI ko apna hathiyar banana seekh rahe hain? "
-              "Abhi shuru karein, kyunki bhavishya unhi ka hai jo aaj seekhte hain."
+              "Ek minute ruko... aur zara is baat par gaur karo. "
+              "Jo kaam pehle ek insaan ko karne mein... poora tees saal lag jaate the, "
+              "aaj ek chhota sa AI system use sirf tees second mein khatam kar deta hai. "
+              "Aakhir yeh jaadu ho kaise raha hai? "
+              "Asal mein, yeh koi jaadu nahi... balki laakhon data patterns ki speed hai. "
+              "Purane waqt mein ek video ya software banane ke liye... poori team aur laakhon rupaye lagte the. "
+              "Lekin aaj... sirf ek akela insaan apne kamre mein baithkar... poora studio chala sakta hai. "
+              "Isliye asli sawal yeh nahi hai ki AI aapki naukri lega ya nahi. "
+              "Sawal yeh hai... ki kya aap is nayi taqat ko chalana seekh rahe hain? "
+              "Waqt kisi ka intezar nahi karta... shuruat aaj se hi karni hogi."
           )
 
-          async def main():
-              communicate = edge_tts.Communicate(TEXT, "hi-IN-MadhurNeural", rate="+4%")
+          async def make_voice():
+              communicate = edge_tts.Communicate(TEXT, "hi-IN-MadhurNeural", rate="+5%", pitch="-2Hz")
               subs = []
               with open("public/voice.mp3", "wb") as f:
                   async for chunk in communicate.stream():
@@ -49,12 +52,47 @@ jobs:
               with open("src/captions.json", "w") as f:
                   json.dump(subs, f, indent=2)
 
-          asyncio.run(main())
-          EOF
-          python3 make_audio.py
+          asyncio.run(make_voice())
 
-          ffmpeg -y -f lavfi -i "sine=f=55:d=2.5" -af "afade=t=in:st=0:d=0.1,afade=t=out:st=0.5:d=2.0,volume=0.35" public/sub_drop.mp3
-          ffmpeg -y -f lavfi -i "anoisesrc=c=pink:d=0.6" -af "bandpass=f=800:w=400,afade=t=in:st=0:d=0.25,afade=t=out:st=0.25:d=0.35,volume=0.45" public/whoosh.mp3
+          # Download 6 Real HD B-Roll Clips from Pixabay
+          key = os.environ.get("PIXABAY_API_KEY", "").strip()
+          queries = [
+              "clock time lapse",
+              "typing laptop dark",
+              "server room data",
+              "office team meeting",
+              "person working night",
+              "city night traffic"
+          ]
+          downloaded = 0
+          for i, q in enumerate(queries):
+              if not key:
+                  break
+              try:
+                  r = requests.get(
+                      "https://pixabay.com",
+                      params={"key": key, "q": q, "per_page": 3},
+                      timeout=15
+                  ).json()
+                  hits = r.get("hits", [])
+                  if hits:
+                      vid_url = hits["videos"]["medium"]["url"]
+                      vid_data = requests.get(vid_url, timeout=20).content
+                      with open(f"public/clip_{downloaded}.mp4", "wb") as vf:
+                          vf.write(vid_data)
+                      downloaded += 1
+              except Exception as e:
+                  print("Clip error:", e)
+
+          with open("src/media_count.json", "w") as f:
+              json.dump({"count": downloaded}, f)
+          EOF
+          python3 prepare_assets.py
+
+          # Realistic Sound Design: Subtle Pop + Soft Whoosh + Warm Ambient Drone
+          ffmpeg -y -f lavfi -i "sine=f=600:d=0.08" -af "afade=t=out:st=0.02:d=0.06,volume=0.25" public/pop.mp3
+          ffmpeg -y -f lavfi -i "anoisesrc=c=pink:d=0.35" -af "bandpass=f=650:w=300,afade=t=in:st=0:d=0.12,afade=t=out:st=0.15:d=0.2,volume=0.3" public/whoosh.mp3
+          ffmpeg -y -f lavfi -i "sine=f=110:d=60" -af "lowpass=f=180,volume=0.06" public/ambience.mp3
 
           cat << 'EOF' > src/index.ts
           import { registerRoot } from 'remotion';
@@ -64,162 +102,137 @@ jobs:
           cat << 'EOF' > src/Reel.tsx
           import React from 'react';
           import {
-            Composition, AbsoluteFill, Sequence, Audio,
+            Composition, AbsoluteFill, Sequence, Audio, OffthreadVideo,
             staticFile, useCurrentFrame, useVideoConfig, spring, interpolate
           } from 'remotion';
-          import { useAudioData, visualizeAudio } from '@remotion/media-utils';
           import captions from './captions.json';
+          import mediaInfo from './media_count.json';
 
-          const GlassCard: React.FC<{ children: React.ReactNode; tiltX?: number; tiltY?: number }> = ({ children, tiltX = 0, tiltY = 0 }) => (
-            <div style={{
-              background: 'linear-gradient(145deg, rgba(15,23,42,0.85), rgba(30,41,59,0.65))',
-              border: '2px solid rgba(0, 240, 255, 0.45)',
-              boxShadow: '0 25px 60px rgba(0,0,0,0.8), inset 0 0 30px rgba(0,240,255,0.15)',
-              borderRadius: 36,
-              padding: '50px 45px',
-              transform: `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`,
-              width: '86%',
-              textAlign: 'center'
-            }}>
-              {children}
-            </div>
-          );
-
-          const Scene1Hook: React.FC = () => {
+          // Real-Time Highlighter Callout Badge (Vox / Documentary Style)
+          const MicroCallout: React.FC<{
+            title: string;
+            subtitle: string;
+            accent?: string;
+            top?: number;
+          }> = ({ title, subtitle, accent = '#F59E0B', top = 340 }) => {
             const frame = useCurrentFrame();
             const { fps } = useVideoConfig();
-            const pop = spring({ frame, fps, config: { damping: 11, stiffness: 120 } });
-            const tiltY = Math.sin(frame * 0.05) * 6;
-            return (
-              <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center' }}>
-                <div style={{ transform: `scale(${pop})` }}>
-                  <GlassCard tiltY={tiltY} tiltX={4}>
-                    <div style={{ color: '#00F0FF', fontSize: 34, fontWeight: 800, letterSpacing: 6 }}>AI REVOLUTION</div>
-                    <div style={{ color: '#FFFFFF', fontSize: 110, fontWeight: 900, lineHeight: 1.05, margin: '25px 0' }}>
-                      30 SAAL <span style={{ color: '#FF2A6D' }}>→</span> 30 SEC
-                    </div>
-                    <div style={{ color: '#CBD5E1', fontSize: 38, fontWeight: 600 }}>Kaam Karne Ka Tarika Badal Gaya Hai</div>
-                  </GlassCard>
-                </div>
-              </AbsoluteFill>
-            );
-          };
-
-          const Scene2Neural3D: React.FC = () => {
-            const frame = useCurrentFrame();
-            const { fps } = useVideoConfig();
-            const audioData = useAudioData(staticFile('voice.mp3'));
-            const zoom = interpolate(frame, [0, 360], [0.95, 1.08]);
-            const bars = audioData
-              ? visualizeAudio({ fps, frame: frame + 360, audioData, numberOfSamples: 16 })
-              : Array(16).fill(0.2);
-
-            return (
-              <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', transform: `scale(${zoom})` }}>
-                <GlassCard tiltX={-3} tiltY={Math.cos(frame * 0.04) * 5}>
-                  <div style={{ color: '#FFD700', fontSize: 32, fontWeight: 800, letterSpacing: 5 }}>NEURAL NETWORK</div>
-                  <div style={{ color: '#FFF', fontSize: 68, fontWeight: 900, marginTop: 15 }}>BILLIONS OF PATTERNS</div>
-                  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 14, height: 220, marginTop: 45 }}>
-                    {bars.map((v, i) => (
-                      <div key={i} style={{
-                        width: 24,
-                        height: Math.max(24, v * 420),
-                        borderRadius: 12,
-                        background: i % 2 === 0 ? 'linear-gradient(180deg, #00F0FF, #0284C7)' : 'linear-gradient(180deg, #FF2A6D, #9333EA)',
-                        boxShadow: '0 0 20px rgba(0,240,255,0.5)'
-                      }} />
-                    ))}
-                  </div>
-                </GlassCard>
-              </AbsoluteFill>
-            );
-          };
-
-          const Scene3Comparison: React.FC = () => {
-            const frame = useCurrentFrame();
-            const { fps } = useVideoConfig();
-            const s1 = spring({ frame, fps, config: { damping: 12 } });
-            const s2 = spring({ frame: frame - 18, fps, config: { damping: 12 } });
-            return (
-              <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', gap: 45 }}>
-                <div style={{ transform: `translateY(${(1 - s1) * 120}px)`, opacity: s1, width: '100%', display: 'flex', justifyContent: 'center' }}>
-                  <GlassCard tiltY={-4}>
-                    <div style={{ color: '#EF4444', fontSize: 34, fontWeight: 800 }}>PEHLE (2015)</div>
-                    <div style={{ color: '#FFF', fontSize: 58, fontWeight: 900, marginTop: 10 }}>Badi Team • Zyada Kharch</div>
-                  </GlassCard>
-                </div>
-                <div style={{ transform: `translateY(${(1 - s2) * 120}px)`, opacity: s2, width: '100%', display: 'flex', justifyContent: 'center' }}>
-                  <GlassCard tiltY={4}>
-                    <div style={{ color: '#00FF88', fontSize: 34, fontWeight: 800 }}>AAJ (AI STUDIO)</div>
-                    <div style={{ color: '#FFF', fontSize: 58, fontWeight: 900, marginTop: 10 }}>1 Creator = Poori Production</div>
-                  </GlassCard>
-                </div>
-              </AbsoluteFill>
-            );
-          };
-          const Scene4Question: React.FC = () => {
-            const frame = useCurrentFrame();
-            const pulse = 1 + Math.sin(frame * 0.15) * 0.04;
-            return (
-              <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center' }}>
-                <div style={{ transform: `scale(${pulse})` }}>
-                  <GlassCard tiltX={5}>
-                    <div style={{ color: '#FF2A6D', fontSize: 36, fontWeight: 900, letterSpacing: 4 }}>ASLI SAWAL</div>
-                    <div style={{ color: '#FFFFFF', fontSize: 72, fontWeight: 900, marginTop: 25, lineHeight: 1.15 }}>
-                      Kya Aap AI Ko Apna <span style={{ color: '#00F0FF' }}>Hathiyar</span> Bana Rahe Hain?
-                    </div>
-                  </GlassCard>
-                </div>
-              </AbsoluteFill>
-            );
-          };
-
-          const Scene5Outro: React.FC = () => {
-            const frame = useCurrentFrame();
-            const { fps } = useVideoConfig();
-            const pop = spring({ frame, fps, config: { damping: 10 } });
-            return (
-              <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center' }}>
-                <div style={{ transform: `scale(${pop})` }}>
-                  <GlassCard>
-                    <div style={{ color: '#FFD700', fontSize: 36, fontWeight: 800, letterSpacing: 6 }}>START TODAY</div>
-                    <div style={{ color: '#FFF', fontSize: 82, fontWeight: 900, marginTop: 20 }}>FUTURE IS YOURS</div>
-                    <div style={{ marginTop: 35, display: 'inline-block', padding: '18px 48px', borderRadius: 50, background: 'linear-gradient(90deg, #00F0FF, #FF2A6D)', color: '#FFF', fontSize: 36, fontWeight: 900 }}>
-                      FOLLOW FOR MORE
-                    </div>
-                  </GlassCard>
-                </div>
-              </AbsoluteFill>
-            );
-          };
-
-          const LiveCaptions: React.FC = () => {
-            const frame = useCurrentFrame();
-            const { fps } = useVideoConfig();
-            const sec = frame / fps;
-            const activeIndex = captions.findIndex((c: any) => sec >= c.start && sec <= c.end + 0.25);
-            if (activeIndex === -1) return null;
-            const chunkStart = Math.floor(activeIndex / 3) * 3;
-            const group = captions.slice(chunkStart, chunkStart + 3);
+            const slide = spring({ frame, fps, config: { damping: 14, stiffness: 160 } });
+            const highlightWidth = interpolate(frame, [4, 18], [0, 100], { extrapolateRight: 'clamp' });
 
             return (
               <div style={{
-                position: 'absolute', bottom: 230, width: '100%',
-                display: 'flex', justifyContent: 'center', gap: 18, flexWrap: 'wrap', padding: '0 50px'
+                position: 'absolute',
+                top,
+                left: 70,
+                right: 70,
+                transform: `translateY(${(1 - slide) * 40}px) scale(${0.95 + slide * 0.05})`,
+                opacity: slide,
+                backgroundColor: 'rgba(18, 18, 20, 0.88)',
+                borderLeft: `10px solid ${accent}`,
+                borderRadius: 16,
+                padding: '28px 36px',
+                boxShadow: '0 20px 50px rgba(0,0,0,0.65)'
               }}>
-                {group.map((w: any, idx: number) => {
-                  const isCurrent = chunkStart + idx === activeIndex;
+                <div style={{ color: '#A1A1AA', fontSize: 26, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase' }}>
+                  {subtitle}
+                </div>
+                <div style={{ position: 'relative', display: 'inline-block', marginTop: 8 }}>
+                  <div style={{
+                    position: 'absolute', bottom: 4, left: 0, height: 18,
+                    width: `${highlightWidth}%`, backgroundColor: accent, opacity: 0.35, zIndex: 0
+                  }} />
+                  <div style={{ position: 'relative', color: '#FAFAFA', fontSize: 54, fontWeight: 900, zIndex: 1 }}>
+                    {title}
+                  </div>
+                </div>
+              </div>
+            );
+          };
+
+          // Dynamic B-Roll Clip with Camera Punch-In & Film Color Grading
+          const EditorialClip: React.FC<{
+            clipIndex: number;
+            zoomFrom?: number;
+            zoomTo?: number;
+            isSplit?: boolean;
+          }> = ({ clipIndex, zoomFrom = 1.0, zoomTo = 1.12, isSplit = false }) => {
+            const frame = useCurrentFrame();
+            const { durationInFrames } = useVideoConfig();
+            const scale = interpolate(frame, [0, durationInFrames], [zoomFrom, zoomTo]);
+            const hasClips = mediaInfo.count > 0;
+            const fileIdx = hasClips ? clipIndex % mediaInfo.count : 0;
+
+            return (
+              <AbsoluteFill style={{ overflow: 'hidden', backgroundColor: '#111113' }}>
+                {hasClips ? (
+                  <OffthreadVideo
+                    src={staticFile(`clip_${fileIdx}.mp4`)}
+                    muted
+                    style={{
+                      width: '100%',
+                      height: isSplit ? '52%' : '100%',
+                      objectFit: 'cover',
+                      transform: `scale(${scale})`,
+                      filter: 'contrast(1.12) saturate(0.88) brightness(0.72)'
+                    }}
+                  />
+                ) : (
+                  <div style={{
+                    width: '100%', height: '100%',
+                    background: 'radial-gradient(circle at 30% 30%, #27272A, #09090B)'
+                  }} />
+                )}
+
+                {isSplit && hasClips && (
+                  <OffthreadVideo
+                    src={staticFile(`clip_${(fileIdx + 1) % mediaInfo.count}.mp4`)}
+                    muted
+                    style={{
+                      width: '100%',
+                      height: '48%',
+                      objectFit: 'cover',
+                      borderTop: '6px solid #F59E0B',
+                      transform: `scale(${2.12 - scale})`,
+                      filter: 'contrast(1.15) brightness(0.68)'
+                    }}
+                  />
+                )}
+
+                {/* Subtle Cinematic Vignette (No Fake Neon) */}
+                <div style={{
+                  position: 'absolute', inset: 0,
+                  background: 'radial-gradient(circle, transparent 45%, rgba(0,0,0,0.75) 100%)'
+                }} />
+              </AbsoluteFill>
+            );
+          };
+          // Clean Editorial Subtitles (No Ugly Neon Boxes)
+          const CleanCaptions: React.FC = () => {
+            const frame = useCurrentFrame();
+            const { fps } = useVideoConfig();
+            const sec = frame / fps;
+            const idx = captions.findIndex((c: any) => sec >= c.start && sec <= c.end + 0.22);
+            if (idx === -1) return null;
+
+            const startIdx = Math.floor(idx / 3) * 3;
+            const words = captions.slice(startIdx, startIdx + 3);
+
+            return (
+              <div style={{
+                position: 'absolute', bottom: 260, width: '100%',
+                display: 'flex', justifyContent: 'center', gap: 16, flexWrap: 'wrap', padding: '0 60px'
+              }}>
+                {words.map((w: any, i: number) => {
+                  const active = startIdx + i === idx;
                   return (
-                    <span key={idx} style={{
-                      fontSize: isCurrent ? 66 : 58,
+                    <span key={i} style={{
+                      fontSize: active ? 62 : 56,
                       fontWeight: 900,
-                      color: isCurrent ? '#FFD700' : '#FFFFFF',
-                      backgroundColor: isCurrent ? 'rgba(255, 42, 109, 0.85)' : 'rgba(5, 8, 17, 0.75)',
-                      padding: '8px 22px',
-                      borderRadius: 18,
-                      textTransform: 'uppercase',
-                      boxShadow: isCurrent ? '0 0 30px rgba(255,215,0,0.6)' : 'none',
-                      transform: isCurrent ? 'scale(1.08)' : 'scale(1)'
+                      color: active ? '#FBBF24' : '#FFFFFF',
+                      textShadow: '0 4px 18px rgba(0,0,0,0.95), 0 0 4px rgba(0,0,0,1)',
+                      transform: active ? 'translateY(-4px)' : 'none',
+                      transition: 'all 0.08s ease'
                     }}>
                       {w.text}
                     </span>
@@ -229,48 +242,95 @@ jobs:
             );
           };
 
-          export const ProReel60s: React.FC = () => {
+          // Real-Time Animated Progress Bar Card (Mid-Video Visual)
+          const LiveSpeedMeter: React.FC = () => {
+            const frame = useCurrentFrame();
+            const bar = interpolate(frame, [0, 75], [8, 98], { extrapolateRight: 'clamp' });
+            return (
+              <div style={{
+                position: 'absolute', top: 360, left: 70, right: 70,
+                backgroundColor: 'rgba(18, 18, 20, 0.9)', padding: 36, borderRadius: 18,
+                border: '1px solid rgba(255,255,255,0.15)', boxShadow: '0 20px 40px rgba(0,0,0,0.7)'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#E4E4E7', fontSize: 28, fontWeight: 800 }}>
+                  <span>AI PROCESSING SPEED</span>
+                  <span style={{ color: '#FBBF24' }}>{Math.round(bar)}x FASTER</span>
+                </div>
+                <div style={{ width: '100%', height: 22, backgroundColor: '#27272A', borderRadius: 12, marginTop: 18, overflow: 'hidden' }}>
+                  <div style={{ width: `${bar}%`, height: '100%', backgroundColor: '#FBBF24', borderRadius: 12 }} />
+                </div>
+              </div>
+            );
+          };
+
+          export const RealisticReel60s: React.FC = () => {
             const frame = useCurrentFrame();
             const { durationInFrames } = useVideoConfig();
             const progress = (frame / durationInFrames) * 100;
 
+            // 18 Fast Cuts (Every 100 frames = 3.3 seconds new visual angle/clip)
+            const shots = Array.from({ length: 18 });
+
             return (
-              <AbsoluteFill style={{ backgroundColor: '#030612', fontFamily: 'sans-serif', overflow: 'hidden' }}>
-                <div style={{
-                  position: 'absolute', width: '250%', height: '250%', left: '-75%', top: '-40%',
-                  backgroundImage: 'linear-gradient(rgba(0,240,255,0.14) 2px, transparent 2px), linear-gradient(90deg, rgba(255,42,109,0.14) 2px, transparent 2px)',
-                  backgroundSize: '90px 90px',
-                  transform: `perspective(700px) rotateX(55deg) translateY(${(frame * 3) % 90}px)`
-                }} />
-
+              <AbsoluteFill style={{ backgroundColor: '#09090B', fontFamily: 'sans-serif' }}>
                 <Audio src={staticFile('voice.mp3')} />
-                <Sequence from={0}><Audio src={staticFile('sub_drop.mp3')} /></Sequence>
-                <Sequence from={355}><Audio src={staticFile('whoosh.mp3')} /></Sequence>
-                <Sequence from={715}><Audio src={staticFile('whoosh.mp3')} /></Sequence>
-                <Sequence from={1075}><Audio src={staticFile('whoosh.mp3')} /></Sequence>
-                <Sequence from={1435}><Audio src={staticFile('whoosh.mp3')} /></Sequence>
+                <Audio src={staticFile('ambience.mp3')} />
 
-                <Sequence from={0} durationInFrames={360}><Scene1Hook /></Sequence>
-                <Sequence from={360} durationInFrames={360}><Scene2Neural3D /></Sequence>
-                <Sequence from={720} durationInFrames={360}><Scene3Comparison /></Sequence>
-                <Sequence from={1080} durationInFrames={360}><Scene4Question /></Sequence>
-                <Sequence from={1440} durationInFrames={360}><Scene5Outro /></Sequence>
+                {/* Fast 3.3-Second B-Roll Cuts with Varied Zooms & Split Screens */}
+                {shots.map((_, i) => (
+                  <Sequence key={i} from={i * 100} durationInFrames={100}>
+                    <EditorialClip
+                      clipIndex={i}
+                      zoomFrom={i % 2 === 0 ? 1.0 : 1.14}
+                      zoomTo={i % 2 === 0 ? 1.14 : 1.0}
+                      isSplit={i === 4 || i === 11 || i === 15}
+                    />
+                  </Sequence>
+                ))}
 
-                <LiveCaptions />
-                <div style={{ position: 'absolute', top: 0, left: 0, width: `${progress}%`, height: 14, background: 'linear-gradient(90deg, #00F0FF, #FF2A6D, #FFD700)' }} />
+                {/* Real-Time Micro Motion Graphics Triggered Exactly on Key Spoken Words */}
+                <Sequence from={75} durationInFrames={95}>
+                  <Audio src={staticFile('pop.mp3')} />
+                  <MicroCallout subtitle="TIME COMPARISON" title="30 SAAL → 30 SEC" accent="#F59E0B" />
+                </Sequence>
+
+                <Sequence from={310} durationInFrames={105}>
+                  <Audio src={staticFile('whoosh.mp3')} />
+                  <LiveSpeedMeter />
+                </Sequence>
+
+                <Sequence from={540} durationInFrames={110}>
+                  <Audio src={staticFile('pop.mp3')} />
+                  <MicroCallout subtitle="OLD VS NEW ERA" title="1 CREATOR = FULL STUDIO" accent="#10B981" />
+                </Sequence>
+
+                <Sequence from={920} durationInFrames={110}>
+                  <Audio src={staticFile('whoosh.mp3')} />
+                  <MicroCallout subtitle="THE REAL QUESTION" title="AI KO HATHIYAR BANAO" accent="#EF4444" />
+                </Sequence>
+
+                <Sequence from={1450} durationInFrames={130}>
+                  <Audio src={staticFile('pop.mp3')} />
+                  <MicroCallout subtitle="START TODAY" title="FUTURE IS YOURS" accent="#FBBF24" />
+                </Sequence>
+
+                <CleanCaptions />
+
+                {/* Minimal Editorial Progress Line */}
+                <div style={{ position: 'absolute', top: 0, left: 0, width: `${progress}%`, height: 8, backgroundColor: '#FBBF24' }} />
               </AbsoluteFill>
             );
           };
 
           export const RootReel: React.FC = () => (
-            <Composition id="ProReel60s" component={ProReel60s} durationInFrames={1800} fps={30} width={1080} height={1920} />
+            <Composition id="RealisticReel60s" component={RealisticReel60s} durationInFrames={1800} fps={30} width={1080} height={1920} />
           );
           EOF
 
-          npx remotion render src/index.ts ProReel60s out/pro_60s_reel.mp4
+          npx remotion render src/index.ts RealisticReel60s out/realistic_60s_reel.mp4
 
-      - name: Upload 60s Pro Reel
+      - name: Upload Realistic 60s Reel
         uses: actions/upload-artifact@v4
         with:
-          name: Pro-60s-3D-AI-Reel
-          path: pro-reel/out/pro_60s_reel.mp4
+          name: Realistic-Editorial-60s-Reel
+          path: real-reel/out/realistic_60s_reel.mp4
