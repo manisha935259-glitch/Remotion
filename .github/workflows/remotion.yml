@@ -6,15 +6,50 @@ jobs:
   render:
     runs-on: ubuntu-latest
     steps:
-      - name: Create Official Remotion Project
+      - name: Setup & Render Remotion Pro Sample
         run: |
-          printf "my-video\n\n\n" | npx --yes create-video@latest -- --template helloworld
-          cd my-video
-          npm install
-      - name: Render 1080p Motion Video
-        run: |
-          cd my-video
-          npx remotion render HelloWorld out/remotion_sample.mp4
+          mkdir my-video && cd my-video
+          npm init -y
+          npm install --save-exact remotion @remotion/cli react react-dom
+          mkdir src
+          cat << 'EOF' > src/index.ts
+          import { registerRoot } from 'remotion';
+          import { MyComp } from './Video';
+          registerRoot(MyComp);
+          EOF
+          cat << 'EOF' > src/Video.tsx
+          import React from 'react';
+          import { Composition, AbsoluteFill, useCurrentFrame, useVideoConfig, spring, interpolate } from 'remotion';
+
+          const Scene: React.FC = () => {
+            const frame = useCurrentFrame();
+            const { fps } = useVideoConfig();
+            const scale = spring({ frame, fps, config: { damping: 12, stiffness: 120 } });
+            const opacity = interpolate(frame, [0, 20], [0, 1], { extrapolateRight: 'clamp' });
+            const barWidth = interpolate(frame, [15, 75], [0, 800], { extrapolateRight: 'clamp' });
+
+            return (
+              <AbsoluteFill style={{ backgroundColor: '#050811', justifyContent: 'center', alignItems: 'center', fontFamily: 'sans-serif' }}>
+                <div style={{ transform: `scale(${scale})`, opacity, textAlign: 'center' }}>
+                  <div style={{ color: '#00F0FF', fontSize: 32, letterSpacing: 8, fontWeight: 'bold', marginBottom: 20 }}>
+                    REMOTION PRO ENGINE
+                  </div>
+                  <div style={{ color: 'white', fontSize: 90, fontWeight: 900, textShadow: '0 0 40px rgba(0,240,255,0.6)' }}>
+                    60 FPS MOTION
+                  </div>
+                  <div style={{ width: 800, height: 14, backgroundColor: '#1e293b', borderRadius: 10, margin: '40px auto 0', overflow: 'hidden' }}>
+                    <div style={{ width: barWidth, height: '100%', background: 'linear-gradient(90deg, #00F0FF, #FF2A6D)' }} />
+                  </div>
+                </div>
+              </AbsoluteFill>
+            );
+          };
+
+          export const MyComp: React.FC = () => (
+            <Composition id="ProDemo" component={Scene} durationInFrames={120} fps={30} width={1920} height={1080} />
+          );
+          EOF
+          npx remotion render src/index.ts ProDemo out/remotion_sample.mp4
       - name: Download Sample Video
         uses: actions/upload-artifact@v4
         with:
