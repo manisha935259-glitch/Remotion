@@ -18,9 +18,11 @@ jobs:
       - name: Setup Remotion & Free AI Tools
         run: |
           pip install edge-tts
-          npx create-video@latest my-video --template blank --yes
+          mkdir -p my-video/src my-video/public
           cd my-video
-          npm install roughjs
+          npm init -y
+          npm install remotion @remotion/cli react react-dom roughjs
+          npm install -D typescript @types/react
 
       - name: Generate Voice & Exact Word Sync
         run: |
@@ -60,6 +62,20 @@ jobs:
 
       - name: Build Pro Editing Engine
         run: |
+          cat << 'EOF' > my-video/tsconfig.json
+          {
+            "compilerOptions": {
+              "target": "ES2022",
+              "module": "commonjs",
+              "jsx": "react-jsx",
+              "strict": false,
+              "esModuleInterop": true,
+              "resolveJsonModule": true,
+              "skipLibCheck": true
+            }
+          }
+          EOF
+
           cat << 'EOF' > my-video/src/BlackHoleVideo.tsx
           import React, { useEffect, useRef } from 'react';
           import { AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig, spring, interpolate } from 'remotion';
@@ -76,7 +92,7 @@ jobs:
             const shakeY = Math.cos(frame * 0.04) * 6;
 
             const activeIndex = timings.findIndex((t) => currentTime >= t.start && currentTime <= t.end + 0.2);
-            const visibleWords = timings.slice(Math.max(0, activeIndex - 3), activeIndex + 1);
+            const visibleWords = activeIndex !== -1 ? timings.slice(Math.max(0, activeIndex - 3), activeIndex + 1) : [];
 
             const isEventHorizon = currentTime > 18 && currentTime < 34;
             const isSingularity = currentTime >= 34 && currentTime < 48;
@@ -138,7 +154,7 @@ jobs:
                 }}>
                   {visibleWords.map((item, idx) => {
                     const isCurrent = idx === visibleWords.length - 1;
-                    const pop = spring({ frame: frame - item.start * fps, fps, config: { damping: 12 } });
+                    const pop = spring({ frame: Math.max(0, frame - item.start * fps), fps, config: { damping: 12 } });
                     return (
                       <span key={item.start} style={{
                         fontSize: 54,
@@ -179,6 +195,12 @@ jobs:
               height={1080}
             />
           );
+          EOF
+
+          cat << 'EOF' > my-video/src/index.ts
+          import { registerRoot } from 'remotion';
+          import { RemotionRoot } from './Root';
+          registerRoot(RemotionRoot);
           EOF
 
       - name: Render 1-Minute 1080p Video
