@@ -1,4 +1,4 @@
-name: Render Black Hole Documentary
+name: Render Pro Documentary Video
 
 on:
   workflow_dispatch:
@@ -15,201 +15,98 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Setup Remotion & Free AI Tools
+      - name: Setup Tools & Assets
         run: |
           pip install edge-tts
           mkdir -p my-video/src my-video/public
-          cd my-video
-          npm init -y
+          cd my-video && npm init -y
           npm install remotion @remotion/cli react react-dom roughjs
           npm install -D typescript @types/react
+          curl -sL "https://unsplash.com" -o public/bg1.jpg
+          curl -sL "https://unsplash.com" -o public/bg2.jpg
 
-      - name: Generate Voice & Exact Word Sync
+      - name: Build Voice, Sync & Pro Video Engine
         run: |
-          cat << 'EOF' > generate.py
-          import asyncio
-          import json
-          import edge_tts
+          python3 -c '
+          import asyncio, json, edge_tts
 
-          SCRIPT = """
-          Antariksh ka sabse khatarnak raaz hai ek Black Hole. Iski gravity itni shaktishali hoti hai ki light bhi isse bach kar nahi nikal sakti.
-          Jab ek vishal tara apni zindagi ke aakhiri waqt mein andar ki taraf sikudta hai, tab ek Black Hole ka janam hota hai.
-          Iske charo taraf ek seema hoti hai jise Event Horizon kehte hain. Ek baar koi cheez is line ko paar kar le, to uska wapas aana namumkin hai.
-          Center mein hoti hai Singularity, jahan saara mass ek chhote se bindu mein simat jata hai aur waqt bhi ruk sa jata hai.
-          Hamari apni galaxy Milky Way ke center mein bhi ek supermassive Black Hole hai, jiska naam Sagittarius A Star hai.
-          Vigyanik aaj bhi is rahasya ko suljhane mein lage hain ki Black Hole ke andar aakhir kya hota hai.
-          """
+          text = "Antariksh ka sabse khatarnak raaz hai ek Black Hole. Iski gravity itni shaktishali hoti hai ki light bhi isse bach kar nahi nikal sakti. Jab ek vishal tara andar ki taraf sikudta hai, tab Black Hole banta hai. Iske charo taraf Event Horizon hota hai jahan se wapas aana namumkin hai. Center mein Singularity hoti hai jahan waqt bhi ruk jata hai. Hamari Milky Way galaxy ke center mein bhi Sagittarius A Star naam ka Black Hole hai."
 
-          async def main():
-              communicate = edge_tts.Communicate(SCRIPT.strip(), "hi-IN-MadhurNeural", rate="+5%")
-              word_timings = []
-              with open("my-video/public/voice.mp3", "wb") as audio_file:
-                  async for chunk in communicate.stream():
-                      if chunk["type"] == "audio":
-                          audio_file.write(chunk["data"])
-                      elif chunk["type"] == "WordBoundary":
-                          word_timings.append({
-                              "word": chunk["text"],
-                              "start": chunk["offset"] / 10_000_000,
-                              "end": (chunk["offset"] + chunk["duration"]) / 10_000_000
-                          })
-              with open("my-video/public/timings.json", "w", encoding="utf-8") as f:
-                  json.dump(word_timings, f, ensure_ascii=False, indent=2)
+          async def run():
+              comm = edge_tts.Communicate(text, "hi-IN-MadhurNeural", rate="+5%")
+              data = []
+              with open("my-video/public/voice.mp3", "wb") as f:
+                  async for c in comm.stream():
+                      if c["type"] == "audio": f.write(c["data"])
+                      elif c["type"] in ("WordBoundary", "SentenceBoundary"):
+                          words = c["text"].split()
+                          s, d = c["offset"]/1e7, c["duration"]/1e7
+                          for i, w in enumerate(words):
+                              data.append({"w": w, "s": round(s + i*(d/len(words)), 2), "e": round(s + (i+1)*(d/len(words)), 2)})
+              json.dump(data, open("my-video/public/t.json", "w"), ensure_ascii=False)
+          asyncio.run(run())
+          '
 
-          asyncio.run(main())
-          EOF
-          python generate.py
-
-      - name: Build Pro Editing Engine
+      - name: Create Video Code & Render
         run: |
           cat << 'EOF' > my-video/tsconfig.json
-          {
-            "compilerOptions": {
-              "target": "ES2022",
-              "module": "commonjs",
-              "jsx": "react-jsx",
-              "strict": false,
-              "esModuleInterop": true,
-              "resolveJsonModule": true,
-              "skipLibCheck": true
-            }
-          }
+          {"compilerOptions":{"target":"ES2022","module":"commonjs","jsx":"react-jsx","esModuleInterop":true,"resolveJsonModule":true,"skipLibCheck":true}}
           EOF
+          echo 'import {registerRoot} from "remotion"; import {R} from "./Root"; registerRoot(R);' > my-video/src/index.ts
+          echo 'import {Composition} from "remotion"; import {V} from "./V"; export const R = () => <Composition id="Doc" component={V} durationInFrames={1800} fps={30} width={1920} height={1080}/>;' > my-video/src/Root.tsx
+          cat << 'EOF' > my-video/src/V.tsx
+          import React, {useEffect, useRef} from "react";
+          import {AbsoluteFill, Audio, Img, staticFile, useCurrentFrame, useVideoConfig, spring, interpolate} from "remotion";
+          import rough from "roughjs";
+          import tData from "../public/t.json";
 
-          cat << 'EOF' > my-video/src/BlackHoleVideo.tsx
-          import React, { useEffect, useRef } from 'react';
-          import { AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig, spring, interpolate } from 'remotion';
-          import rough from 'roughjs';
-          import timings from '../public/timings.json';
-
-          export const BlackHoleVideo: React.FC = () => {
-            const frame = useCurrentFrame();
-            const { fps } = useVideoConfig();
-            const currentTime = frame / fps;
-            const svgRef = useRef<SVGSVGElement>(null);
-
-            const shakeX = Math.sin(frame * 0.05) * 6;
-            const shakeY = Math.cos(frame * 0.04) * 6;
-
-            const activeIndex = timings.findIndex((t) => currentTime >= t.start && currentTime <= t.end + 0.2);
-            const visibleWords = activeIndex !== -1 ? timings.slice(Math.max(0, activeIndex - 3), activeIndex + 1) : [];
-
-            const isEventHorizon = currentTime > 18 && currentTime < 34;
-            const isSingularity = currentTime >= 34 && currentTime < 48;
+          export const V: React.FC = () => {
+            const f = useCurrentFrame(), {fps} = useVideoConfig(), t = f / fps;
+            const svg = useRef<SVGSVGElement>(null);
+            const sx = Math.sin(f * 0.06) * 6, sy = Math.cos(f * 0.05) * 6;
+            const zm = interpolate(f,, [1.02, 1.16], {extrapolateRight: "clamp"});
+            const idx = tData.findIndex(x => t >= x.s && t <= x.e + 0.15);
+            const words = idx !== -1 ? tData.slice(Math.max(0, idx - 2), idx + 2) : [];
+            const sc = t < 15 ? 1 : t < 30 ? 2 : t < 45 ? 3 : 4;
 
             useEffect(() => {
-              if (svgRef.current) {
-                svgRef.current.innerHTML = '';
-                if (isEventHorizon) {
-                  const rc = rough.svg(svgRef.current);
-                  const node = rc.circle(960, 540, 480, {
-                    stroke: '#ff3b30',
-                    strokeWidth: 5,
-                    roughness: 2.2,
-                  });
-                  svgRef.current.appendChild(node);
-                }
-              }
-            }, [isEventHorizon, Math.floor(frame / 4)]);
-
-            const zoom = interpolate(frame, [0, 1800], [1, 1.25]);
+              if (!svg.current) return;
+              svg.current.innerHTML = "";
+              const rc = rough.svg(svg.current);
+              if (sc === 2) svg.current.appendChild(rc.circle(960, 500, 390, {stroke: "#FF3B30", strokeWidth: 5, roughness: 2}));
+              if (sc === 3) svg.current.appendChild(rc.rectangle(100, 260, 440, 260, {stroke: "#00F5D4", strokeWidth: 4, roughness: 1.8}));
+            }, [sc, Math.floor(f / 4)]);
 
             return (
-              <AbsoluteFill style={{ backgroundColor: '#050508', overflow: 'hidden', fontFamily: 'sans-serif' }}>
-                <Audio src={staticFile('voice.mp3')} />
-
-                <AbsoluteFill style={{ transform: `translate(${shakeX}px, ${shakeY}px) scale(${zoom})` }}>
-                  <div style={{
-                    position: 'absolute', inset: 0,
-                    background: 'radial-gradient(circle at center, #2b1055 0%, #050508 70%)',
-                    opacity: 0.8
-                  }} />
-
-                  <div style={{
-                    position: 'absolute', top: '22%', width: '100%', textAlign: 'center',
-                    fontSize: 130, fontWeight: 900, color: 'rgba(255,255,255,0.18)',
-                    letterSpacing: 15, zIndex: 1
-                  }}>
-                    {isSingularity ? 'SINGULARITY' : 'BLACK HOLE'}
-                  </div>
-
-                  <div style={{
-                    position: 'absolute', top: '50%', left: '50%',
-                    width: isSingularity ? 140 : 340,
-                    height: isSingularity ? 140 : 340,
-                    transform: 'translate(-50%, -50%)',
-                    borderRadius: '50%',
-                    backgroundColor: '#000',
-                    boxShadow: '0 0 60px 20px #ff6a00, inset 0 0 30px #ffaa00',
-                    transition: 'all 0.8s ease',
-                    zIndex: 2
-                  }} />
-
-                  <svg ref={svgRef} width="1920" height="1080" style={{ position: 'absolute', zIndex: 3 }} />
+              <AbsoluteFill style={{backgroundColor: "#020205", overflow: "hidden", fontFamily: "sans-serif"}}>
+                <Audio src={staticFile("voice.mp3")} />
+                <AbsoluteFill style={{transform: `translate(${sx}px, ${sy}px) scale(${zm})`}}>
+                  <Img src={staticFile(sc % 2 === 0 ? "bg1.jpg" : "bg2.jpg")} style={{width: "100%", height: "100%", objectFit: "cover", opacity: 0.55}} />
                 </AbsoluteFill>
-
-                <div style={{
-                  position: 'absolute', bottom: 110, width: '100%',
-                  display: 'flex', justifyContent: 'center', gap: 18, zIndex: 4
-                }}>
-                  {visibleWords.map((item, idx) => {
-                    const isCurrent = idx === visibleWords.length - 1;
-                    const pop = spring({ frame: Math.max(0, frame - item.start * fps), fps, config: { damping: 12 } });
-                    return (
-                      <span key={item.start} style={{
-                        fontSize: 54,
-                        fontWeight: 800,
-                        color: isCurrent ? '#FFD60A' : '#FFFFFF',
-                        backgroundColor: 'rgba(0,0,0,0.65)',
-                        padding: '8px 18px',
-                        borderRadius: 12,
-                        transform: `scale(${isCurrent ? 0.9 + pop * 0.15 : 1})`,
-                        textShadow: '0 4px 12px rgba(0,0,0,0.9)'
-                      }}>
-                        {item.word}
-                      </span>
-                    );
+                <div style={{position: "absolute", top: "14%", width: "100%", textAlign: "center", fontSize: 110, fontWeight: 900, color: "rgba(255,255,255,0.16)", letterSpacing: 12}}>
+                  {sc === 1 ? "BLACK HOLE" : sc === 2 ? "EVENT HORIZON" : sc === 3 ? "SINGULARITY" : "MILKY WAY"}
+                </div>
+                <div style={{position: "absolute", top: "46%", left: "50%", transform: "translate(-50%, -50%)"}}>
+                  <div style={{width: 480, height: 150, borderRadius: "50%", background: "conic-gradient(#ff4500, #ffae00, #fff, #ff4500)", filter: "blur(16px)", transform: `rotate(${-18 + Math.sin(f*0.03)*3}deg)`}} />
+                  <div style={{position: "absolute", top: "50%", left: "50%", width: sc === 3 ? 150 : 250, height: sc === 3 ? 150 : 250, transform: "translate(-50%, -50%)", borderRadius: "50%", backgroundColor: "#000", boxShadow: "0 0 45px 14px #ff6a00"}} />
+                </div>
+                <svg ref={svg} viewBox="0 0 1920 1080" style={{position: "absolute", inset: 0, width: "100%", height: "100%"}} />
+                {sc === 3 && <div style={{position: "absolute", top: 285, left: 125, color: "#fff", fontSize: 28, lineHeight: 1.6}}><b style={{color: "#00F5D4"}}>SINGULARITY</b><br/>Density: INFINITE<br/>Time: STOPPED</div>}
+                <div style={{position: "absolute", bottom: 85, left: 80, right: 80, display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 12}}>
+                  {words.map((x, i) => {
+                    const cur = t >= x.s && t <= x.e + 0.1;
+                    const pop = spring({frame: Math.max(0, (t - x.s) * fps), fps, config: {damping: 14}});
+                    return <span key={i} style={{fontSize: 46, fontWeight: 900, color: cur ? "#000" : "#fff", backgroundColor: cur ? "#FFD60A" : "rgba(0,0,0,0.75)", padding: "6px 16px", borderRadius: 10, transform: `scale(${cur ? 0.95 + pop * 0.1 : 1})`}}>{x.w}</span>;
                   })}
                 </div>
-
-                <AbsoluteFill style={{
-                  boxShadow: 'inset 0 0 150px rgba(0,0,0,0.95)',
-                  pointerEvents: 'none',
-                  zIndex: 5
-                }} />
+                <AbsoluteFill style={{boxShadow: "inset 0 0 160px rgba(0,0,0,0.95)", pointerEvents: "none"}} />
               </AbsoluteFill>
             );
           };
           EOF
+          cd my-video && npx remotion render src/index.ts Doc out/video.mp4
 
-          cat << 'EOF' > my-video/src/Root.tsx
-          import { Composition } from 'remotion';
-          import { BlackHoleVideo } from './BlackHoleVideo';
-          export const RemotionRoot = () => (
-            <Composition
-              id="BlackHoleDoc"
-              component={BlackHoleVideo}
-              durationInFrames={1800}
-              fps={30}
-              width={1920}
-              height={1080}
-            />
-          );
-          EOF
-
-          cat << 'EOF' > my-video/src/index.ts
-          import { registerRoot } from 'remotion';
-          import { RemotionRoot } from './Root';
-          registerRoot(RemotionRoot);
-          EOF
-
-      - name: Render 1-Minute 1080p Video
-        run: |
-          cd my-video
-          npx remotion render src/index.ts BlackHoleDoc out/blackhole-1min.mp4
-
-      - name: Upload Final Video
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: BlackHole-Documentary-1Min
-          path: my-video/out/blackhole-1min.mp4
+          name: BlackHole-Pro-Video
+          path: my-video/out/video.mp4
