@@ -1,318 +1,193 @@
-name: Continuous Motion 60s Reel
+name: Render Black Hole Documentary
+
 on:
   workflow_dispatch:
 
 jobs:
-  render-motion-reel:
+  render-video:
     runs-on: ubuntu-latest
     steps:
-      - name: Install Dependencies
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Setup Remotion & Free AI Tools
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg
           pip install edge-tts
+          npx create-video@latest my-video --template blank --yes
+          cd my-video
+          npm install roughjs
 
-      - name: Setup Motion Canvas & Audio
+      - name: Generate Voice & Exact Word Sync
         run: |
-          mkdir motion-reel && cd motion-reel
-          npm init -y
-          npm install --save-exact remotion @remotion/cli @remotion/media-utils react react-dom
-          mkdir -p src public
+          cat << 'EOF' > generate.py
+          import asyncio
+          import json
+          import edge_tts
 
-          cat << 'EOF' > make_audio.py
-          import asyncio, edge_tts, json
-
-          TEXT = (
-              "Ek minute ruko... aur zara is baat par gaur karo. "
-              "Jo kaam pehle ek insaan ko karne mein... poora tees saal lag jaate the, "
-              "aaj ek chhota sa AI system use sirf tees second mein khatam kar deta hai. "
-              "Aakhir yeh badlav ho kaise raha hai? "
-              "Asal mein, yeh koi jaadu nahi... balki laakhon data patterns ki speed hai. "
-              "Purane waqt mein ek video ya software banane ke liye... poori team aur laakhon rupaye lagte the. "
-              "Lekin aaj... sirf ek akela insaan apne kamre mein baithkar... poora studio chala sakta hai. "
-              "Isliye asli sawal yeh nahi hai ki AI aapki naukri lega ya nahi. "
-              "Sawal yeh hai... ki kya aap is nayi taqat ko chalana seekh rahe hain? "
-              "Waqt kisi ka intezar nahi karta... shuruat aaj se hi karni hogi."
-          )
+          SCRIPT = """
+          Antariksh ka sabse khatarnak raaz hai ek Black Hole. Iski gravity itni shaktishali hoti hai ki light bhi isse bach kar nahi nikal sakti.
+          Jab ek vishal tara apni zindagi ke aakhiri waqt mein andar ki taraf sikudta hai, tab ek Black Hole ka janam hota hai.
+          Iske charo taraf ek seema hoti hai jise Event Horizon kehte hain. Ek baar koi cheez is line ko paar kar le, to uska wapas aana namumkin hai.
+          Center mein hoti hai Singularity, jahan saara mass ek chhote se bindu mein simat jata hai aur waqt bhi ruk sa jata hai.
+          Hamari apni galaxy Milky Way ke center mein bhi ek supermassive Black Hole hai, jiska naam Sagittarius A Star hai.
+          Vigyanik aaj bhi is rahasya ko suljhane mein lage hain ki Black Hole ke andar aakhir kya hota hai.
+          """
 
           async def main():
-              communicate = edge_tts.Communicate(TEXT, "hi-IN-MadhurNeural", rate="+5%", pitch="-2Hz")
-              subs = []
-              with open("public/voice.mp3", "wb") as f:
+              communicate = edge_tts.Communicate(SCRIPT.strip(), "hi-IN-MadhurNeural", rate="+5%")
+              word_timings = []
+              with open("my-video/public/voice.mp3", "wb") as audio_file:
                   async for chunk in communicate.stream():
                       if chunk["type"] == "audio":
-                          f.write(chunk["data"])
+                          audio_file.write(chunk["data"])
                       elif chunk["type"] == "WordBoundary":
-                          subs.append({
-                              "text": chunk["text"],
+                          word_timings.append({
+                              "word": chunk["text"],
                               "start": chunk["offset"] / 10_000_000,
                               "end": (chunk["offset"] + chunk["duration"]) / 10_000_000
                           })
-              with open("src/captions.json", "w") as f:
-                  json.dump(subs, f, indent=2)
+              with open("my-video/public/timings.json", "w", encoding="utf-8") as f:
+                  json.dump(word_timings, f, ensure_ascii=False, indent=2)
 
           asyncio.run(main())
           EOF
-          python3 make_audio.py
+          python generate.py
 
-          ffmpeg -y -f lavfi -i "anoisesrc=c=pink:d=0.4" -af "bandpass=f=500:w=250,afade=t=in:st=0:d=0.15,afade=t=out:st=0.2:d=0.2,volume=0.28" public/swoosh.mp3
-          ffmpeg -y -f lavfi -i "sine=f=95:d=60" -af "lowpass=f=140,volume=0.05" public/room_tone.mp3
+      - name: Build Pro Editing Engine
+        run: |
+          cat << 'EOF' > my-video/src/BlackHoleVideo.tsx
+          import React, { useEffect, useRef } from 'react';
+          import { AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig, spring, interpolate } from 'remotion';
+          import rough from 'roughjs';
+          import timings from '../public/timings.json';
 
-          cat << 'EOF' > src/index.ts
-          import { registerRoot } from 'remotion';
-          import { RootReel } from './Reel';
-          registerRoot(RootReel);
-          EOF
-          cat << 'EOF' > src/Reel.tsx
-          import React from 'react';
-          import {
-            Composition, AbsoluteFill, Sequence, Audio,
-            staticFile, useCurrentFrame, useVideoConfig, spring, interpolate, Easing
-          } from 'remotion';
-          import captions from './captions.json';
-
-          const MaskedReveal: React.FC<{
-            children: React.ReactNode;
-            delay?: number;
-            direction?: 'up' | 'left';
-          }> = ({ children, delay = 0, direction = 'up' }) => {
+          export const BlackHoleVideo: React.FC = () => {
             const frame = useCurrentFrame();
             const { fps } = useVideoConfig();
-            const prog = spring({ frame: frame - delay, fps, config: { damping: 16, stiffness: 110 } });
+            const currentTime = frame / fps;
+            const svgRef = useRef<SVGSVGElement>(null);
 
-            const clip = direction === 'up'
-              ? `inset(${(1 - prog) * 100}% 0% 0% 0%)`
-              : `inset(0% ${(1 - prog) * 100}% 0% 0%)`;
-            const shift = direction === 'up'
-              ? `translateY(${(1 - prog) * 45}px)`
-              : `translateX(${(1 - prog) * -45}px)`;
+            const shakeX = Math.sin(frame * 0.05) * 6;
+            const shakeY = Math.cos(frame * 0.04) * 6;
 
-            return (
-              <div style={{ clipPath: clip, transform: shift, opacity: Math.min(1, prog * 1.4) }}>
-                {children}
-              </div>
-            );
-          };
+            const activeIndex = timings.findIndex((t) => currentTime >= t.start && currentTime <= t.end + 0.2);
+            const visibleWords = timings.slice(Math.max(0, activeIndex - 3), activeIndex + 1);
 
-          const LiveHighlighter: React.FC<{ delay?: number; width?: number; color?: string }> = ({
-            delay = 0, width = 420, color = '#D97706'
-          }) => {
-            const frame = useCurrentFrame();
-            const draw = interpolate(frame - delay, [0, 35], [width, 0], {
-              extrapolateLeft: 'clamp',
-              extrapolateRight: 'clamp',
-              easing: Easing.out(Easing.cubic)
-            });
-            return (
-              <svg width={width} height={24} style={{ position: 'absolute', bottom: 4, left: 0, zIndex: -1 }}>
-                <line
-                  x1="0" y1="12" x2={width} y2="12"
-                  stroke={color} strokeWidth="22" strokeLinecap="round"
-                  strokeDasharray={width} strokeDashoffset={draw}
-                  opacity={0.45}
-                />
-              </svg>
-            );
-          };
+            const isEventHorizon = currentTime > 18 && currentTime < 34;
+            const isSingularity = currentTime >= 34 && currentTime < 48;
 
-          const LiveChartNode: React.FC = () => {
-            const frame = useCurrentFrame();
-            const pathLen = 900;
-            const dashOffset = interpolate(frame, [15, 130], [pathLen, 0], {
-              extrapolateLeft: 'clamp',
-              extrapolateRight: 'clamp',
-              easing: Easing.inOut(Easing.ease)
-            });
-            const counter = Math.round(interpolate(frame, [15, 130], [1, 100], {
-              extrapolateLeft: 'clamp',
-              extrapolateRight: 'clamp'
-            }));
+            useEffect(() => {
+              if (svgRef.current) {
+                svgRef.current.innerHTML = '';
+                if (isEventHorizon) {
+                  const rc = rough.svg(svgRef.current);
+                  const node = rc.circle(960, 540, 480, {
+                    stroke: '#ff3b30',
+                    strokeWidth: 5,
+                    roughness: 2.2,
+                  });
+                  svgRef.current.appendChild(node);
+                }
+              }
+            }, [isEventHorizon, Math.floor(frame / 4)]);
+
+            const zoom = interpolate(frame, [0, 1800], [1, 1.25]);
 
             return (
-              <div style={{
-                width: 820, padding: 50, borderRadius: 28,
-                backgroundColor: '#18181B', border: '1px solid #27272A',
-                boxShadow: '0 30px 70px rgba(0,0,0,0.6)'
-              }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: '#A1A1AA', fontSize: 28, fontWeight: 700, letterSpacing: 2 }}>PROCESSING POWER</span>
-                  <span style={{ color: '#F59E0B', fontSize: 54, fontWeight: 900 }}>{counter}x</span>
-                </div>
-                <svg width="720" height="260" viewBox="0 0 720 260" style={{ marginTop: 30 }}>
-                  <line x1="0" y1="220" x2="720" y2="220" stroke="#3F3F46" strokeWidth="3" />
-                  <path
-                    d="M 20 210 Q 240 200, 380 130 T 700 20"
-                    fill="none" stroke="#F59E0B" strokeWidth="10" strokeLinecap="round"
-                    strokeDasharray={pathLen} strokeDashoffset={dashOffset}
-                  />
-                </svg>
-              </div>
-            );
-          };
-          const SmoothCaptions: React.FC = () => {
-            const frame = useCurrentFrame();
-            const { fps } = useVideoConfig();
-            const sec = frame / fps;
-            const idx = captions.findIndex((c: any) => sec >= c.start && sec <= c.end + 0.2);
-            if (idx === -1) return null;
-
-            const startIdx = Math.floor(idx / 3) * 3;
-            const group = captions.slice(startIdx, startIdx + 3);
-
-            return (
-              <div style={{
-                position: 'absolute', bottom: 240, width: '100%',
-                display: 'flex', justifyContent: 'center', gap: 16, flexWrap: 'wrap', padding: '0 70px'
-              }}>
-                {group.map((w: any, i: number) => {
-                  const isCurrent = startIdx + i === idx;
-                  return (
-                    <span key={i} style={{
-                      fontSize: 58,
-                      fontWeight: 800,
-                      color: isCurrent ? '#F59E0B' : '#F4F4F5',
-                      opacity: isCurrent ? 1 : 0.72,
-                      transform: `translateY(${isCurrent ? -6 : 0}px)`
-                    }}>
-                      {w.text}
-                    </span>
-                  );
-                })}
-              </div>
-            );
-          };
-
-          export const ContinuousMotion60s: React.FC = () => {
-            const frame = useCurrentFrame();
-            const { durationInFrames } = useVideoConfig();
-
-            const camX = interpolate(
-              frame,
-,
-              [0, 0, -1080, -1080, -2160, -2160, -3240, -3240, -4320, -4320],
-              { easing: Easing.inOut(Easing.cubic) }
-            );
-            const camScale = interpolate(
-              frame,
-,
-              [1.0, 1.05, 0.96, 1.04, 1.05, 0.96, 1.04, 1.05, 0.96, 1.04],
-              { extrapolateRight: 'clamp' }
-            );
-            const progress = (frame / durationInFrames) * 100;
-
-            return (
-              <AbsoluteFill style={{ backgroundColor: '#0E0E10', fontFamily: 'sans-serif', overflow: 'hidden' }}>
+              <AbsoluteFill style={{ backgroundColor: '#050508', overflow: 'hidden', fontFamily: 'sans-serif' }}>
                 <Audio src={staticFile('voice.mp3')} />
-                <Audio src={staticFile('room_tone.mp3')} />
 
-                <Sequence from={320}><Audio src={staticFile('swoosh.mp3')} /></Sequence>
-                <Sequence from={720}><Audio src={staticFile('swoosh.mp3')} /></Sequence>
-                <Sequence from={1140}><Audio src={staticFile('swoosh.mp3')} /></Sequence>
-                <Sequence from={1500}><Audio src={staticFile('swoosh.mp3')} /></Sequence>
+                <AbsoluteFill style={{ transform: `translate(${shakeX}px, ${shakeY}px) scale(${zoom})` }}>
+                  <div style={{
+                    position: 'absolute', inset: 0,
+                    background: 'radial-gradient(circle at center, #2b1055 0%, #050508 70%)',
+                    opacity: 0.8
+                  }} />
+
+                  <div style={{
+                    position: 'absolute', top: '22%', width: '100%', textAlign: 'center',
+                    fontSize: 130, fontWeight: 900, color: 'rgba(255,255,255,0.18)',
+                    letterSpacing: 15, zIndex: 1
+                  }}>
+                    {isSingularity ? 'SINGULARITY' : 'BLACK HOLE'}
+                  </div>
+
+                  <div style={{
+                    position: 'absolute', top: '50%', left: '50%',
+                    width: isSingularity ? 140 : 340,
+                    height: isSingularity ? 140 : 340,
+                    transform: 'translate(-50%, -50%)',
+                    borderRadius: '50%',
+                    backgroundColor: '#000',
+                    boxShadow: '0 0 60px 20px #ff6a00, inset 0 0 30px #ffaa00',
+                    transition: 'all 0.8s ease',
+                    zIndex: 2
+                  }} />
+
+                  <svg ref={svgRef} width="1920" height="1080" style={{ position: 'absolute', zIndex: 3 }} />
+                </AbsoluteFill>
 
                 <div style={{
-                  position: 'absolute', width: '600%', height: '100%',
-                  backgroundImage: 'radial-gradient(#27272A 2px, transparent 2px)',
-                  backgroundSize: '48px 48px',
-                  transform: `translateX(${camX * 0.4}px)`
-                }} />
-
-                <div style={{
-                  display: 'flex',
-                  width: 5400,
-                  height: '100%',
-                  transform: `translateX(${camX}px) scale(${camScale})`,
-                  transformOrigin: 'center center'
+                  position: 'absolute', bottom: 110, width: '100%',
+                  display: 'flex', justifyContent: 'center', gap: 18, zIndex: 4
                 }}>
-                  <div style={{ width: 1080, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 90px' }}>
-                    <MaskedReveal delay={10} direction="left">
-                      <div style={{ color: '#A1A1AA', fontSize: 30, fontWeight: 700, letterSpacing: 4 }}>THE SHIFT</div>
-                    </MaskedReveal>
-                    <MaskedReveal delay={25} direction="up">
-                      <div style={{ color: '#FAFAFA', fontSize: 92, fontWeight: 900, lineHeight: 1.1, marginTop: 20 }}>
-                        30 Saal Ka Kaam
-                      </div>
-                    </MaskedReveal>
-                    <MaskedReveal delay={55} direction="up">
-                      <div style={{ position: 'relative', display: 'inline-block', color: '#F59E0B', fontSize: 96, fontWeight: 900, marginTop: 10 }}>
-                        Sirf 30 Second Mein.
-                        <LiveHighlighter delay={70} width={780} color="#F59E0B" />
-                      </div>
-                    </MaskedReveal>
-                  </div>
-
-                  <div style={{ width: 1080, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
-                    <Sequence from={350} layout="none">
-                      <MaskedReveal delay={0}>
-                        <div style={{ color: '#FAFAFA', fontSize: 64, fontWeight: 900, marginBottom: 40, textAlign: 'center' }}>
-                          Data Patterns Ki Speed
-                        </div>
-                      </MaskedReveal>
-                      <LiveChartNode />
-                    </Sequence>
-                  </div>
-
-                  <div style={{ width: 1080, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 90px', gap: 50 }}>
-                    <Sequence from={750} layout="none">
-                      <MaskedReveal delay={10} direction="left">
-                        <div style={{ borderLeft: '6px solid #71717A', paddingLeft: 32 }}>
-                          <div style={{ color: '#71717A', fontSize: 30, fontWeight: 800 }}>PEHLE</div>
-                          <div style={{ color: '#D4D4D8', fontSize: 56, fontWeight: 800, marginTop: 8 }}>Badi Team • Laakhon Kharch</div>
-                        </div>
-                      </MaskedReveal>
-                      <MaskedReveal delay={45} direction="left">
-                        <div style={{ borderLeft: '6px solid #10B981', paddingLeft: 32 }}>
-                          <div style={{ color: '#10B981', fontSize: 30, fontWeight: 800 }}>AAJ</div>
-                          <div style={{ color: '#FAFAFA', fontSize: 64, fontWeight: 900, marginTop: 8 }}>1 Akela Creator = Poora Studio</div>
-                        </div>
-                      </MaskedReveal>
-                    </Sequence>
-                  </div>
-
-                  <div style={{ width: 1080, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 90px' }}>
-                    <Sequence from={1170} layout="none">
-                      <MaskedReveal delay={10}>
-                        <div style={{ color: '#EF4444', fontSize: 32, fontWeight: 800, letterSpacing: 3 }}>ASLI SAWAL</div>
-                      </MaskedReveal>
-                      <MaskedReveal delay={28}>
-                        <div style={{ color: '#FAFAFA', fontSize: 78, fontWeight: 900, lineHeight: 1.15, marginTop: 20 }}>
-                          Kya Aap Is Taqat Ko Chalana Seekh Rahe Hain?
-                        </div>
-                      </MaskedReveal>
-                    </Sequence>
-                  </div>
-
-                  <div style={{ width: 1080, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '0 80px', textAlign: 'center' }}>
-                    <Sequence from={1530} layout="none">
-                      <MaskedReveal delay={10}>
-                        <div style={{ color: '#F59E0B', fontSize: 34, fontWeight: 800, letterSpacing: 5 }}>START TODAY</div>
-                      </MaskedReveal>
-                      <MaskedReveal delay={25}>
-                        <div style={{ color: '#FAFAFA', fontSize: 88, fontWeight: 900, marginTop: 15 }}>Shuruat Aaj Se.</div>
-                      </MaskedReveal>
-                    </Sequence>
-                  </div>
+                  {visibleWords.map((item, idx) => {
+                    const isCurrent = idx === visibleWords.length - 1;
+                    const pop = spring({ frame: frame - item.start * fps, fps, config: { damping: 12 } });
+                    return (
+                      <span key={item.start} style={{
+                        fontSize: 54,
+                        fontWeight: 800,
+                        color: isCurrent ? '#FFD60A' : '#FFFFFF',
+                        backgroundColor: 'rgba(0,0,0,0.65)',
+                        padding: '8px 18px',
+                        borderRadius: 12,
+                        transform: `scale(${isCurrent ? 0.9 + pop * 0.15 : 1})`,
+                        textShadow: '0 4px 12px rgba(0,0,0,0.9)'
+                      }}>
+                        {item.word}
+                      </span>
+                    );
+                  })}
                 </div>
 
-                <div style={{
-                  position: 'absolute', inset: 0, pointerEvents: 'none',
-                  background: 'radial-gradient(circle at 50% 40%, rgba(245,158,11,0.06), rgba(0,0,0,0.72) 100%)'
+                <AbsoluteFill style={{
+                  boxShadow: 'inset 0 0 150px rgba(0,0,0,0.95)',
+                  pointerEvents: 'none',
+                  zIndex: 5
                 }} />
-
-                <SmoothCaptions />
-                <div style={{ position: 'absolute', top: 0, left: 0, width: `${progress}%`, height: 8, backgroundColor: '#F59E0B' }} />
               </AbsoluteFill>
             );
           };
+          EOF
 
-          export const RootReel: React.FC = () => (
-            <Composition id="ContinuousMotion60s" component={ContinuousMotion60s} durationInFrames={1800} fps={30} width={1080} height={1920} />
+          cat << 'EOF' > my-video/src/Root.tsx
+          import { Composition } from 'remotion';
+          import { BlackHoleVideo } from './BlackHoleVideo';
+          export const RemotionRoot = () => (
+            <Composition
+              id="BlackHoleDoc"
+              component={BlackHoleVideo}
+              durationInFrames={1800}
+              fps={30}
+              width={1920}
+              height={1080}
+            />
           );
           EOF
 
-          npx remotion render src/index.ts ContinuousMotion60s out/continuous_motion_60s.mp4
+      - name: Render 1-Minute 1080p Video
+        run: |
+          cd my-video
+          npx remotion render src/index.ts BlackHoleDoc out/blackhole-1min.mp4
 
-      - name: Upload Continuous Motion Reel
+      - name: Upload Final Video
         uses: actions/upload-artifact@v4
         with:
-          name: Continuous-Motion-60s-Reel
-          path: motion-reel/out/continuous_motion_60s.mp4
+          name: BlackHole-Documentary-1Min
+          path: my-video/out/blackhole-1min.mp4
