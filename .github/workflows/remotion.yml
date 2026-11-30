@@ -1,33 +1,31 @@
-name: Realistic Editorial 60s Reel
+name: Continuous Motion 60s Reel
 on:
   workflow_dispatch:
 
 jobs:
-  render-realistic-reel:
+  render-motion-reel:
     runs-on: ubuntu-latest
     steps:
       - name: Install Dependencies
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
-          pip install edge-tts requests
+          pip install edge-tts
 
-      - name: Setup Assets & Audio
-        env:
-          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      - name: Setup Motion Canvas & Audio
         run: |
-          mkdir real-reel && cd real-reel
+          mkdir motion-reel && cd motion-reel
           npm init -y
           npm install --save-exact remotion @remotion/cli @remotion/media-utils react react-dom
           mkdir -p src public
 
-          cat << 'EOF' > prepare_assets.py
-          import asyncio, edge_tts, json, os, requests
+          cat << 'EOF' > make_audio.py
+          import asyncio, edge_tts, json
 
           TEXT = (
               "Ek minute ruko... aur zara is baat par gaur karo. "
               "Jo kaam pehle ek insaan ko karne mein... poora tees saal lag jaate the, "
               "aaj ek chhota sa AI system use sirf tees second mein khatam kar deta hai. "
-              "Aakhir yeh jaadu ho kaise raha hai? "
+              "Aakhir yeh badlav ho kaise raha hai? "
               "Asal mein, yeh koi jaadu nahi... balki laakhon data patterns ki speed hai. "
               "Purane waqt mein ek video ya software banane ke liye... poori team aur laakhon rupaye lagte the. "
               "Lekin aaj... sirf ek akela insaan apne kamre mein baithkar... poora studio chala sakta hai. "
@@ -36,7 +34,7 @@ jobs:
               "Waqt kisi ka intezar nahi karta... shuruat aaj se hi karni hogi."
           )
 
-          async def make_voice():
+          async def main():
               communicate = edge_tts.Communicate(TEXT, "hi-IN-MadhurNeural", rate="+5%", pitch="-2Hz")
               subs = []
               with open("public/voice.mp3", "wb") as f:
@@ -52,47 +50,14 @@ jobs:
               with open("src/captions.json", "w") as f:
                   json.dump(subs, f, indent=2)
 
-          asyncio.run(make_voice())
-
-          # Download 6 Real HD B-Roll Clips from Pixabay
-          key = os.environ.get("PIXABAY_API_KEY", "").strip()
-          queries = [
-              "clock time lapse",
-              "typing laptop dark",
-              "server room data",
-              "office team meeting",
-              "person working night",
-              "city night traffic"
-          ]
-          downloaded = 0
-          for i, q in enumerate(queries):
-              if not key:
-                  break
-              try:
-                  r = requests.get(
-                      "https://pixabay.com",
-                      params={"key": key, "q": q, "per_page": 3},
-                      timeout=15
-                  ).json()
-                  hits = r.get("hits", [])
-                  if hits:
-                      vid_url = hits["videos"]["medium"]["url"]
-                      vid_data = requests.get(vid_url, timeout=20).content
-                      with open(f"public/clip_{downloaded}.mp4", "wb") as vf:
-                          vf.write(vid_data)
-                      downloaded += 1
-              except Exception as e:
-                  print("Clip error:", e)
-
-          with open("src/media_count.json", "w") as f:
-              json.dump({"count": downloaded}, f)
+          asyncio.run(main())
           EOF
-          python3 prepare_assets.py
+          python3 make_audio.py
 
-          # Realistic Sound Design: Subtle Pop + Soft Whoosh + Warm Ambient Drone
-          ffmpeg -y -f lavfi -i "sine=f=600:d=0.08" -af "afade=t=out:st=0.02:d=0.06,volume=0.25" public/pop.mp3
-          ffmpeg -y -f lavfi -i "anoisesrc=c=pink:d=0.35" -af "bandpass=f=650:w=300,afade=t=in:st=0:d=0.12,afade=t=out:st=0.15:d=0.2,volume=0.3" public/whoosh.mp3
-          ffmpeg -y -f lavfi -i "sine=f=110:d=60" -af "lowpass=f=180,volume=0.06" public/ambience.mp3
+          # Subtle Mechanical & Camera Foley SFX (No Harsh Beeps)
+          ffmpeg -y -f lavfi -i "anoisesrc=c=pink:d=0.4" -af "bandpass=f=500:w=250,afade=t=in:st=0:d=0.15,afade=t=out:st=0.2:d=0.2,volume=0.28" public/swoosh.mp3
+          ffmpeg -y -f lavfi -i "sine=f=180:d=0.06" -af "afade=t=out:st=0.01:d=0.05,volume=0.22" public/tick.mp3
+          ffmpeg -y -f lavfi -i "sine=f=95:d=60" -af "lowpass=f=140,volume=0.05" public/room_tone.mp3
 
           cat << 'EOF' > src/index.ts
           import { registerRoot } from 'remotion';
@@ -102,137 +67,118 @@ jobs:
           cat << 'EOF' > src/Reel.tsx
           import React from 'react';
           import {
-            Composition, AbsoluteFill, Sequence, Audio, OffthreadVideo,
-            staticFile, useCurrentFrame, useVideoConfig, spring, interpolate
+            Composition, AbsoluteFill, Sequence, Audio,
+            staticFile, useCurrentFrame, useVideoConfig, spring, interpolate, Easing
           } from 'remotion';
           import captions from './captions.json';
-          import mediaInfo from './media_count.json';
 
-          // Real-Time Highlighter Callout Badge (Vox / Documentary Style)
-          const MicroCallout: React.FC<{
-            title: string;
-            subtitle: string;
-            accent?: string;
-            top?: number;
-          }> = ({ title, subtitle, accent = '#F59E0B', top = 340 }) => {
+          // 1. Masked Text Reveal (Curtain Wipe via clipPath - Nothing pops suddenly)
+          const MaskedReveal: React.FC<{
+            children: React.ReactNode;
+            delay?: number;
+            direction?: 'up' | 'left';
+          }> = ({ children, delay = 0, direction = 'up' }) => {
             const frame = useCurrentFrame();
             const { fps } = useVideoConfig();
-            const slide = spring({ frame, fps, config: { damping: 14, stiffness: 160 } });
-            const highlightWidth = interpolate(frame, [4, 18], [0, 100], { extrapolateRight: 'clamp' });
+            const prog = spring({ frame: frame - delay, fps, config: { damping: 16, stiffness: 110 } });
+
+            const clip = direction === 'up'
+              ? `inset(${(1 - prog) * 100}% 0% 0% 0%)`
+              : `inset(0% ${(1 - prog) * 100}% 0% 0%)`;
+            const shift = direction === 'up'
+              ? `translateY(${(1 - prog) * 45}px)`
+              : `translateX(${(1 - prog) * -45}px)`;
 
             return (
-              <div style={{
-                position: 'absolute',
-                top,
-                left: 70,
-                right: 70,
-                transform: `translateY(${(1 - slide) * 40}px) scale(${0.95 + slide * 0.05})`,
-                opacity: slide,
-                backgroundColor: 'rgba(18, 18, 20, 0.88)',
-                borderLeft: `10px solid ${accent}`,
-                borderRadius: 16,
-                padding: '28px 36px',
-                boxShadow: '0 20px 50px rgba(0,0,0,0.65)'
-              }}>
-                <div style={{ color: '#A1A1AA', fontSize: 26, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase' }}>
-                  {subtitle}
-                </div>
-                <div style={{ position: 'relative', display: 'inline-block', marginTop: 8 }}>
-                  <div style={{
-                    position: 'absolute', bottom: 4, left: 0, height: 18,
-                    width: `${highlightWidth}%`, backgroundColor: accent, opacity: 0.35, zIndex: 0
-                  }} />
-                  <div style={{ position: 'relative', color: '#FAFAFA', fontSize: 54, fontWeight: 900, zIndex: 1 }}>
-                    {title}
-                  </div>
-                </div>
+              <div style={{ clipPath: clip, transform: shift, opacity: Math.min(1, prog * 1.4) }}>
+                {children}
               </div>
             );
           };
 
-          // Dynamic B-Roll Clip with Camera Punch-In & Film Color Grading
-          const EditorialClip: React.FC<{
-            clipIndex: number;
-            zoomFrom?: number;
-            zoomTo?: number;
-            isSplit?: boolean;
-          }> = ({ clipIndex, zoomFrom = 1.0, zoomTo = 1.12, isSplit = false }) => {
+          // 2. Real-Time SVG Pen Highlighter & Line Draw
+          const LiveHighlighter: React.FC<{ delay?: number; width?: number; color?: string }> = ({
+            delay = 0, width = 420, color = '#D97706'
+          }) => {
             const frame = useCurrentFrame();
-            const { durationInFrames } = useVideoConfig();
-            const scale = interpolate(frame, [0, durationInFrames], [zoomFrom, zoomTo]);
-            const hasClips = mediaInfo.count > 0;
-            const fileIdx = hasClips ? clipIndex % mediaInfo.count : 0;
-
+            const draw = interpolate(frame - delay, [0, 22], [width, 0], {
+              extrapolateLeft: 'clamp',
+              extrapolateRight: 'clamp',
+              easing: Easing.out(Easing.cubic)
+            });
             return (
-              <AbsoluteFill style={{ overflow: 'hidden', backgroundColor: '#111113' }}>
-                {hasClips ? (
-                  <OffthreadVideo
-                    src={staticFile(`clip_${fileIdx}.mp4`)}
-                    muted
-                    style={{
-                      width: '100%',
-                      height: isSplit ? '52%' : '100%',
-                      objectFit: 'cover',
-                      transform: `scale(${scale})`,
-                      filter: 'contrast(1.12) saturate(0.88) brightness(0.72)'
-                    }}
-                  />
-                ) : (
-                  <div style={{
-                    width: '100%', height: '100%',
-                    background: 'radial-gradient(circle at 30% 30%, #27272A, #09090B)'
-                  }} />
-                )}
-
-                {isSplit && hasClips && (
-                  <OffthreadVideo
-                    src={staticFile(`clip_${(fileIdx + 1) % mediaInfo.count}.mp4`)}
-                    muted
-                    style={{
-                      width: '100%',
-                      height: '48%',
-                      objectFit: 'cover',
-                      borderTop: '6px solid #F59E0B',
-                      transform: `scale(${2.12 - scale})`,
-                      filter: 'contrast(1.15) brightness(0.68)'
-                    }}
-                  />
-                )}
-
-                {/* Subtle Cinematic Vignette (No Fake Neon) */}
-                <div style={{
-                  position: 'absolute', inset: 0,
-                  background: 'radial-gradient(circle, transparent 45%, rgba(0,0,0,0.75) 100%)'
-                }} />
-              </AbsoluteFill>
+              <svg width={width} height={24} style={{ position: 'absolute', bottom: 4, left: 0, zIndex: -1 }}>
+                <line
+                  x1="0" y1="12" x2={width} y2="12"
+                  stroke={color} strokeWidth="22" strokeLinecap="round"
+                  strokeDasharray={width} strokeDashoffset={draw}
+                  opacity={0.45}
+                />
+              </svg>
             );
           };
-          // Clean Editorial Subtitles (No Ugly Neon Boxes)
-          const CleanCaptions: React.FC = () => {
-            const frame = useCurrentFrame();
-            const { fps } = useVideoConfig();
-            const sec = frame / fps;
-            const idx = captions.findIndex((c: any) => sec >= c.start && sec <= c.end + 0.22);
-            if (idx === -1) return null;
 
-            const startIdx = Math.floor(idx / 3) * 3;
-            const words = captions.slice(startIdx, startIdx + 3);
+          // 3. Real-Time Animated SVG Growth Curve (Draws itself frame by frame)
+          const LiveChartNode: React.FC = () => {
+            const frame = useCurrentFrame();
+            const pathLen = 900;
+            const dashOffset = interpolate(frame, [0, 120], [pathLen, 0], {
+              extrapolateLeft: 'clamp',
+              extrapolateRight: 'clamp',
+              easing: Easing.inOut(Easing.ease)
+            });
+            const counter = Math.round(interpolate(frame, [0, 120], [1, 1000], {
+              extrapolateLeft: 'clamp',
+              extrapolateRight: 'clamp'
+            }));
 
             return (
               <div style={{
-                position: 'absolute', bottom: 260, width: '100%',
-                display: 'flex', justifyContent: 'center', gap: 16, flexWrap: 'wrap', padding: '0 60px'
+                width: 820, padding: 50, borderRadius: 28,
+                backgroundColor: '#18181B', border: '1px solid #27272A',
+                boxShadow: '0 30px 70px rgba(0,0,0,0.6)'
               }}>
-                {words.map((w: any, i: number) => {
-                  const active = startIdx + i === idx;
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ color: '#A1A1AA', fontSize: 28, fontWeight: 700, letterSpacing: 2 }}>PROCESSING POWER</span>
+                  <span style={{ color: '#F59E0B', fontSize: 54, fontWeight: 900 }}>{counter}x</span>
+                </div>
+                <svg width="720" height="260" viewBox="0 0 720 260" style={{ marginTop: 30 }}>
+                  <line x1="0" y1="220" x2="720" y2="220" stroke="#3F3F46" strokeWidth="3" />
+                  <path
+                    d="M 20 210 Q 240 200, 380 130 T 700 20"
+                    fill="none" stroke="#F59E0B" strokeWidth="10" strokeLinecap="round"
+                    strokeDasharray={pathLen} strokeDashoffset={dashOffset}
+                  />
+                </svg>
+              </div>
+            );
+          };
+          // 4. Minimal Masked Captions (Smooth Slide-Up, No Ugly Boxes)
+          const SmoothCaptions: React.FC = () => {
+            const frame = useCurrentFrame();
+            const { fps } = useVideoConfig();
+            const sec = frame / fps;
+            const idx = captions.findIndex((c: any) => sec >= c.start && sec <= c.end + 0.2);
+            if (idx === -1) return null;
+
+            const startIdx = Math.floor(idx / 3) * 3;
+            const group = captions.slice(startIdx, startIdx + 3);
+
+            return (
+              <div style={{
+                position: 'absolute', bottom: 240, width: '100%',
+                display: 'flex', justifyContent: 'center', gap: 16, flexWrap: 'wrap', padding: '0 70px'
+              }}>
+                {group.map((w: any, i: number) => {
+                  const isCurrent = startIdx + i === idx;
                   return (
                     <span key={i} style={{
-                      fontSize: active ? 62 : 56,
-                      fontWeight: 900,
-                      color: active ? '#FBBF24' : '#FFFFFF',
-                      textShadow: '0 4px 18px rgba(0,0,0,0.95), 0 0 4px rgba(0,0,0,1)',
-                      transform: active ? 'translateY(-4px)' : 'none',
-                      transition: 'all 0.08s ease'
+                      fontSize: 58,
+                      fontWeight: 800,
+                      color: isCurrent ? '#F59E0B' : '#F4F4F5',
+                      opacity: isCurrent ? 1 : 0.72,
+                      transform: `translateY(${isCurrent ? -6 : 0}px)`,
+                      transition: 'transform 0.12s ease, color 0.12s ease'
                     }}>
                       {w.text}
                     </span>
@@ -242,95 +188,147 @@ jobs:
             );
           };
 
-          // Real-Time Animated Progress Bar Card (Mid-Video Visual)
-          const LiveSpeedMeter: React.FC = () => {
-            const frame = useCurrentFrame();
-            const bar = interpolate(frame, [0, 75], [8, 98], { extrapolateRight: 'clamp' });
-            return (
-              <div style={{
-                position: 'absolute', top: 360, left: 70, right: 70,
-                backgroundColor: 'rgba(18, 18, 20, 0.9)', padding: 36, borderRadius: 18,
-                border: '1px solid rgba(255,255,255,0.15)', boxShadow: '0 20px 40px rgba(0,0,0,0.7)'
-              }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#E4E4E7', fontSize: 28, fontWeight: 800 }}>
-                  <span>AI PROCESSING SPEED</span>
-                  <span style={{ color: '#FBBF24' }}>{Math.round(bar)}x FASTER</span>
-                </div>
-                <div style={{ width: '100%', height: 22, backgroundColor: '#27272A', borderRadius: 12, marginTop: 18, overflow: 'hidden' }}>
-                  <div style={{ width: `${bar}%`, height: '100%', backgroundColor: '#FBBF24', borderRadius: 12 }} />
-                </div>
-              </div>
-            );
-          };
-
-          export const RealisticReel60s: React.FC = () => {
+          export const ContinuousMotion60s: React.FC = () => {
             const frame = useCurrentFrame();
             const { durationInFrames } = useVideoConfig();
+
+            // Continuous Keyframe Camera Movement across a Single Giant Canvas (No Hard Cuts!)
+            const camX = interpolate(
+              frame,
+,
+              [0, 0, -1080, -1080, -2160, -2160, -3240, -3240, -4320, -4320],
+              { easing: Easing.inOut(Easing.cubic) }
+            );
+            const camScale = interpolate(
+              frame,
+,
+              [1.0, 1.06, 0.96, 1.05, 0.97, 1.06, 0.96, 1.05, 0.98, 1.04]
+            );
             const progress = (frame / durationInFrames) * 100;
 
-            // 18 Fast Cuts (Every 100 frames = 3.3 seconds new visual angle/clip)
-            const shots = Array.from({ length: 18 });
-
             return (
-              <AbsoluteFill style={{ backgroundColor: '#09090B', fontFamily: 'sans-serif' }}>
+              <AbsoluteFill style={{ backgroundColor: '#0E0E10', fontFamily: 'sans-serif', overflow: 'hidden' }}>
                 <Audio src={staticFile('voice.mp3')} />
-                <Audio src={staticFile('ambience.mp3')} />
+                <Audio src={staticFile('room_tone.mp3')} />
 
-                {/* Fast 3.3-Second B-Roll Cuts with Varied Zooms & Split Screens */}
-                {shots.map((_, i) => (
-                  <Sequence key={i} from={i * 100} durationInFrames={100}>
-                    <EditorialClip
-                      clipIndex={i}
-                      zoomFrom={i % 2 === 0 ? 1.0 : 1.14}
-                      zoomTo={i % 2 === 0 ? 1.14 : 1.0}
-                      isSplit={i === 4 || i === 11 || i === 15}
-                    />
-                  </Sequence>
-                ))}
+                {/* Subtle Mechanical Swoosh on Camera Pan Keyframes */}
+                <Sequence from={320}><Audio src={staticFile('swoosh.mp3')} /></Sequence>
+                <Sequence from={720}><Audio src={staticFile('swoosh.mp3')} /></Sequence>
+                <Sequence from={1140}><Audio src={staticFile('swoosh.mp3')} /></Sequence>
+                <Sequence from={1500}><Audio src={staticFile('swoosh.mp3')} /></Sequence>
 
-                {/* Real-Time Micro Motion Graphics Triggered Exactly on Key Spoken Words */}
-                <Sequence from={75} durationInFrames={95}>
-                  <Audio src={staticFile('pop.mp3')} />
-                  <MicroCallout subtitle="TIME COMPARISON" title="30 SAAL → 30 SEC" accent="#F59E0B" />
-                </Sequence>
+                {/* Subtle Texture Dot-Grid Paper Background that moves with Parallax */}
+                <div style={{
+                  position: 'absolute', width: '600%', height: '100%',
+                  backgroundImage: 'radial-gradient(#27272A 2px, transparent 2px)',
+                  backgroundSize: '48px 48px',
+                  transform: `translateX(${camX * 0.4}px)`
+                }} />
 
-                <Sequence from={310} durationInFrames={105}>
-                  <Audio src={staticFile('whoosh.mp3')} />
-                  <LiveSpeedMeter />
-                </Sequence>
+                {/* Single Continuous 5400px Wide Motion Canvas */}
+                <div style={{
+                  display: 'flex',
+                  width: 5400,
+                  height: '100%',
+                  transform: `translateX(${camX}px) scale(${camScale})`,
+                  transformOrigin: 'center center'
+                }}>
+                  {/* Node 1 (0s - 12s): Masked Title + Real-Time Pen Highlighter */}
+                  <div style={{ width: 1080, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 90px' }}>
+                    <MaskedReveal delay={10} direction="left">
+                      <div style={{ color: '#A1A1AA', fontSize: 30, fontWeight: 700, letterSpacing: 4 }}>THE SHIFT</div>
+                    </MaskedReveal>
+                    <MaskedReveal delay={25} direction="up">
+                      <div style={{ color: '#FAFAFA', fontSize: 92, fontWeight: 900, lineHeight: 1.1, marginTop: 20 }}>
+                        30 Saal Ka Kaam
+                      </div>
+                    </MaskedReveal>
+                    <MaskedReveal delay={55} direction="up">
+                      <div style={{ position: 'relative', display: 'inline-block', color: '#F59E0B', fontSize: 96, fontWeight: 900, marginTop: 10 }}>
+                        Sirf 30 Second Mein.
+                        <LiveHighlighter delay={70} width={780} color="#F59E0B" />
+                      </div>
+                    </MaskedReveal>
+                  </div>
 
-                <Sequence from={540} durationInFrames={110}>
-                  <Audio src={staticFile('pop.mp3')} />
-                  <MicroCallout subtitle="OLD VS NEW ERA" title="1 CREATOR = FULL STUDIO" accent="#10B981" />
-                </Sequence>
+                  {/* Node 2 (12s - 25s): Live Self-Drawing SVG Curve */}
+                  <div style={{ width: 1080, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+                    <Sequence from={350} layout="none">
+                      <MaskedReveal delay={0}>
+                        <div style={{ color: '#FAFAFA', fontSize: 64, fontWeight: 900, marginBottom: 40, textAlign: 'center' }}>
+                          Data Patterns Ki Speed
+                        </div>
+                      </MaskedReveal>
+                      <LiveChartNode />
+                    </Sequence>
+                  </div>
 
-                <Sequence from={920} durationInFrames={110}>
-                  <Audio src={staticFile('whoosh.mp3')} />
-                  <MicroCallout subtitle="THE REAL QUESTION" title="AI KO HATHIYAR BANAO" accent="#EF4444" />
-                </Sequence>
+                  {/* Node 3 (25s - 39s): Masked Split Comparison */}
+                  <div style={{ width: 1080, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 90px', gap: 50 }}>
+                    <Sequence from={750} layout="none">
+                      <MaskedReveal delay={10} direction="left">
+                        <div style={{ borderLeft: '6px solid #71717A', paddingLeft: 32 }}>
+                          <div style={{ color: '#71717A', fontSize: 30, fontWeight: 800 }}>PEHLE</div>
+                          <div style={{ color: '#D4D4D8', fontSize: 56, fontWeight: 800, marginTop: 8 }}>Badi Team • Laakhon Kharch</div>
+                        </div>
+                      </MaskedReveal>
+                      <MaskedReveal delay={45} direction="left">
+                        <div style={{ borderLeft: '6px solid #10B981', paddingLeft: 32 }}>
+                          <div style={{ color: '#10B981', fontSize: 30, fontWeight: 800 }}>AAJ</div>
+                          <div style={{ color: '#FAFAFA', fontSize: 64, fontWeight: 900, marginTop: 8 }}>1 Akela Creator = Poora Studio</div>
+                        </div>
+                      </MaskedReveal>
+                    </Sequence>
+                  </div>
 
-                <Sequence from={1450} durationInFrames={130}>
-                  <Audio src={staticFile('pop.mp3')} />
-                  <MicroCallout subtitle="START TODAY" title="FUTURE IS YOURS" accent="#FBBF24" />
-                </Sequence>
+                  {/* Node 4 (39s - 51s): Masked Editorial Question */}
+                  <div style={{ width: 1080, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 90px' }}>
+                    <Sequence from={1170} layout="none">
+                      <MaskedReveal delay={10}>
+                        <div style={{ color: '#EF4444', fontSize: 32, fontWeight: 800, letterSpacing: 3 }}>ASLI SAWAL</div>
+                      </MaskedReveal>
+                      <MaskedReveal delay={28}>
+                        <div style={{ color: '#FAFAFA', fontSize: 78, fontWeight: 900, lineHeight: 1.15, marginTop: 20 }}>
+                          Kya Aap Is Taqat Ko Chalana Seekh Rahe Hain?
+                        </div>
+                      </MaskedReveal>
+                    </Sequence>
+                  </div>
 
-                <CleanCaptions />
+                  {/* Node 5 (51s - 60s): Clean Finale Reveal */}
+                  <div style={{ width: 1080, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '0 80px', textAlign: 'center' }}>
+                    <Sequence from={1530} layout="none">
+                      <MaskedReveal delay={10}>
+                        <div style={{ color: '#F59E0B', fontSize: 34, fontWeight: 800, letterSpacing: 5 }}>START TODAY</div>
+                      </MaskedReveal>
+                      <MaskedReveal delay={25}>
+                        <div style={{ color: '#FAFAFA', fontSize: 88, fontWeight: 900, marginTop: 15 }}>Shuruat Aaj Se.</div>
+                      </MaskedReveal>
+                    </Sequence>
+                  </div>
+                </div>
 
-                {/* Minimal Editorial Progress Line */}
-                <div style={{ position: 'absolute', top: 0, left: 0, width: `${progress}%`, height: 8, backgroundColor: '#FBBF24' }} />
+                {/* Realistic Film Vignette & Light Overlay */}
+                <div style={{
+                  position: 'absolute', inset: 0, pointerEvents: 'none',
+                  background: 'radial-gradient(circle at 50% 40%, rgba(245,158,11,0.06), rgba(0,0,0,0.72) 100%)'
+                }} />
+
+                <SmoothCaptions />
+                <div style={{ position: 'absolute', top: 0, left: 0, width: `${progress}%`, height: 8, backgroundColor: '#F59E0B' }} />
               </AbsoluteFill>
             );
           };
 
           export const RootReel: React.FC = () => (
-            <Composition id="RealisticReel60s" component={RealisticReel60s} durationInFrames={1800} fps={30} width={1080} height={1920} />
+            <Composition id="ContinuousMotion60s" component={ContinuousMotion60s} durationInFrames={1800} fps={30} width={1080} height={1920} />
           );
           EOF
 
-          npx remotion render src/index.ts RealisticReel60s out/realistic_60s_reel.mp4
+          npx remotion render src/index.ts ContinuousMotion60s out/continuous_motion_60s.mp4
 
-      - name: Upload Realistic 60s Reel
+      - name: Upload Continuous Motion Reel
         uses: actions/upload-artifact@v4
         with:
-          name: Realistic-Editorial-60s-Reel
-          path: real-reel/out/realistic_60s_reel.mp4
+          name: Continuous-Motion-60s-Reel
+          path: motion-reel/out/continuous_motion_60s.mp4
