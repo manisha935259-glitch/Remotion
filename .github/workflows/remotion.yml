@@ -1,0 +1,22 @@
+name: Test Remotion Studio
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create Official Remotion Project
+        run: |
+          npx --yes create-video@latest my-video --template blank
+          cd my-video
+          npm install
+      - name: Render 1080p Motion Video
+        run: |
+          cd my-video
+          npx remotion render HelloWorld out/remotion_sample.mp4
+      - name: Download Sample Video
+        uses: actions/upload-artifact@v4
+        with:
+          name: Remotion-Pro-Sample
+          path: my-video/out/remotion_sample.mp4
