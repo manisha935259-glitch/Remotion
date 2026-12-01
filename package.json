@@ -1,12 +1,13 @@
 {
-  "name": "dhruv-rathee-engine",
-  "version": "1.0.0",
+  "name": "dhruv-rathee-pro-engine",
+  "version": "2.0.0",
   "scripts": {
     "build": "npx remotion bundle src/index.ts",
     "render": "npx remotion render src/index.ts DocumentaryVideo out/video.mp4"
   },
   "dependencies": {
     "@remotion/cli": "4.0.220",
+    "@remotion/media-utils": "4.0.220",
     "@remotion/noise": "4.0.220",
     "react": "18.3.1",
     "react-dom": "18.3.1",
