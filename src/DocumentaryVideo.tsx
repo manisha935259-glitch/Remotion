@@ -314,7 +314,7 @@ const ExplainerGraphScene: React.FC<{ scene: SceneItem }> = ({ scene }) => {
         {scene.headline}
       </h2>
       <svg ref={svgRef} width={1920} height={1080} style={{ position: 'absolute' }} />
-      {.map((i) => (
+      {labels.map((labelText, i) => (
         <div
           key={i}
           style={{
