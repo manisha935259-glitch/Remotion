@@ -1,4 +1,4 @@
-name: Render Pro Documentary Video
+name: Render Black Hole Documentary
 
 on:
   workflow_dispatch:
@@ -6,35 +6,41 @@ on:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js & Python
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Install Browser & FFmpeg Dependencies
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Browser, FFmpeg & Edge-TTS
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2t64
+          pip install edge-tts
 
-      - name: Install Packages
+      - name: Install NPM Packages
         run: npm install
 
-      - name: Download Free HD Videos & Photos
-        run: node fetch_assets.js
+      - name: Generate Voiceover, SFX, Music & Black Hole Media
+        run: python build_show.py
 
-      - name: Render Master Video
+      - name: Render Master Documentary Video
         run: |
           mkdir -p out
-          npx remotion render src/index.ts DocumentaryVideo out/master_video.mp4 --concurrency=2
+          npx remotion render src/index.ts DocumentaryVideo out/blackhole_documentary.mp4 --concurrency=2
 
       - name: Downloadable MP4 Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: dhruv-rathee-style-video
-          path: out/master_video.mp4
+          name: blackhole-documentary-mp4
+          path: out/blackhole_documentary.mp4
