@@ -4,75 +4,73 @@ import math
 import os
 import subprocess
 import tempfile
-import wave
+import urllib.request
 from pathlib import Path
 from gtts import gTTS
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 
-DOC_BEATS = [
-    ("stock_space", "HOOK // COSMIC TRAP", "Kya aapne kabhi socha hai jahan roshni bhi bahar na nikal sake wahan kya hota hai?", "whoosh", True),
-    ("draw_explain", "GRAVITY // SPACETIME", "Einstein ke hisaab gravity sirf khinchav nahi, space-time ki chadar mein gahra gaddha hai.", "pop", False),
-    ("25d_3d", "EVENT HORIZON", "Event horizon woh border hai jiske paar jaane ke baad wapas aana namumkin ho jata hai.", "whoosh", True),
-    ("stock_space", "SINGULARITY", "Black hole ke center mein singularity hoti hai jahan mass infinitely dense mana jata hai.", "pop", False),
-    ("draw_explain", "ESCAPE VELOCITY", "Kisi cheez ko space se nikalne ke liye ek speed chahiye, black hole par woh roshni se tez hoti hai.", "pop", True),
-    ("25d_3d", "ACCRETION DISK", "Black hole ke charon taraf ghoomti garam gas aur dhool ek chamakti disk banati hai.", "whoosh", False),
-    ("stock_space", "WHY IT LOOKS DARK", "Black hole khud kala isliye dikhta hai kyunki woh koi roshni reflect ya emit nahi karta.", "pop", True),
-    ("draw_explain", "TIME DILATION", "Tez gravity ke paas waqt dheere chalta dikhta hai—yeh theory of relativity ka asar hai.", "pop", False),
-    ("25d_3d", "GRAVITATIONAL WELL", "Jitna bhari object hoga, space-time ka gaddha utna hi gehra aur steep hoga.", "whoosh", True),
-    ("stock_space", "SPAGHETTIFICATION", "Black hole ke kaafi kareeb jaane par tidal force kisi cheez ko lamba khinch sakta hai.", "pop", False),
-    ("draw_explain", "TIDAL FORCES", "Pair aur sir par lagne wali gravity mein bada fark aane se stretch feel hota hai.", "pop", True),
-    ("25d_3d", "PHOTON SPHERE", "Photon sphere woh jagah hai jahan roshni ki kirnen bhi mudkar orbit karne lagti hain.", "whoosh", False),
-    ("stock_space", "STELLAR BLACK HOLES", "Jab koi bada tara apna fuel khatam karke collapse karta hai toh stellar black hole banta hai.", "pop", True),
-    ("draw_explain", "SUPERNOVA COLLAPSE", "Bade taare ke core par inward gravity outward pressure se jeet jati hai.", "pop", False),
-    ("25d_3d", "SUPERMASSIVE GIANTS", "Hamari Milky Way ke center mein Sagittarius A* naam ka supermassive black hole hai.", "whoosh", True),
-    ("stock_space", "GALAXY CENTERS", "Laghar har badi galaxy ke beech mein ek supermassive black hole maujood hota hai.", "pop", False),
-    ("draw_explain", "TON 618 SCALE", "Kuch black holes itne bade hain ki unke andar poore solar systems sama sakte hain.", "pop", True),
-    ("25d_3d", "HAWKING RADIATION", "Stephen Hawking ne bataya ki quantum effects se black hole dheere dheere energy khota hai.", "whoosh", False),
-    ("stock_space", "EVAPORATION", "Bahut lambe waqt baad black holes evaporate bhi ho sakte hain.", "pop", True),
-    ("draw_explain", "INFORMATION PARADOX", "Agar sab kuch black hole mein chala jaye toh uski information kahan jati hai?", "pop", False),
-    ("25d_3d", "EHT FIRST IMAGE", "2019 mein Event Horizon Telescope ne pehli baar black hole ki shadow capture ki.", "whoosh", True),
-    ("stock_space", "RADIO TELESCOPES", "Ek single camera nahi, balki duniya bhar ke telescopes milkar virtual earth-sized dish banate hain.", "pop", False),
-    ("draw_explain", "M87* BLACK HOLE", "M87* black hole hamare solar system se bhi bada area gher kar rakhta hai.", "pop", True),
-    ("25d_3d", "GRAVITATIONAL WAVES", "Jab do black holes takrate hain toh space-time mein lahren paida hoti hain.", "whoosh", False),
-    ("stock_space", "LIGO DETECTION", "In gravitational waves ko earth par ultra-sensitive detectors se measure kiya jata hai.", "pop", True),
-    ("draw_explain", "DOPPLER BEAMING", "Disk ka jo hissa hamari taraf aata hai woh zyada chamakdar dikhta hai.", "pop", False),
-    ("25d_3d", "RELATIVISTIC JETS", "Kuch black holes poles se light ki speed ke kareeb plasma jets bahar fekte hain.", "whoosh", True),
-    ("stock_space", "QUASARS", "Jab black hole tezi se gas nigalta hai toh quasar ban kar poore galaxy ko roshan kar deta hai.", "pop", False),
-    ("draw_explain", "SCHWARZSCHILD RADIUS", "Har mass ka ek critical radius hota hai jiske andar dabne par woh black hole ban sakta hai.", "pop", True),
-    ("25d_3d", "EARTH AS BLACK HOLE", "Agar dharti ko black hole banana ho toh use ek chhoti si ball ke size mein dabana hoga.", "whoosh", False),
-    ("stock_space", "SOLAR SYSTEM MYTH", "Agar sooraj ki jagah utne hi mass ka black hole aa jaye toh grah usse takrayenge nahi.", "pop", True),
-    ("draw_explain", "ORBIT STABILITY", "Doori barabar rakhne par gravity wahi rahegi, bas sooraj ki garmi aur roshni gayab ho jayegi.", "pop", False),
-    ("25d_3d", "DARKNESS & COLD", "Bina sunlight ke dharti ka temperature kuch hi hafton mein freezing point ke neeche chala jayega.", "whoosh", True),
-    ("stock_space", "PRIMORDIAL IDEAS", "Big Bang ke turant baad chhote primordial black holes banne ki theory bhi hai.", "pop", False),
-    ("draw_explain", "DARK MATTER LINK", "Kya dark matter ka kuch hissa chhote black holes se bana ho sakta hai? Research jaari hai.", "pop", True),
-    ("25d_3d", "WORMHOLE SPECULATION", "Equations mein wormhole ki baat aati hai, par uske stable hone ka koi proof nahi hai.", "whoosh", False),
-    ("stock_space", "WHITE HOLES", "White hole ek theoretical ulta concept hai jahan se kuch bahar aa sakta hai, andar nahi.", "pop", True),
-    ("draw_explain", "GENERAL RELATIVITY", "Black holes ne prove kiya ki space aur waqt alag-alag nahi balki jude hue hain.", "pop", False),
-    ("25d_3d", "QUANTUM GRAVITY", "Extreme gravity aur quantum physics ko jodna aaj science ki sabse badi challenge hai.", "whoosh", True),
-    ("stock_space", "COSMIC MYSTERY", "Jahan hamari samajh khatam hoti hai, aksar wahin naye physics ki shuruat hoti hai.", "pop", False),
-    ("draw_explain", "LIGHT BENDING", "Bhari mass ke paas se guzarte waqt roshni bhi mudti hai—ise gravitational lensing kehte hain.", "pop", True),
-    ("25d_3d", "EINSTEIN RING", "Jab alignment sahi ho toh door ki galaxy ka prakash ek ring jaisa dikh sakta hai.", "whoosh", False),
-    ("stock_space", "DEEP SPACE", "Har naye observation ke saath brahmand ki gehrai aur zyada dilchasp lagti hai.", "pop", True),
-    ("draw_explain", "SPINNING KERR HOLE", "Ghoomte hue black holes apne aas-paas space-time ko bhi twist kar dete hain.", "pop", False),
-    ("25d_3d", "ERGOSPHERE", "Ghoomte black hole ke bahar ek aisa zone hota hai jahan koi bhi cheez ruk nahi sakti.", "whoosh", True),
-    ("stock_space", "PENROSE PROCESS", "Theory ke mutabik ghoomte black hole ki rotational energy nikali bhi ja sakti hai.", "pop", False),
-    ("draw_explain", "STAR FORMATION", "Aas-paas ki gas compress hokar naye taare banne ki prakriya ko bhi influence kar sakti hai.", "pop", True),
-    ("25d_3d", "COSMIC CLOCK", "Black hole ke kareeb ek ghanta bahar ke kai saalon ke barabar ho sakta hai.", "whoosh", False),
-    ("stock_space", "INTERSTELLAR IDEA", "Sci-fi films is time difference ko dramatic stories ke liye use karti hain.", "pop", True),
-    ("draw_explain", "REAL VS FICTION", "Asli science aur movie fiction ke beech ka fark samajhna hamesha zaroori hai.", "pop", False),
-    ("25d_3d", "NEXT GEN TELESCOPES", "Aane wale telescopes black hole ke aur kareeb ki detail dikha sakenge.", "whoosh", True),
-    ("stock_space", "HUMAN CURIOSITY", "Insaan ne kabhi aag aur sitaron ko dekha, aaj black holes ke raaz suljha raha hai.", "pop", False),
-    ("draw_explain", "DATA & MATH", "Aankhon se na dikhne wali cheez ko bhi math aur data se samjha ja sakta hai.", "pop", True),
-    ("25d_3d", "SILENT UNIVERSE", "Space mein aawaz nahi hoti, par data ko sound aur visuals mein translate kiya jata hai.", "whoosh", False),
-    ("stock_space", "SCALE OF LIFE", "Is vishal brahmand mein hamari dharti ek chhota sa par anmol ghar hai.", "pop", True),
-    ("draw_explain", "KEY TAKEAWAY 1", "Black hole koi vacuum cleaner nahi, balki extreme gravity ka region hai.", "pop", False),
-    ("25d_3d", "KEY TAKEAWAY 2", "Event horizon ke paar jaane ke baad koi signal bahar nahi aa sakta.", "whoosh", True),
-    ("stock_space", "KEY TAKEAWAY 3", "Gravity waqt aur roshni dono ke chalne ke tarike ko badal sakti hai.", "pop", False),
-    ("draw_explain", "FINAL THOUGHT", "Vigyan humein batata hai ki hum kitna kam jaante hain aur kitna kuch seekhna baaki hai.", "pop", True),
-    ("25d_3d", "END // KEEP EXPLORING", "Aise hi topics ke saath milte hain agle episode mein—dhanyawad.", "whoosh", False),
+REMOTE_MEDIA = {
+    "videos": [
+        # Public MP4 stock/sample videos (add more direct public MP4 URLs as needed)
+        "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+        "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+        "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+        "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4",
+    ],
+    "photos": [
+        # Public space / astronomy / science photos
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Black_hole_-_Messier_87_crop_max_res.jpg/640px-Black_hole_-_Messier_87_crop_max_res.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/HST-SM4.jpeg/640px-HST-SM4.jpeg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Great_Orion_Nebula.jpg/640px-Great_Orion_Nebula.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Milky_Way_Arch.jpg/640px-Milky_Way_Arch.jpg",
+    ],
+    "bg_music": [
+        "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/96/Moonlight_Sonata_1st_movement.ogg/Moonlight_Sonata_1st_movement.ogg.mp3",
+    ],
+    "sfx": [
+        "https://actions.google.com/sounds/v1/science_fiction/sci_fi_whoosh.ogg",
+        "https://actions.google.com/sounds/v1/cartoon/pop.ogg",
+    ],
+}
+
+
+DOC_SCRIPT = [
+    ("ring_callout", [0.52, 0.44], "EVENT HORIZON", "Jahan roshni bhi bahar na nikal sake, wahi se black hole ki shuruat hoti hai.", True),
+    ("gravity_curve", [0.50, 0.50], "SPACETIME CURVE", "Einstein ke hisaab gravity koi pull nahi, space-time ki chadar mein gahra bend hai.", False),
+    ("target_bracket", [0.48, 0.45], "TIME DILATION", "Tez gravity ke kareeb waqt dheere chalta dikhta hai—yeh relativity ka asar hai.", True),
+    ("ring_callout", [0.54, 0.46], "SINGULARITY", "Center mein mass extreme density ke saath simta hua mana jata hai.", False),
+    ("gravity_curve", [0.49, 0.52], "ESCAPE VELOCITY", "Yahan se bachne ke liye roshni ki raftaar se bhi tez speed chahiye.", True),
+    ("target_bracket", [0.51, 0.44], "ACCRETION DISK", "Ghoomti garam gas aur dhool se black hole ke charon taraf glowing ring banti hai.", False),
+    ("ring_callout", [0.47, 0.45], "BLACK HOLE SHADOW", "Black hole khud kala dikhta hai, par uske aas-paas ki roshni uski boundary dikhati hai.", True),
+    ("gravity_curve", [0.52, 0.50], "TIDAL FORCES", "Kareeb jaane par gravity ka fark cheezon ko khinch sakta hai—ise spaghettification kehte hain.", False),
+    ("target_bracket", [0.50, 0.46], "PHOTON SPHERE", "Photon sphere woh jagah hai jahan roshni ki kirnen bhi mudkar orbit karne lagti hain.", True),
+    ("ring_callout", [0.48, 0.43], "STELLAR COLLAPSE", "Jab bada tara apna fuel khatam karke collapse karta hai toh stellar black hole banta hai.", False),
+    ("gravity_curve", [0.51, 0.51], "SAGITTARIUS A*", "Hamari Milky Way galaxy ke center mein ek supermassive black hole maujood hai.", True),
+    ("target_bracket", [0.49, 0.45], "EHT TELESCOPE", "Duniya bhar ke radio telescopes milkar black hole ki pehli image capture karte hain.", False),
+    ("ring_callout", [0.52, 0.46], "GRAVITATIONAL WAVES", "Do heavy objects ke takrane se space-time mein lahren paida hoti hain.", True),
+    ("gravity_curve", [0.50, 0.49], "RELATIVISTIC JETS", "Kuch black holes poles se light ki speed ke kareeb plasma jets bahar fekte hain.", False),
+    ("target_bracket", [0.48, 0.44], "HAWKING RADIATION", "Quantum effects ke karan black hole dheere dheere energy khone ki theory bhi hai.", True),
+    ("ring_callout", [0.51, 0.45], "COSMIC MYSTERY", "Black holes humein sikhate hain ki universe ke sabse bade raaz abhi khulne baaki hain.", False),
 ]
+
+
+def download_asset(url: str, dest: Path, timeout: int = 25) -> bool:
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) DocumentaryBot/1.0"},
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            content = resp.read()
+        if len(content) < 512:
+            return False
+        dest.write_bytes(content)
+        return True
+    except Exception as exc:
+        print(f"[WARN] Could not download {url}: {exc}")
+        return False
 
 
 def get_font(size: int, bold: bool = False):
@@ -95,188 +93,164 @@ def lerp(a: float, b: float, t: float) -> float:
     return a + (b - a) * max(0.0, min(1.0, t))
 
 
-def paste_with_shadow(base_img: Image.Image, overlay_rgba: Image.Image, pos=(0, 0), shadow_offset=(6, 7), shadow_blur=8, shadow_alpha=130):
-    shadow = Image.new("RGBA", overlay_rgba.size, (0, 0, 0, 0))
-    alpha = overlay_rgba.split()[3]
-    shadow_layer = Image.new("RGBA", overlay_rgba.size, (0, 0, 0, shadow_alpha))
-    shadow.paste(shadow_layer, (0, 0), mask=alpha)
-    if shadow_blur > 0:
-        shadow = shadow.filter(ImageFilter.GaussianBlur(radius=shadow_blur))
-
-    base_rgba = base_img.convert("RGBA")
-    sx, sy = pos[0] + shadow_offset[0], pos[1] + shadow_offset[1]
-    base_rgba.alpha_composite(shadow, (sx, sy))
-    base_rgba.alpha_composite(overlay_rgba, pos)
-    return base_rgba.convert("RGB")
+def paste_with_shadow(base_rgb: Image.Image, fg_rgba: Image.Image, pos=(0, 0), offset=(6, 7), blur=8, alpha=145) -> Image.Image:
+    shadow = Image.new("RGBA", fg_rgba.size, (0, 0, 0, 0))
+    sh_fill = Image.new("RGBA", fg_rgba.size, (0, 0, 0, alpha))
+    shadow.paste(sh_fill, (0, 0), mask=fg_rgba.split()[3])
+    if blur > 0:
+        shadow = shadow.filter(ImageFilter.GaussianBlur(radius=blur))
+    out = base_rgb.convert("RGBA")
+    out.alpha_composite(shadow, (pos[0] + offset[0], pos[1] + offset[1]))
+    out.alpha_composite(fg_rgba, pos)
+    return out.convert("RGB")
 
 
-def generate_sfx_wav(path: Path, kind: str = "pop", sr: int = 44100):
-    dur = 0.24
-    t = np.linspace(0, dur, int(sr * dur), endpoint=False)
-    if kind == "whoosh":
-        noise = np.random.normal(0, 1, len(t))
-        env = np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 2
-        freq = np.linspace(140, 440, len(t))
-        wave_data = 0.35 * noise * env + 0.14 * np.sin(2 * np.pi * freq * t) * env
-    else:
-        freq = np.linspace(280, 620, len(t))
-        env = np.exp(-13 * t)
-        wave_data = 0.42 * np.sin(2 * np.pi * freq * t) * env
-
-    pcm = np.clip(wave_data * 32767, -32767, 32767).astype(np.int16)
-    with wave.open(str(path), "wb") as wf:
-        wf.setnchannels(1)
-        wf.setsampwidth(2)
-        wf.setframerate(sr)
-        wf.writeframes(pcm.tobytes())
-
-
-def generate_bg_music_wav(path: Path, duration_sec: int, sr: int = 44100):
-    t = np.linspace(0, duration_sec, int(sr * duration_sec), endpoint=False)
-    chords = [110.0, 138.59, 164.81, 123.47]
-    bar_len = 5.0
-    pad = np.zeros_like(t)
-    for idx, base in enumerate(chords):
-        mask = ((t % (bar_len * len(chords))) >= idx * bar_len) & (
-            (t % (bar_len * len(chords))) < (idx + 1) * bar_len
-        )
-        pad += np.where(
-            mask,
-            0.07 * np.sin(2 * np.pi * base * t)
-            + 0.035 * np.sin(2 * np.pi * (base * 1.5) * t)
-            + 0.02 * np.sin(2 * np.pi * (base * 2.0) * t),
-            0.0,
-        )
-    pulse = 0.88 + 0.12 * np.sin(2 * np.pi * 1.5 * t)
-    pcm = np.clip(pad * pulse * 32767, -32767, 32767).astype(np.int16)
-    with wave.open(str(path), "wb") as wf:
-        wf.setnchannels(1)
-        wf.setsampwidth(2)
-        wf.setframerate(sr)
-        wf.writeframes(pcm.tobytes())
-
-
-def draw_beat_frame(beat_tuple, beat_idx: int, local_t: float, beat_dur: float, width: int, height: int) -> Image.Image:
-    mode, tag, caption, sfx_kind, blur_bg = beat_tuple
-    raw_p = max(0.0, min(1.0, local_t / max(beat_dur, 0.001)))
-    p = ease_in_out(raw_p)
-
-    palettes = [
-        ((10, 15, 30), (24, 38, 72), (56, 189, 248)),
-        ((15, 23, 42), (49, 46, 129), (250, 204, 21)),
-        ((17, 24, 39), (88, 28, 135), (244, 114, 182)),
-        ((9, 13, 22), (17, 94, 89), (45, 212, 191)),
+def extract_short_clip(video_path: Path, src_offset: float, dur_sec: float, fps: int, width: int, height: int, out_dir: Path) -> bool:
+    if not video_path or not video_path.exists():
+        return False
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-ss",
+        f"{src_offset:.2f}",
+        "-t",
+        f"{dur_sec:.2f}",
+        "-i",
+        str(video_path),
+        "-vf",
+        f"fps={fps},scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height}",
+        str(out_dir / "f_%05d.png"),
     ]
-    c1, c2, accent = palettes[beat_idx % len(palettes)]
+    res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return res.returncode == 0 and len(list(out_dir.glob("f_*.png"))) > 0
 
-    y_grid = np.linspace(0, 1, height)[:, None]
-    x_grid = np.linspace(0, 1, width)[None, :]
-    blend = np.clip(0.55 * y_grid + 0.45 * x_grid + 0.06 * math.sin(local_t * 1.2 + beat_idx), 0, 1)
-    rgb = (
-        (1.0 - blend)[..., None] * np.array(c1, dtype=np.float32)
-        + blend[..., None] * np.array(c2, dtype=np.float32)
-    ).astype(np.uint8)
-    frame = Image.fromarray(rgb, mode="RGB")
 
-    # Starfield / documentary particles
-    rng = np.random.default_rng(1000 + beat_idx)
-    stars_x = rng.integers(0, width, size=45)
-    stars_y = rng.integers(0, height - 150, size=45)
-    star_layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    s_draw = ImageDraw.Draw(star_layer)
-    for sx, sy in zip(stars_x, stars_y):
-        twinkle = int(120 + 110 * math.sin(local_t * 3.0 + sx))
-        drift_x = int((sx + (p - 0.5) * 45) % width)
-        s_draw.ellipse([drift_x - 2, sy - 2, drift_x + 2, sy + 2], fill=(255, 255, 255, twinkle))
-    frame = Image.alpha_composite(frame.convert("RGBA"), star_layer).convert("RGB")
+def build_integrated_photo(photo_path: Path, title: str, p: float, w=340, h=206) -> Image.Image:
+    card = Image.new("RGBA", (w, h), (11, 17, 30, 238))
+    cd = ImageDraw.Draw(card)
+    cd.rounded_rectangle([0, 0, w - 1, h - 1], radius=16, outline=(56, 189, 248, 225), width=2)
 
-    if mode == "stock_space":
-        # Layered cosmic ring / horizon motion with drop shadow
-        layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-        ld = ImageDraw.Draw(layer)
-        cx, cy = width // 2, int(height * 0.44)
-        rad = int(110 + p * 26)
-        ld.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=(8, 10, 18, 245), outline=accent + (220,), width=6)
-        ld.ellipse([cx - rad - 38, cy - rad + 22, cx + rad + 38, cy + rad - 22], outline=(255, 255, 255, 110), width=3)
-        frame = paste_with_shadow(frame, layer, (0, 0), shadow_offset=(0, 10), shadow_blur=14, shadow_alpha=150)
+    if photo_path and photo_path.exists():
+        try:
+            im = Image.open(photo_path).convert("RGB")
+            zoom = lerp(1.02, 1.14, p)
+            zw, zh = int(w * zoom), int(h * zoom)
+            im = im.resize((zw, zh), Image.Resampling.BICUBIC)
+            lx = max(0, (zw - w) // 2 + int(lerp(-10, 10, p)))
+            ty = max(0, (zh - h) // 2 + int(lerp(-6, 6, p)))
+            im = im.crop((lx, ty, min(zw, lx + w), min(zh, ty + h))).resize((w, h), Image.Resampling.BICUBIC)
 
-    elif mode == "draw_explain":
-        # Smoothly drawn diagram: source -> gravity well -> effect
-        layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-        ld = ImageDraw.Draw(layer)
-        box1 = [180, 230, 440, 390]
-        box2 = [840, 230, 1100, 390]
-        if p > 0.05:
-            b1_p = min(1.0, (p - 0.05) / 0.3)
-            ld.rounded_rectangle([180, 230, int(lerp(180, 440, b1_p)), 390], radius=16, fill=(20, 30, 52, 220), outline=accent + (255,), width=4)
-        if p > 0.35:
-            ar_p = min(1.0, (p - 0.35) / 0.35)
-            end_x = int(lerp(465, 815, ar_p))
-            ld.line([(465, 310), (end_x, 310)], fill=(255, 255, 255, 235), width=5)
-            if ar_p > 0.85:
-                ld.polygon([(815, 310), (790, 295), (790, 325)], fill=accent + (255,))
-        if p > 0.65:
-            b2_p = min(1.0, (p - 0.65) / 0.3)
-            ld.rounded_rectangle([840, 230, int(lerp(840, 1100, b2_p)), 390], radius=16, fill=(20, 30, 52, 220), outline=(255, 255, 255, 230), width=4)
-        frame = paste_with_shadow(frame, layer, (0, 0), shadow_offset=(5, 6), shadow_blur=8, shadow_alpha=140)
+            mask = Image.new("L", (w - 16, h - 46), 0)
+            ImageDraw.Draw(mask).rounded_rectangle([0, 0, w - 17, h - 47], radius=12, fill=255)
+            card.paste(im.crop((8, 8, w - 8, h - 38)), (8, 8), mask=mask)
+        except Exception:
+            pass
 
-    else:
-        # 2.5D perspective funnel / depth planes
-        layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-        ld = ImageDraw.Draw(layer)
-        cx, cy = width // 2 + int((p - 0.5) * 40), int(height * 0.45)
-        for ring in range(1, 5):
-            r_scale = (ring / 4.0) * (0.85 + 0.25 * p)
-            rw = int(340 * r_scale)
-            rh = int(120 * r_scale)
-            ld.ellipse([cx - rw, cy - rh, cx + rw, cy + rh], outline=accent + (int(90 + ring * 35),), width=3)
-        frame = paste_with_shadow(frame, layer, (0, 0), shadow_offset=(0, 8), shadow_blur=10, shadow_alpha=130)
+    f = get_font(16, bold=True)
+    cd.text((14, h - 29), title[:30], fill=(240, 249, 255, 255), font=f)
+    return card
 
-    # Smooth keyframe zoom + pan
-    zoom = lerp(1.0, 1.09, p)
-    pan_x = lerp(-14.0, 14.0, p) * (1 if beat_idx % 2 == 0 else -1)
-    pan_y = lerp(-8.0, 8.0, p)
+
+def render_beat_frame(
+    base_frame: Image.Image,
+    beat: dict,
+    photo_path: Path,
+    local_t: float,
+    beat_dur: float,
+    width: int,
+    height: int,
+) -> Image.Image:
+    p = ease_in_out(local_t / max(beat_dur, 0.001))
+
+    # Smooth keyframe zoom + pan on real video frame
+    zoom = lerp(1.0, 1.08, p)
+    pan_x = lerp(-12.0, 12.0, p) * (1 if beat["idx"] % 2 == 0 else -1)
+    pan_y = lerp(-7.0, 7.0, p)
     zw, zh = int(width * zoom), int(height * zoom)
-    zoomed = frame.resize((zw, zh), Image.Resampling.BICUBIC)
+    z_img = base_frame.resize((zw, zh), Image.Resampling.BICUBIC)
     left = max(0, min(zw - width, (zw - width) // 2 + int(pan_x)))
     top = max(0, min(zh - height, (zh - height) // 2 + int(pan_y)))
-    composed = zoomed.crop((left, top, left + width, top + height))
+    frame = z_img.crop((left, top, left + width, top + height))
 
-    if blur_bg:
-        composed = composed.filter(ImageFilter.GaussianBlur(radius=5.0))
+    if beat["blur_bg"]:
+        frame = frame.filter(ImageFilter.GaussianBlur(radius=3.5))
 
-    # Soft spotlight focus mask
-    cx_m, cy_m = int(width * 0.5), int(height * 0.45)
+    fx = int(beat["focus"][0] * width)
+    fy = int(beat["focus"][1] * height)
+
+    # Focus spotlight vignette over video
     yy, xx = np.ogrid[:height, :width]
-    dist = np.sqrt((xx - cx_m) ** 2 + (yy - cy_m) ** 2)
-    vignette = np.clip((dist - 210) / 360.0, 0.0, 0.45)
-    arr = np.asarray(composed, dtype=np.float32) * (1.0 - vignette[..., None])
-    composed = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGB")
+    dist = np.sqrt((xx - fx) ** 2 + (yy - fy) ** 2)
+    dim = np.clip((dist - 210) / 400.0, 0.0, 0.36)
+    arr = np.asarray(frame, dtype=np.float32) * (1.0 - dim[..., None])
+    out = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGB")
 
-    # Overlay tag + Hinglish caption with drop shadows
-    tag_font = get_font(21, bold=True)
-    cap_font = get_font(28, bold=True)
+    # Context-aware drawing & callout text on top of the video
+    ann = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    ad = ImageDraw.Draw(ann)
+    accent = (56, 189, 248, 245)
+    lbl_font = get_font(20, bold=True)
+    draw_type = beat["draw_type"]
+    label = beat["label"]
 
-    tag_box = Image.new("RGBA", (min(width - 80, len(tag) * 14 + 36), 44), (10, 15, 28, 225))
-    td = ImageDraw.Draw(tag_box)
-    td.rounded_rectangle([0, 0, tag_box.width - 1, tag_box.height - 1], radius=10, outline=accent + (200,), width=2)
-    td.text((16, 9), tag, fill=accent + (255,), font=tag_font)
-    composed = paste_with_shadow(composed, tag_box, (40, 32), shadow_offset=(4, 5), shadow_blur=6, shadow_alpha=140)
+    if draw_type == "ring_callout":
+        rad = int(lerp(52, 102, p))
+        ad.ellipse([fx - rad, fy - rad, fx + rad, fy + rad], outline=accent, width=4)
+        line_x = int(lerp(fx + rad, min(width - 270, fx + rad + 115), min(1.0, p * 1.4)))
+        ad.line([(fx + rad, fy), (line_x, fy)], fill=(255, 255, 255, 240), width=3)
+        if p > 0.22:
+            ad.rounded_rectangle([line_x + 8, fy - 20, line_x + 230, fy + 20], radius=8, fill=(10, 15, 28, 232), outline=accent, width=2)
+            ad.text((line_x + 18, fy - 11), label[:20], fill=(255, 255, 255, 255), font=lbl_font)
 
-    cap_box = Image.new("RGBA", (width - 100, 96), (9, 13, 24, 232))
+    elif draw_type == "gravity_curve":
+        pts = []
+        steps = 32
+        active = max(2, int(steps * min(1.0, p * 1.35)))
+        for i in range(active):
+            u = i / (steps - 1)
+            px = int(lerp(width * 0.16, width * 0.68, u))
+            dip = math.exp(-((u - 0.52) ** 2) / 0.032) * 90
+            py = int(fy - 36 + dip)
+            pts.append((px, py))
+        ad.line(pts, fill=accent, width=5)
+        if p > 0.35:
+            ad.text((int(width * 0.42), fy + 46), label[:24], fill=(255, 255, 255, 255), font=lbl_font)
+
+    else:
+        bw, bh = int(lerp(75, 125, p)), int(lerp(56, 90, p))
+        x0, y0, x1, y1 = fx - bw, fy - bh, fx + bw, fy + bh
+        cl = 24
+        for sx, sy, dx, dy in [(x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)]:
+            ad.line([(sx, sy), (sx + dx * cl, sy)], fill=accent, width=4)
+            ad.line([(sx, sy), (sx, sy + dy * cl)], fill=accent, width=4)
+        ad.text((x0, y0 - 30), label[:24], fill=(255, 255, 255, 255), font=lbl_font)
+
+    out = paste_with_shadow(out, ann, (0, 0), offset=(4, 5), blur=6, alpha=135)
+
+    # Smoothly integrated photo card on right side
+    if photo_path and photo_path.exists():
+        card = build_integrated_photo(photo_path, label, p)
+        slide_p = ease_in_out(min(1.0, p * 1.6))
+        cx = int(lerp(width + 20, width - card.width - 38, slide_p))
+        out = paste_with_shadow(out, card, (cx, 82), offset=(6, 8), blur=10, alpha=150)
+
+    # Bottom documentary caption box with drop shadow
+    cap_font = get_font(27, bold=True)
+    cap_box = Image.new("RGBA", (width - 100, 88), (9, 13, 24, 236))
     cd = ImageDraw.Draw(cap_box)
-    cd.rounded_rectangle([0, 0, cap_box.width - 1, cap_box.height - 1], radius=14, outline=(255, 255, 255, 45), width=2)
-    cd.text((26, 31), caption[:86], fill=(255, 255, 255, 255), font=cap_font)
-    composed = paste_with_shadow(composed, cap_box, (50, height - 132), shadow_offset=(5, 6), shadow_blur=8, shadow_alpha=150)
+    cd.rounded_rectangle([0, 0, cap_box.width - 1, cap_box.height - 1], radius=12, outline=(255, 255, 255, 45), width=2)
+    cd.text((24, 28), beat["caption"][:88], fill=(255, 255, 255, 255), font=cap_font)
+    out = paste_with_shadow(out, cap_box, (50, height - 122), offset=(5, 6), blur=8, alpha=150)
 
-    return composed
+    return out
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--duration", type=int, default=300)
+    parser.add_argument("--duration", type=int, default=120)
     parser.add_argument("--timeline", type=str, default="timeline.json")
-    parser.add_argument("--out", type=str, default="output/sample_video.mp4")
+    parser.add_argument("--out", type=str, default="output/black_hole_doc.mp4")
     args = parser.parse_args()
 
     spec = {}
@@ -289,56 +263,112 @@ def main():
     height = spec.get("height", 720)
     beat_dur = float(spec.get("beat_duration", 5.0))
 
-    total_beats_needed = max(1, math.ceil(args.duration / beat_dur))
-    scheduled_beats = []
-    for i in range(total_beats_needed):
-        start_s = i * beat_dur
-        end_s = min(float(args.duration), (i + 1) * beat_dur)
-        if end_s <= start_s:
+    total_beats = max(1, math.ceil(args.duration / beat_dur))
+    scheduled = []
+    for i in range(total_beats):
+        s_t = i * beat_dur
+        e_t = min(float(args.duration), (i + 1) * beat_dur)
+        if e_t <= s_t:
             break
-        scheduled_beats.append((i, DOC_BEATS[i % len(DOC_BEATS)], start_s, end_s))
+        dt, foc, lbl, cap, blur_bg = DOC_SCRIPT[i % len(DOC_SCRIPT)]
+        scheduled.append({
+            "idx": i,
+            "start": s_t,
+            "end": e_t,
+            "dur": e_t - s_t,
+            "draw_type": dt,
+            "focus": foc,
+            "label": lbl,
+            "caption": cap,
+            "blur_bg": blur_bg,
+        })
 
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
+        dl_dir = tmp / "internet_media"
+        dl_dir.mkdir()
+
+        videos = []
+        for idx, url in enumerate(REMOTE_MEDIA["videos"]):
+            dest = dl_dir / f"video_{idx}.mp4"
+            if download_asset(url, dest):
+                videos.append(dest)
+
+        photos = []
+        for idx, url in enumerate(REMOTE_MEDIA["photos"]):
+            dest = dl_dir / f"photo_{idx}.jpg"
+            if download_asset(url, dest):
+                photos.append(dest)
+
+        bg_music = None
+        for idx, url in enumerate(REMOTE_MEDIA["bg_music"]):
+            dest = dl_dir / f"bg_{idx}.mp3"
+            if download_asset(url, dest):
+                bg_music = dest
+                break
+
+        sfx_list = []
+        for idx, url in enumerate(REMOTE_MEDIA["sfx"]):
+            dest = dl_dir / f"sfx_{idx}.ogg"
+            if download_asset(url, dest):
+                sfx_list.append(dest)
+
         frames_dir = tmp / "frames"
         frames_dir.mkdir()
+        frame_idx = 0
 
-        total_frames = int(args.duration * fps)
-        ptr = 0
-        for f_idx in range(total_frames):
-            t = f_idx / fps
-            while ptr < len(scheduled_beats) - 1 and t >= scheduled_beats[ptr][3]:
-                ptr += 1
-            b_idx, b_tuple, s_start, s_end = scheduled_beats[ptr]
-            frame = draw_beat_frame(b_tuple, b_idx, t - s_start, s_end - s_start, width, height)
-            frame.save(frames_dir / f"frame_{f_idx:06d}.png")
+        for b in scheduled:
+            v_src = videos[b["idx"] % len(videos)] if videos else None
+            p_src = photos[b["idx"] % len(photos)] if photos else None
+            clip_dir = tmp / f"clip_{b['idx']}"
 
-        voice_mp3 = tmp / "voice.mp3"
-        script_text = " ".join(item[1][2] for item in scheduled_beats)
-        gTTS(text=script_text, lang="hi").save(str(voice_mp3))
+            # Short non-repeating segment offset so it doesn't stay on one spot
+            src_offset = float((b["idx"] * 5) % 30)
+            ok = extract_short_clip(v_src, src_offset, b["dur"], fps, width, height, clip_dir) if v_src else False
+            clip_frames = sorted(clip_dir.glob("f_*.png")) if ok else []
 
-        bg_wav = tmp / "bg.wav"
-        generate_bg_music_wav(bg_wav, args.duration)
+            n_frames = max(1, int(round(b["dur"] * fps)))
+            for f_i in range(n_frames):
+                base_img = (
+                    Image.open(clip_frames[min(f_i, len(clip_frames) - 1)]).convert("RGB")
+                    if clip_frames
+                    else Image.new("RGB", (width, height), (12, 18, 34))
+                )
+                out_img = render_beat_frame(base_img, b, p_src, f_i / fps, b["dur"], width, height)
+                out_img.save(frames_dir / f"frame_{frame_idx:06d}.png")
+                frame_idx += 1
 
-        inputs = ["-i", str(frames_dir / "frame_%06d.png"), "-i", str(voice_mp3), "-i", str(bg_wav)]
-        sfx_filters = []
-        for idx, (_, b_tuple, s_start, _) in enumerate(scheduled_beats):
-            sfx_path = tmp / f"sfx_{idx}.wav"
-            generate_sfx_wav(sfx_path, b_tuple[3])
-            inputs.extend(["-i", str(sfx_path)])
-            delay_ms = int(s_start * 1000)
-            sfx_filters.append(f"[{3 + idx}]adelay={delay_ms}|{delay_ms}[sfx{idx}]")
+        # Voiceover via gTTS
+        voice_mp3 = tmp / "voiceover.mp3"
+        full_script = " ".join(b["caption"] for b in scheduled)
+        gTTS(text=full_script, lang="hi").save(str(voice_mp3))
 
-        mix_inputs = ["[1:a]", "[bg_duck]"] + [f"[sfx{i}]" for i in range(len(scheduled_beats))]
-        filter_complex = (
-            "[2:a]volume=0.20[bg_duck];"
-            + ";".join(sfx_filters)
-            + (";" if sfx_filters else "")
-            + f"{''.join(mix_inputs)}amix=inputs={len(mix_inputs)}:duration=first:normalize=0[aout]"
-        )
+        inputs = ["-i", str(frames_dir / "frame_%06d.png"), "-i", str(voice_mp3)]
+        mix_labels = ["[1:a]"]
+        filter_lines = []
+        next_input_idx = 2
 
-        out_path = Path(args.out)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
+        if bg_music and bg_music.exists():
+            inputs.extend(["-stream_loop", "-1", "-i", str(bg_music)])
+            filter_lines.append(f"[{next_input_idx}:a]volume=0.20[bg]")
+            mix_labels.append("[bg]")
+            next_input_idx += 1
+
+        if sfx_list:
+            for b in scheduled:
+                sfx_src = sfx_list[b["idx"] % len(sfx_list)]
+                delay_ms = int(b["start"] * 1000)
+                inputs.extend(["-i", str(sfx_src)])
+                tag = f"sfx{next_input_idx}"
+                filter_lines.append(f"[{next_input_idx}:a]adelay={delay_ms}|{delay_ms}[{tag}]")
+                mix_labels.append(f"[{tag}]")
+                next_input_idx += 1
+
+        filter_lines.append(f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:normalize=0[aout]")
+        filter_complex = ";".join(filter_lines)
+
+        out_file = Path(args.out)
+        out_file.parent.mkdir(parents=True, exist_ok=True)
 
         cmd = [
             "ffmpeg",
@@ -366,7 +396,7 @@ def main():
             "128k",
             "-t",
             str(args.duration),
-            str(out_path),
+            str(out_file),
         ]
         subprocess.run(cmd, check=True)
 
