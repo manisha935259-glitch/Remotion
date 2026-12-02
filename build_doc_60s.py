@@ -14,7 +14,7 @@ import numpy as np
 from gtts import gTTS
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-
+#nothing
 BEATS_60S = [
     ("clip", [0.50, 0.48], "BLACK HOLE", "Roshni bhi jahan se bahar na nikal sake, wahi se black hole ka rahasya shuru hota hai.", "whoosh", False),
     ("freeze_highlight", [0.50, 0.45], "EVENT HORIZON", "Event horizon woh boundary hai jiske paar jaane ke baad kuch bhi wapas nahi aa sakta.", "impact", True),
