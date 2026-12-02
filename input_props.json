@@ -1,0 +1,10 @@
+{
+  "beats": [
+    {"mode": "STOCK_VIDEO", "start": 0, "end": 4, "text": "Every great story starts with a single question."},
+    {"mode": "CUTOUT_25D", "start": 4, "end": 8, "text": "But who is actually asking it?"},
+    {"mode": "DIAGRAM", "start": 8, "end": 12, "text": "Follow the money, and the picture changes."},
+    {"mode": "NEWSPAPER", "start": 12, "end": 16, "text": "The proof was hiding in plain sight.",
+     "headline": "THE NUMBERS DON'T ADD UP",
+     "highlight": ["the numbers had changed sharply"]}
+  ]
+}
