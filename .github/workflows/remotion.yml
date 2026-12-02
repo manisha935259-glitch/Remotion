@@ -1,9 +1,6 @@
 name: Render Remotion
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "input_props.json"
 
 permissions:
   contents: write
@@ -11,18 +8,25 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Get code
         run: git clone --depth 1 https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} .
-      - name: Install ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Make placeholder SFX
+      - name: Install ffmpeg and edge-tts
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          python3 -m pip install --break-system-packages edge-tts
+      - name: Placeholder SFX and BGM
         run: |
           mkdir -p public/sfx
           for n in whoosh marker_draw pop riser; do
-            [ -f public/sfx/$n.mp3 ] || ffmpeg -y -f lavfi -i "anoisesrc=d=0.6:c=pink:a=0.15" -af "afade=t=out:st=0.2:d=0.4" public/sfx/$n.mp3
+            [ -f public/sfx/$n.mp3 ] || ffmpeg -y -f lavfi -i "anoisesrc=d=0.8:c=pink:a=0.15" -af "afade=t=in:d=0.1,afade=t=out:st=0.3:d=0.5" public/sfx/$n.mp3
           done
+          [ -f public/bgm.mp3 ] || ffmpeg -y -f lavfi -i "sine=f=55:d=180" -f lavfi -i "sine=f=82.4:d=180" -f lavfi -i "sine=f=110:d=180" -filter_complex "amix=inputs=3,volume=2,lowpass=f=400,tremolo=f=0.2:d=0.5" public/bgm.mp3
+      - name: Voice and media
+        env:
+          PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
+        run: python3 director.py
       - run: npm install
       - run: npx remotion browser ensure
       - run: npm run render
