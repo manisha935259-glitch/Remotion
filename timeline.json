@@ -2,43 +2,6 @@
   "fps": 24,
   "width": 1280,
   "height": 720,
-  "total_seconds": 300,
-  "beats": [
-    {
-      "start": 0,
-      "end": 5,
-      "mode": "stock_sim",
-      "palette": ["#0f172a", "#1e293b", "#0284c7"],
-      "blur_bg": true,
-      "mask_spotlight": {"x": 0.5, "y": 0.45, "radius": 220},
-      "keyframe": {"zoom_start": 1.0, "zoom_end": 1.15, "pan_x": 0.0, "pan_y": -20.0},
-      "overlay_tag": "SCENE 01 // SHOW MODE",
-      "caption": "Aaj hum dekhenge ek automated editing studio kaise kaam karta hai.",
-      "sfx": "whoosh"
-    },
-    {
-      "start": 5,
-      "end": 12,
-      "mode": "draw_explain",
-      "palette": ["#111827", "#1f2937", "#38bdf8"],
-      "blur_bg": false,
-      "mask_spotlight": {"x": 0.52, "y": 0.5, "radius": 260},
-      "keyframe": {"zoom_start": 1.05, "zoom_end": 1.12, "pan_x": -15.0, "pan_y": 10.0},
-      "overlay_tag": "DRAW EXPLAINER // FLOW",
-      "caption": "Jahan samjhana ho wahan draw karke concepts clear kiye jaate hain.",
-      "sfx": "pop"
-    },
-    {
-      "start": 12,
-      "end": 20,
-      "mode": "25d_3d",
-      "palette": ["#18181b", "#312e81", "#f59e0b"],
-      "blur_bg": true,
-      "mask_spotlight": {"x": 0.48, "y": 0.5, "radius": 240},
-      "keyframe": {"zoom_start": 1.0, "zoom_end": 1.2, "pan_x": 25.0, "pan_y": -10.0},
-      "overlay_tag": "2.5D / 3D CAMERA ANGLE",
-      "caption": "Keyframes, blur, mask aur voice sync ke saath output ready hota hai.",
-      "sfx": "pop"
-    }
-  ]
+  "total_seconds": 120,
+  "beat_duration": 5.0
 }
