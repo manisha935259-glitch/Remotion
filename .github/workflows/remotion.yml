@@ -8,7 +8,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - name: Get code
         run: git clone --depth 1 https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} .
@@ -19,10 +19,13 @@ jobs:
       - name: Placeholder SFX and BGM
         run: |
           mkdir -p public/sfx
-          for n in whoosh marker_draw pop riser; do
-            [ -f public/sfx/$n.mp3 ] || ffmpeg -y -f lavfi -i "anoisesrc=d=0.8:c=pink:a=0.15" -af "afade=t=in:d=0.1,afade=t=out:st=0.3:d=0.5" public/sfx/$n.mp3
-          done
-          [ -f public/bgm.mp3 ] || ffmpeg -y -f lavfi -i "sine=f=55:d=180" -f lavfi -i "sine=f=82.4:d=180" -f lavfi -i "sine=f=110:d=180" -filter_complex "amix=inputs=3,volume=2,lowpass=f=400,tremolo=f=0.2:d=0.5" public/bgm.mp3
+          mk() { [ -f public/sfx/$1.mp3 ] || ffmpeg -y -loglevel error "${@:2}" public/sfx/$1.mp3; }
+          mk whoosh -f lavfi -i "anoisesrc=d=1:c=white:a=0.4" -af "lowpass=f=3000,highpass=f=300,afade=t=in:d=0.45,afade=t=out:st=0.45:d=0.55"
+          mk marker_draw -f lavfi -i "anoisesrc=d=0.7:c=pink:a=0.25" -af "highpass=f=1500,tremolo=f=22:d=0.7,afade=t=out:st=0.4:d=0.3"
+          mk pop -f lavfi -i "sine=f=720:d=0.18" -af "afade=t=out:st=0.04:d=0.14,volume=0.8"
+          mk riser -f lavfi -i "anoisesrc=d=3:c=pink:a=0.3" -af "lowpass=f=1800,afade=t=in:d=2.6,afade=t=out:st=2.7:d=0.3"
+          mk boom -f lavfi -i "sine=f=48:d=2" -af "afade=t=out:st=0.1:d=1.9,volume=3"
+          [ -f public/bgm.mp3 ] || ffmpeg -y -loglevel error -f lavfi -i "sine=f=55:d=100" -f lavfi -i "sine=f=82.41:d=100" -f lavfi -i "sine=f=110:d=100" -f lavfi -i "sine=f=164.81:d=100" -f lavfi -i "sine=f=220.5:d=100" -filter_complex "[0][1][2][3][4]amix=inputs=5:normalize=0,volume=1.5,lowpass=f=700,tremolo=f=0.12:d=0.5,aecho=0.8:0.88:900|1700:0.45|0.3" public/bgm.mp3
       - name: Voice and media
         env:
           PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
