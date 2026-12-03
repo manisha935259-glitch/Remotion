@@ -1,0 +1,73 @@
+[
+{"scene":"BH3D","tag":"Space ka sabse bada rahasya","min":9,
+ "tts":"अंतरिक्ष में एक ऐसी जगह है, जहाँ से रोशनी भी कभी लौटकर नहीं आती। नाम है, ब्लैक होल।",
+ "cap":"Antariksh mein ek aisi jagah hai, jahan se roshni bhi kabhi lautkar nahi aati. Naam hai, black hole.",
+ "cues":{"push":"naam"}},
+
+{"scene":"STAR","tag":"Step 1: Tare ki maut","min":12,
+ "tts":"जब कोई विशाल तारा अपना ईंधन खत्म कर देता है, तो वो फूलने लगता है, फिर एक भयानक धमाके के साथ फट जाता है। बचा हुआ केंद्र सिकुड़कर ब्लैक होल बन जाता है।",
+ "cap":"Jab koi vishal tara apna eendhan khatam kar deta hai, to wo phoolne lagta hai, phir ek bhayanak dhamake ke saath phat jata hai. Bacha hua kendra sikudkar black hole ban jata hai.",
+ "cues":{"swell":"phoolne","boom":"dhamake"}},
+
+{"scene":"SPACETIME","tag":"Step 2: Spacetime ka jhukav","min":10,
+ "tts":"आइंस्टीन के मुताबिक, भारी चीज़ें स्पेसटाइम को मोड़ देती हैं। ब्लैक होल इतना भारी है कि वहाँ स्पेसटाइम में एक गहरा गड्ढा बन जाता है।",
+ "cap":"Einstein ke mutabik, bhari cheezein spacetime ko mod deti hain. Black hole itna bhari hai ki wahan spacetime mein ek gehra gaddha ban jata hai.",
+ "cues":{"bend":"bhari","pit":"gaddha"}},
+
+{"scene":"HORIZON","tag":"Step 3: Point of no return","min":11,
+ "tts":"इस गड्ढे की एक सीमा होती है, इवेंट होराइज़न। इसके बाहर रोशनी निकल सकती है, लेकिन अंदर गई तो हमेशा के लिए फँस जाती है।",
+ "cap":"Is gaddhe ki ek seema hoti hai, event horizon. Iske bahar roshni nikal sakti hai, lekin andar gayi to hamesha ke liye phans jati hai.",
+ "cues":{"hz":"horizon","out":"bahar","in":"andar"}},
+
+{"scene":"LAYERS","tag":"Asli black hole ki tasveer","min":20,
+ "tts":"साल दो हज़ार उन्नीस में इंसान ने पहली बार एक ब्लैक होल की असली तस्वीर खींची, M87, साढ़े पाँच करोड़ प्रकाश वर्ष दूर। फिर दो हज़ार बाईस में हमारी अपनी आकाशगंगा के ब्लैक होल की तस्वीर आई, सैजिटेरियस ए स्टार। अब दोनों को साथ देखिए। M87 सूरज से साढ़े छह अरब गुना भारी है, और ये, सिर्फ़ चालीस लाख गुना।",
+ "cap":"Saal 2019 mein insaan ne pehli baar ek black hole ki asli tasveer khinchi, M87, saadhe paanch karod prakash varsh door. Phir 2022 mein hamari apni aakashganga ke black hole ki tasveer aayi, Sagittarius A star. Ab dono ko saath dekhiye. M87 suraj se saadhe chhe arab guna bhari hai, aur ye, sirf chalis lakh guna.",
+ "bg_from":"m87",
+ "cam":[{"t":0,"x":0.5,"y":0.5,"z":1.0},{"t":24,"x":0.5,"y":0.5,"z":1.06}],
+ "layers":[
+  {"id":"sgr","kind":"image","w":860,"h":560,"fit":"cover","shadow":true,"border":true,
+   "label":"Sgr A*  |  hamari galaxy",
+   "media":{"queries":["Sagittarius A* Event Horizon Telescope image","Sagittarius A* black hole EHT","first image Sagittarius A*"],"must":["sagittarius","sgr"]},
+   "else":"m87",
+   "reveal":{"from":"right","cue":"2022+0.1","dur":1.0},
+   "keys":[
+    {"t":0,"x":1000,"y":500,"s":0.85,"o":0},
+    {"cue":"2022-0.3","x":1000,"s":0.85,"o":0},
+    {"cue":"2022+0.2","x":1000,"s":0.9,"o":1},
+    {"cue":"2022+1.2","x":1300,"s":1.0,"blur":0,"dim":0},
+    {"cue":"dono-0.2","x":1300,"s":1.0,"blur":0,"dim":0},
+    {"cue":"dono+0.8","x":1450,"s":0.82,"blur":0,"dim":0},
+    {"cue":"arab-0.2","x":1450,"s":0.82,"blur":0,"dim":0},
+    {"cue":"arab+0.8","x":1500,"s":0.7,"blur":5,"dim":0.5},
+    {"cue":"chalis-0.2","x":1500,"s":0.7,"blur":5,"dim":0.5},
+    {"cue":"chalis+0.8","x":1300,"s":1.12,"blur":0,"dim":0}
+   ]},
+  {"id":"m87","kind":"image","w":860,"h":560,"fit":"cover","shadow":true,"border":true,
+   "label":"M87*  |  5.5 crore ly",
+   "media":{"title":"File:Black hole - Messier 87 crop max res.jpg"},
+   "reveal":{"from":"circle","t":0.1,"dur":1.2},
+   "keys":[
+    {"t":0,"x":960,"y":500,"s":0.9,"o":0,"blur":12},
+    {"t":1.0,"x":960,"y":500,"s":1.0,"o":1,"blur":0,"dim":0},
+    {"cue":"2022-0.3","x":960,"s":1.0,"blur":0,"dim":0},
+    {"cue":"2022+0.9","x":470,"s":0.8,"blur":3,"dim":0.35},
+    {"cue":"dono-0.2","x":470,"s":0.8,"blur":3,"dim":0.35},
+    {"cue":"dono+0.8","x":470,"s":0.82,"blur":0,"dim":0},
+    {"cue":"arab-0.2","x":470,"s":0.82,"blur":0,"dim":0},
+    {"cue":"arab+0.8","x":640,"s":1.12,"blur":0,"dim":0},
+    {"cue":"chalis-0.2","x":640,"s":1.12,"blur":0,"dim":0},
+    {"cue":"chalis+0.8","x":470,"s":0.8,"blur":4,"dim":0.4}
+   ]}
+ ],
+ "spots":[{"cue":"asli","dur":3.2,"region":[0.39,0.27,0.22,0.39],"label":"Black hole ki parchhai"}]},
+
+{"scene":"SPAGHETTI","tag":"Agar aap andar gire to?","min":10,
+ "tts":"अगर कोई इंसान अंदर गिरे, तो पैरों पर गुरुत्वाकर्षण सिर से कहीं ज़्यादा होगा, और शरीर सेवइयों की तरह खिंच जाएगा।",
+ "cap":"Agar koi insaan andar gire, to pairon par gravity sir se kahin zyada hogi, aur sharir sevaiyon ki tarah khinch jayega.",
+ "cues":{"feet":"pairon","head":"sir","stretch":"sevaiyon"}},
+
+{"scene":"BH3D","tag":"Subscribe karein","min":9,
+ "tts":"ब्लैक होल ब्रह्मांड के सबसे बड़े रहस्यों में से एक हैं। ऐसे और वीडियो के लिए चैनल को सब्सक्राइब ज़रूर करें।",
+ "cap":"Black hole brahmand ke sabse bade rahasyon mein se ek hain. Aise aur videos ke liye channel ko subscribe zaroor karein.",
+ "cues":{"push":"subscribe"}}
+]
