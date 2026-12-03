@@ -1,11 +1,10 @@
-
 {
   "name": "remotion-doc",
   "version": "2.0.0",
   "private": true,
   "scripts": {
     "start": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts Documentary out/video.mp4 --props=input_props.json --crf=24 --concurrency=2 --gl=angle --timeout=180000"
+    "render": "remotion render src/index.ts Documentary out/video.mp4 --props=input_props.json --crf=24 --concurrency=2 --gl=swangle --timeout=240000"
   },
   "dependencies": {
     "@react-three/fiber": "8.15.19",
