@@ -1,1 +1,25 @@
 
+{
+  "name": "remotion-doc",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "start": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Documentary out/video.mp4 --props=input_props.json --crf=24 --concurrency=2 --gl=angle --timeout=180000"
+  },
+  "dependencies": {
+    "@react-three/fiber": "8.15.19",
+    "@remotion/cli": "4.0.250",
+    "@remotion/noise": "4.0.250",
+    "@remotion/three": "4.0.250",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.250",
+    "three": "0.160.0"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.3",
+    "@types/three": "0.160.0",
+    "typescript": "5.5.4"
+  }
+}
