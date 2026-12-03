@@ -16,10 +16,16 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
           python3 -m pip install --break-system-packages edge-tts
-      - name: Music and optional SFX
+            - name: Music and optional SFX
         run: |
           mkdir -p public/sfx public/media public/voice
-          if [ -f assets/music.mp3 ]; then cp assets/music.mp3 public/music.mp3; else echo "NO MUSIC FOUND in assets/music.mp3"; fi
+          if [ -f assets/music.mp3 ]; then
+            ls -lh assets/music.mp3
+            ffmpeg -y -loglevel error -i assets/music.mp3 -t 200 -vn -map_metadata -1 -ac 2 -ar 44100 -b:a 128k public/music.mp3
+            ls -lh public/music.mp3
+          else
+            echo "NO MUSIC FOUND in assets/music.mp3"
+          fi
           for f in assets/*.mp3; do
             [ -f "$f" ] || continue
             [ "$(basename $f)" = "music.mp3" ] || cp "$f" public/sfx/
