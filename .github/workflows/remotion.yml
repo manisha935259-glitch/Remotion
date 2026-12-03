@@ -30,10 +30,9 @@ jobs:
       - run: npm install
       - run: npx remotion browser ensure
       - run: npm run render
-      - name: Save video to repo
+      - name: Publish video as Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git config user.name "render-bot"
-          git config user.email "bot@example.com"
-          git add -f out/video.mp4
-          git commit -m "rendered video"
-          git push
+          ls -lh out/video.mp4
+          gh release create "v${{ github.run_number }}" out/video.mp4 --title "Video ${{ github.run_number }}" --notes "Rendered video" --repo ${{ github.repository }}
