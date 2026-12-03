@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts Documentary out/video.mp4 --props=input_props.json"
+    "render": "remotion render src/index.ts Documentary out/video.mp4 --props=input_props.json --crf=26 --concurrency=2",
   },
   "dependencies": {
     "@remotion/cli": "4.0.250",
