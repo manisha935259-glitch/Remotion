@@ -16,7 +16,7 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
           python3 -m pip install --break-system-packages edge-tts
-            - name: Music and optional SFX
+      - name: Music and optional SFX
         run: |
           mkdir -p public/sfx public/media public/voice
           if [ -f assets/music.mp3 ]; then
