@@ -2,11 +2,12 @@ import os, json, base64, subprocess, urllib.request, urllib.error, time
 
 KEY = os.environ.get("GEMINI_KEY", "")
 MODELS = ["gemini-2.5-flash-preview-tts", "gemini-2.5-flash-tts", "gemini-2.5-pro-preview-tts"]
-VOICES = ["Kore", "Charon", "Puck"]
-STYLE = ("Dheemi, hairat aur apnepan se bhari awaaz mein bolo, jaise koi dost raat ko "
-         "ek kahani suna raha ho. Beech beech mein ruk kar, thoda dheere:\n\n")
-TEXT = ("सोचिए ज़रा... एक मशीन है। उन्नीस सौ सतहत्तर में धरती से निकली थी। "
-        "और आज, लगभग पचास साल बाद भी, वो हमसे दूर जा रही है... और हमसे बात भी कर रही है। "
+VOICES = ["Puck","Fenrir"]
+STYLE = ("Read this in natural, conversational Hindi, like an excited young Indian storyteller "
+         "narrating a documentary to a friend. Brisk, warm pace. Curious and a little amazed. "
+         "Do not speak slowly. Do not sound sleepy or heavy.\n\n")
+TEXT = ("सोचिए ज़रा। एक मशीन है। उन्नीस सौ सतहत्तर में धरती से निकली थी। "
+        "और आज, लगभग पचास साल बाद भी, वो हमसे दूर जा रही है। और हमसे बात भी कर रही है। "
         "नाम है, वॉयजर वन।")
 
 os.makedirs("out", exist_ok=True)
