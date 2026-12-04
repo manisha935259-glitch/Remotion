@@ -1,0 +1,29 @@
+name: Voice Test
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Get code
+        run: git clone --depth 1 https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} .
+      - name: Install
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          python3 -m pip install --break-system-packages edge-tts
+      - name: Make voices
+        env:
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+        run: python3 scripts/voice_test.py
+      - name: Publish samples
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -f out/t.pcm
+          ls -lh out
+          gh release create "voice-${{ github.run_number }}" out/*.mp3 --prerelease --title "Voice test ${{ github.run_number }}" --notes "voice samples" --repo ${{ github.repository }}
