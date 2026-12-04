@@ -1,0 +1,131 @@
+name: Render Parallel
+on:
+  workflow_dispatch:
+    inputs:
+      scale:
+        description: "Scale: 0.5 draft, 0.667 720p, 1 full HD"
+        default: "0.667"
+      t_from:
+        description: "Preview start second (0 for full video)"
+        default: "0"
+      t_to:
+        description: "Preview end second (0 for full video)"
+        default: "0"
+      seg_sec:
+        description: "Segment length in seconds"
+        default: "12"
+      music_vol:
+        description: "Music volume (0.3 low, 0.5 normal, 0.7 loud)"
+        default: "0.5"
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      missing: ${{ steps.plan.outputs.missing }}
+    steps:
+      - name: Get code
+        run: git clone --depth 1 https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} .
+      - name: Tools
+        run: |
+          which ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --break-system-packages edge-tts
+      - name: Music
+        run: |
+          mkdir -p public/sfx public/media public/voice
+          if [ -f assets/music.mp3 ]; then
+            ffmpeg -y -loglevel error -i assets/music.mp3 -t 240 -vn -map_metadata -1 -ac 2 -ar 44100 -b:a 128k public/music.mp3 || rm -f public/music.mp3
+          fi
+          ls -la public
+      - name: Voice and media
+        env:
+          PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
+        run: python3 director.py
+      - name: Plan segments
+        id: plan
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SEG_SEC: ${{ inputs.seg_sec }}
+          SCALE: ${{ inputs.scale }}
+          T_FROM: ${{ inputs.t_from }}
+          T_TO: ${{ inputs.t_to }}
+        run: |
+          gh release view parts --repo ${{ github.repository }} >/dev/null 2>&1 || gh release create parts --prerelease --title "parts cache" --notes "segment cache" --repo ${{ github.repository }}
+          python3 scripts/plan.py
+      - name: Push build branch
+        run: |
+          git config user.name "render-bot"
+          git config user.email "bot@example.com"
+          git checkout -b build-${{ github.run_id }}
+          git add -f input_props.json render_props.json segs.json public
+          git commit -qm "build ${{ github.run_id }}"
+          git push -q origin build-${{ github.run_id }}
+
+  render:
+    needs: plan
+    if: ${{ needs.plan.outputs.missing != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Get build branch
+        run: git clone --depth 1 --branch build-${{ github.run_id }} https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} .
+      - run: npm install
+      - run: npx remotion browser ensure
+      - name: Render segment
+        run: npx remotion render src/index.ts Documentary seg.mp4 --props=render_props.json --muted --frames=${{ matrix.a }}-${{ matrix.b }} --scale=${{ inputs.scale }} --crf=20 --concurrency=2 --gl=swangle --timeout=900000
+      - name: Save to cache
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp seg.mp4 seg_${{ matrix.h }}.mp4
+          gh release upload parts seg_${{ matrix.h }}.mp4 --clobber --repo ${{ github.repository }}
+
+  final:
+    needs: [plan, render]
+    if: ${{ always() && needs.plan.result == 'success' && needs.render.result != 'failure' && needs.render.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Get build branch
+        run: git clone --depth 1 --branch build-${{ github.run_id }} https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} .
+      - name: Tools
+        run: which ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
+      - name: Join segments
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p parts out
+          : > list.txt
+          for h in $(python3 -c "import json;print(' '.join(s['h'] for s in json.load(open('segs.json'))))"); do
+            gh release download parts --repo ${{ github.repository }} --pattern "seg_$h.mp4" --dir parts --clobber
+            echo "file 'parts/seg_$h.mp4'" >> list.txt
+          done
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy video_only.mp4
+      - name: Mix audio
+        env:
+          MUSIC_VOL: ${{ inputs.music_vol }}
+        run: python3 scripts/mix_audio.py
+      - name: Final mux
+        run: |
+          AS=$(python3 -c "import json;print(json.load(open('segs.json'))[0]['a']/30)")
+          ffmpeg -y -loglevel error -i video_only.mp4 -ss $AS -i audio.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest out/final.mp4
+          ls -lh out/final.mp4
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          NAME=video; PRE=""
+          if [ "${{ inputs.t_to }}" != "0" ]; then NAME=preview; PRE="--prerelease"; fi
+          gh release create "$NAME-${{ github.run_number }}" out/final.mp4 $PRE --title "$NAME ${{ github.run_number }}" --notes "scale ${{ inputs.scale }}" --repo ${{ github.repository }}
+      - name: Cleanup branch
+        if: always()
+        run: git push origin --delete build-${{ github.run_id }} || true
