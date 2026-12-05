@@ -2,7 +2,8 @@ import React from "react";
 import {AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
 import {Captions, clamp, LayersScene, Letterbox, LEAD, LowerThird, Music, OVERLAP, SceneShell} from "./engine";
 import {ModelScene} from "./ModelView";
-import type {Props} from "./types";
+import {DiagramScene} from "./Diagrams";
+import type {Beat, Props} from "./types";
 
 const FadeText: React.FC<{dur: number; from: number; children: React.ReactNode}> = ({dur, from, children}) => {
   const f = useCurrentFrame();
@@ -10,6 +11,12 @@ const FadeText: React.FC<{dur: number; from: number; children: React.ReactNode}>
   const b = Math.max(from + 20, dur - OVERLAP * fps);
   const o = interpolate(f, [from, from + 8, b - 8, b], [0, 1, 1, 0], clamp);
   return <AbsoluteFill style={{opacity: o}}>{children}</AbsoluteFill>;
+};
+
+const Body: React.FC<{beat: Beat}> = ({beat}) => {
+  if (beat.scene === "MODEL") return <ModelScene beat={beat} />;
+  if (beat.scene === "DIAGRAM") return <DiagramScene beat={beat} />;
+  return <LayersScene beat={beat} />;
 };
 
 export const DocumentaryVideo: React.FC<Props> = ({beats, music}) => {
@@ -23,7 +30,7 @@ export const DocumentaryVideo: React.FC<Props> = ({beats, music}) => {
         return (
           <Sequence key={i} from={from} durationInFrames={dur}>
             <SceneShell dur={dur}>
-              {b.scene === "MODEL" ? <ModelScene beat={b} /> : <LayersScene beat={b} />}
+              <Body beat={b} />
             </SceneShell>
             <FadeText dur={dur} from={4}>
               <LowerThird text={b.tag} />
