@@ -1,0 +1,304 @@
+import asyncio, json, os, re, subprocess, time, urllib.parse, urllib.request
+import edge_tts
+
+VOICE = "hi-IN-MadhurNeural"
+LEAD = 0.35      # src/engine.tsx ke LEAD jaisa
+OVERLAP = 0.4    # src/engine.tsx ke OVERLAP jaisa
+PIX = os.environ.get("PIXABAY_KEY", "")
+UA = "VoyagerDocBot/1.0 (personal project)"
+NASA = "https://images-api.nasa.gov"
+
+os.makedirs("public/voice", exist_ok=True)
+os.makedirs("public/media", exist_ok=True)
+os.makedirs("tmp", exist_ok=True)
+SCRIPT = json.load(open("script.json", encoding="utf-8"))
+
+
+def get(url):
+    last = None
+    for _ in range(3):
+        try:
+            r = urllib.request.Request(url, headers={"User-Agent": UA})
+            return urllib.request.urlopen(r, timeout=180).read()
+        except Exception as e:
+            last = e
+            time.sleep(2)
+    raise last
+
+
+def jget(url):
+    return json.loads(get(url))
+
+
+# ---------------- media ----------------
+def nasa_search(q, mtype, must):
+    url = f"{NASA}/search?q={urllib.parse.quote(q)}&media_type={mtype}&page_size=40"
+    items = jget(url).get("collection", {}).get("items", [])
+    out = []
+    for it in items:
+        d = (it.get("data") or [{}])[0]
+        text = (d.get("title", "") + " " + d.get("description", "") + " " +
+                " ".join(d.get("keywords", []) or [])).lower()
+        if must and not any(m in text for m in must):
+            continue
+        if d.get("nasa_id"):
+            out.append(d["nasa_id"])
+    return out
+
+
+def pick(hrefs, mtype):
+    if mtype == "video":
+        prefs, exts = ["~large.mp4", "~medium.mp4", "~small.mp4", "~orig.mp4"], (".mp4",)
+    else:
+        prefs, exts = ["~large.jpg", "~medium.jpg", "~orig.jpg"], (".jpg", ".jpeg", ".png")
+    low = [(h, h.lower()) for h in hrefs]
+    for p in prefs:
+        for h, l in low:
+            if l.endswith(p):
+                return h
+    for h, l in low:
+        if l.endswith(exts):
+            return h
+    return None
+
+
+def finish(raw, mtype, name, clip):
+    if mtype == "video":
+        out = f"public/media/{name}.mp4"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-t", str(clip), "-an",
+                        "-vf", "scale=1280:-2,fps=30", "-c:v", "libx264", "-crf", "26",
+                        "-preset", "veryfast", "-pix_fmt", "yuv420p", out], check=True)
+    else:
+        out = f"public/media/{name}.jpg"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw,
+                        "-vf", "scale='min(2200,iw)':-2", "-q:v", "3", out], check=True)
+    return out[len("public/"):]
+
+
+def fetch_nasa(nid, mtype, name, clip):
+    items = jget(f"{NASA}/asset/{urllib.parse.quote(nid)}").get("collection", {}).get("items", [])
+    u = pick([i["href"] for i in items if "href" in i], mtype)
+    if not u:
+        return None
+    u = u.replace(" ", "%20").replace("http://", "https://")
+    raw = "tmp/raw_" + re.sub(r"\W", "_", name) + os.path.splitext(u)[1]
+    open(raw, "wb").write(get(u))
+    return finish(raw, mtype, name, clip)
+
+
+def fetch_pixabay(q, mtype, name, clip):
+    qq = urllib.parse.quote(q)
+    if mtype == "video":
+        hits = jget(f"https://pixabay.com/api/videos/?key={PIX}&q={qq}&per_page=10")["hits"]
+        for h in hits:
+            for size in ("large", "medium"):
+                u = h["videos"].get(size, {}).get("url")
+                if u:
+                    raw = f"tmp/raw_{name}.mp4"
+                    open(raw, "wb").write(get(u))
+                    return finish(raw, "video", name, clip)
+    else:
+        hits = jget(f"https://pixabay.com/api/?key={PIX}&q={qq}&image_type=photo&per_page=10")["hits"]
+        if hits:
+            raw = f"tmp/raw_{name}.jpg"
+            open(raw, "wb").write(get(hits[0]["largeImageURL"]))
+            return finish(raw, "image", name, clip)
+    return None
+
+
+def media(spec, name):
+    mtype = spec.get("type", "image")
+    must = [m.lower() for m in spec.get("must", [])]
+    clip = spec.get("clip", 16)
+    ids = []
+    if spec.get("nasa_id"):
+        ids.append(spec["nasa_id"])
+    for q in spec.get("queries", []):
+        try:
+            ids += nasa_search(q, mtype, must)[:6]
+        except Exception as e:
+            print("nasa search fail", q, e)
+    seen = set()
+    for nid in ids:
+        if nid in seen:
+            continue
+        seen.add(nid)
+        if len(seen) > 8:
+            break
+        try:
+            p = fetch_nasa(nid, mtype, name, clip)
+            if p:
+                print("MEDIA OK", name, "<- NASA", nid)
+                return p
+        except Exception as e:
+            print("nasa fail", nid, e)
+    if spec.get("pixabay") and PIX:
+        try:
+            p = fetch_pixabay(spec["pixabay"], mtype, name, clip)
+            if p:
+                print("MEDIA OK", name, "<- PIXABAY", spec["pixabay"])
+                return p
+        except Exception as e:
+            print("pixabay fail", e)
+    print("MEDIA FAIL", name)
+    return None
+
+
+# ---------------- voice ----------------
+def probe(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                        "-of", "csv=p=0", path], capture_output=True, text=True)
+    return float(r.stdout.strip())
+
+
+async def speak(i, text):
+    path = f"public/voice/b{i}.mp3"
+    pre = f"assets/voice/b{i}.mp3"   # baad mein Gemini ki banayi voice yahan rakhna
+    if os.path.isfile(pre):
+        subprocess.run(["cp", pre, path], check=True)
+        print("voice", i, "assets se")
+        return [], probe(path)
+    last = None
+    for _ in range(3):
+        try:
+            try:
+                com = edge_tts.Communicate(text, VOICE, boundary="WordBoundary")
+            except TypeError:
+                com = edge_tts.Communicate(text, VOICE)
+            events = []
+            with open(path, "wb") as f:
+                async for ch in com.stream():
+                    if ch["type"] == "audio":
+                        f.write(ch["data"])
+                    elif ch["type"] in ("WordBoundary", "SentenceBoundary"):
+                        events.append((ch["offset"] / 1e7, ch.get("duration", 0) / 1e7))
+            return events, probe(path)
+        except Exception as e:
+            last = e
+            await asyncio.sleep(2)
+    raise last
+
+
+def sent_split(s):
+    return [x for x in re.split(r"(?<=[.?!])\s+", s.strip()) if x]
+
+
+def distribute(ws, t0, t1):
+    wt = [len(re.sub(r"\W", "", w)) + 2 for w in ws]
+    tot = sum(wt)
+    out, t = [], t0
+    for w, x in zip(ws, wt):
+        out.append({"w": w, "t": round(t, 2)})
+        t += (t1 - t0) * x / tot
+    return out
+
+
+def build_words(cap, events, dur):
+    ws = cap.split()
+    n = len(ws)
+    if len(events) >= max(3, int(n * 0.6)):
+        return [{"w": w, "t": round(events[min(int(k * len(events) / n), len(events) - 1)][0], 2)}
+                for k, w in enumerate(ws)]
+    sents = sent_split(cap)
+    if events and len(events) == len(sents):
+        res = []
+        for si, s in enumerate(sents):
+            t0 = events[si][0]
+            if events[si][1] > 0:
+                t1 = t0 + events[si][1]
+            elif si + 1 < len(events):
+                t1 = events[si + 1][0]
+            else:
+                t1 = dur - 0.15
+            res += distribute(s.split(), t0, t1)
+        return res
+    return distribute(ws, 0.15, dur - 0.2)
+
+
+def find_cue(words, spec):
+    m = re.match(r"^(.*?)([+-]\d+(?:\.\d+)?)?$", str(spec).strip().lower())
+    key, off = m.group(1), float(m.group(2) or 0)
+    for w in words:
+        if key and key in re.sub(r"[^\w]", "", w["w"].lower()):
+            return max(0.0, w["t"] + off)
+    return None
+
+
+def resolve(obj, words, mid):
+    if isinstance(obj, dict):
+        if "cue" in obj:
+            spec = obj.pop("cue")
+            t = find_cue(words, spec)
+            if t is None:
+                print("CUE NOT FOUND:", spec)
+                t = mid
+            obj["t"] = round(t, 2)
+        for v in obj.values():
+            resolve(v, words, mid)
+    elif isinstance(obj, list):
+        for v in obj:
+            resolve(v, words, mid)
+
+
+# ---------------- main ----------------
+async def main():
+    t, beats = 0.0, []
+    for i, b in enumerate(SCRIPT):
+        events, dur = await speak(i, b["tts"])
+        words = build_words(b["cap"], events, dur)
+        for w in words:
+            w["t"] = round(w["t"] + LEAD, 2)
+        mid = words[len(words) // 2]["t"]
+
+        layers = b.get("layers", [])
+        for l in layers:
+            m = l.pop("media", None)
+            if m:
+                p = media(m, f"s{i}_{l['id']}")
+                if p:
+                    l["src"] = p
+                    l["kind"] = "video" if p.endswith(".mp4") else "image"
+                else:
+                    l["_fail"] = True
+        byid = {l["id"]: l for l in layers}
+        for l in layers:
+            if l.get("_fail"):
+                alt = byid.get(l.get("else", ""))
+                if alt and alt.get("src"):
+                    l["src"], l["kind"] = alt["src"], alt["kind"]
+                    l.pop("_fail")
+                    print("fallback image used for", l["id"])
+            l.pop("else", None)
+        layers = [l for l in layers if not l.get("_fail")]
+
+        beat = {"scene": "LAYERS", "text": b["cap"], "words": words, "audio": f"voice/b{i}.mp3"}
+        for k in ("tag", "spots", "hud", "cam"):
+            if b.get(k):
+                beat[k] = b[k]
+        if layers:
+            beat["layers"] = layers
+        if b.get("bg_media"):
+            bg = media(b["bg_media"], f"s{i}_bg")
+            if bg:
+                beat["bg"] = bg
+        for k in ("layers", "spots", "hud"):
+            if k in beat:
+                resolve(beat[k], words, mid)
+
+        length = max(dur + LEAD + b.get("pause", 0.8), b.get("min", 0))
+        beat["start"] = round(t, 2)
+        beat["end"] = round(t + length, 2)
+        beats.append(beat)
+        print(f"beat {i} voice={dur:.1f}s events={len(events)} start={beat['start']} end={beat['end']}")
+        t = t + length - OVERLAP
+
+    out = {"beats": beats}
+    if os.path.exists("public/music.mp3"):
+        out["music"] = "music.mp3"
+    else:
+        print("WARNING: music.mp3 nahi mila")
+    json.dump(out, open("input_props.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("total seconds:", round(beats[-1]["end"], 1))
+
+
+asyncio.run(main())
