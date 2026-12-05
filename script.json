@@ -44,6 +44,28 @@
            {"cue":"kisi+0.8","blur":6,"dim":0.6}]}
  ]},
 
+{"scene":"MODEL","tag":"Voyager 1, paas se","pause":1.0,
+ "tts":"ये है वॉयजर वन। ऊपर, ये क़रीब पौने चार मीटर की डिश, धरती से बात करती है। दूसरी तरफ़, ये तीन बेलन, प्लूटोनियम की गर्मी से बिजली बनाते हैं। वहाँ, क़रीब तेरह मीटर लंबी ये बाँह, चुंबकीय क्षेत्र नापती है। और यहाँ, ये कैमरे, जिन्होंने बृहस्पति और शनि की तस्वीरें खींचीं।",
+ "cap":"Ye hai Voyager One. Upar, ye kareeb paune chaar meter ki dish, dharti se baat karti hai. Doosri taraf, ye teen belan, plutonium ki garmi se bijli banate hain. Wahan, kareeb terah meter lambi ye baanh, chumbakiya kshetra naapti hai. Aur yahan, ye camera, jinhone brihaspati aur shani ki tasveerein kheenchi.",
+ "model":[
+  {"t":0,"look":"all","az":-40,"el":20,"zoom":1.0},
+  {"cue":"dish-0.5","look":"all","az":-10,"el":25,"zoom":1.15},
+  {"cue":"dish+0.8","look":"dish","az":15,"el":32,"zoom":2.6},
+  {"cue":"belan-0.6","look":"dish","az":15,"el":32,"zoom":2.6},
+  {"cue":"belan+1.0","look":"rtg","az":75,"el":12,"zoom":2.4},
+  {"cue":"baanh-0.6","look":"rtg","az":75,"el":12,"zoom":2.4},
+  {"cue":"baanh+1.0","look":"boom","az":90,"el":0,"zoom":1.5},
+  {"cue":"camera-0.7","look":"boom","az":90,"el":0,"zoom":1.5},
+  {"cue":"camera+1.2","look":"scan","az":-50,"el":20,"zoom":3.0},
+  {"cue":"camera+5","look":"scan","az":-85,"el":16,"zoom":3.0}
+ ],
+ "labels":[
+  {"cue":"dish","dur":3.2,"at":"dish","text":"High-gain antenna","dx":300,"dy":-140},
+  {"cue":"belan","dur":3.8,"at":"rtg","text":"3 RTG: plutonium se bijli","dx":-60,"dy":-200},
+  {"cue":"baanh","dur":3.5,"at":"boom","text":"Magnetometer boom","dx":260,"dy":120},
+  {"cue":"camera","dur":4.5,"at":"scan","text":"Camera aur instruments","dx":260,"dy":-170}
+ ]},
+
 {"scene":"LAYERS","tag":"Safar: Jupiter, Saturn, Titan","pause":0.8,
  "tts":"उसने बृहस्पति के तूफ़ान देखे। शनि के छल्ले देखे। और टाइटन के पास से गुज़रते हुए, उसे ऐसा मोड़ मिला, कि वो ग्रहों की दुनिया से बाहर निकल गया। अब उसके आगे कोई ग्रह नहीं था। कोई मंज़िल नहीं। सिर्फ़ अँधेरा। और वो, अकेला, चलता गया।",
  "cap":"Usne brihaspati ke toofan dekhe. Shani ke chhalle dekhe. Aur Titan ke paas se guzarte hue, use aisa mod mila, ki wo grahon ki duniya se bahar nikal gaya. Ab uske aage koi grah nahi tha. Koi manzil nahi. Sirf andhera. Aur wo, akela, chalta gaya.",
@@ -130,4 +152,4 @@
   {"kind":"counter","cue":"atthaarah","dur":2,"hold":1.5,"from":0,"to":1,"label":"18,000 saal baad","unit":"PRAKASH-VARSH"},
   {"kind":"counter","cue":"chaalis","dur":2.5,"hold":2,"from":0,"to":40000,"label":"Doosre taare ke paas","unit":"SAAL"}
  ]}
-     ]
+   ]
