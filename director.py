@@ -1,4 +1,4 @@
-import asyncio, json, os, re, subprocess, time, urllib.parse, urllib.request
+import asyncio, json, os, re, shutil, subprocess, time, urllib.parse, urllib.request
 import edge_tts
 
 VOICE = "hi-IN-MadhurNeural"
@@ -12,6 +12,12 @@ os.makedirs("public/voice", exist_ok=True)
 os.makedirs("public/media", exist_ok=True)
 os.makedirs("tmp", exist_ok=True)
 SCRIPT = json.load(open("script.json", encoding="utf-8"))
+
+if os.path.isfile("assets/voyager.glb"):
+    shutil.copy("assets/voyager.glb", "public/voyager.glb")
+    print("voyager.glb copied", os.path.getsize("public/voyager.glb"))
+else:
+    print("WARNING: assets/voyager.glb nahi mila")
 
 
 def get(url):
@@ -271,8 +277,9 @@ async def main():
             l.pop("else", None)
         layers = [l for l in layers if not l.get("_fail")]
 
-        beat = {"scene": "LAYERS", "text": b["cap"], "words": words, "audio": f"voice/b{i}.mp3"}
-        for k in ("tag", "spots", "hud", "cam"):
+        beat = {"scene": b.get("scene", "LAYERS"), "text": b["cap"], "words": words,
+                "audio": f"voice/b{i}.mp3"}
+        for k in ("tag", "spots", "hud", "cam", "model", "labels"):
             if b.get(k):
                 beat[k] = b[k]
         if layers:
@@ -281,7 +288,7 @@ async def main():
             bg = media(b["bg_media"], f"s{i}_bg")
             if bg:
                 beat["bg"] = bg
-        for k in ("layers", "spots", "hud"):
+        for k in ("layers", "spots", "hud", "model", "labels"):
             if k in beat:
                 resolve(beat[k], words, mid)
 
@@ -289,7 +296,7 @@ async def main():
         beat["start"] = round(t, 2)
         beat["end"] = round(t + length, 2)
         beats.append(beat)
-        print(f"beat {i} voice={dur:.1f}s events={len(events)} start={beat['start']} end={beat['end']}")
+        print(f"beat {i} {beat['scene']} voice={dur:.1f}s events={len(events)} start={beat['start']} end={beat['end']}")
         t = t + length - OVERLAP
 
     out = {"beats": beats}
