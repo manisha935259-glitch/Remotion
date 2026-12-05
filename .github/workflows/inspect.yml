@@ -1,0 +1,13 @@
+name: Inspect model
+on:
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get code
+        run: git clone --depth 1 https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} .
+      - name: Inspect glb
+        run: python3 scripts/inspect_glb.py
