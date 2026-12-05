@@ -12,6 +12,10 @@ jobs:
     steps:
       - name: Get code
         run: git clone --depth 1 https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} .
+      - name: Install pillow
+        run: |
+          python3 -m pip install --break-system-packages pillow || (sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-pil)
+          python3 -c "import PIL; print('PIL ok', PIL.__version__)"
       - name: Scout NASA library
         run: python3 scripts/scout.py
       - name: Save index to repo
