@@ -65,22 +65,28 @@ export const ModelStage: React.FC<{v: View; children?: React.ReactNode}> = ({v, 
   );
 };
 
-/* ---------------- calibration ---------------- */
-const C = MODEL_CENTER;
-const base = {zoom: 1.1, tx: C[0], ty: C[1], tz: C[2], px: 0, py: 0};
+/* ---------------- calibration 2: close-ups ---------------- */
+const mk = (name: string, c: [number, number, number], zoom: number, az: number, el: number) => ({
+  name, az, el, zoom, tx: c[0], ty: c[1], tz: c[2], px: 0, py: 0,
+});
+
 const VIEWS = [
-  {name: "1 FRONT", ...base, az: 0, el: 0},
-  {name: "2 SIDE (az 90)", ...base, az: 90, el: 0},
-  {name: "3 BACK (az 180)", ...base, az: 180, el: 0},
-  {name: "4 TOP (el 80)", ...base, az: 0, el: 80},
-  {name: "5 PERSPECTIVE (az 35, el 22)", ...base, az: 35, el: 22},
-  {name: "6 PERSPECTIVE 2 (az -55, el -18)", ...base, az: -55, el: -18},
+  mk("0 (ignore)", [0, 3.49, 4.25], 1.1, 0, 0),
+  mk("1 BUS close, az 30 el 20", [0, 0.2, 0], 3, 30, 20),
+  mk("2 BUS from below, az -60 el -15", [0, 0, 0], 3, -60, -15),
+  mk("3 LEFT truss (z -3), side az 90", [0, 0, -3], 3.5, 90, 8),
+  mk("4 LEFT truss (z -3), az 35 el 25", [0, 0, -3], 3.5, 35, 25),
+  mk("5 RIGHT truss (z 4.5), side az 90", [0, 0, 4.5], 3, 90, 8),
+  mk("6 RIGHT truss (z 4.5), az -40 el 25", [0, 0, 4.5], 3, -40, 25),
+  mk("7 DISH, az 20 el 35", [0, 1.5, 0], 3, 20, 35),
+  mk("8 BOOM tip, side az 90", [0, 7, 10], 1.8, 90, 0),
 ];
 
-const ticks: {p: [number, number, number]; t: string; c: string}[] = [];
-for (let x = -4; x <= 4; x += 2) if (x !== 0) ticks.push({p: [x, 0, 0], t: `x${x}`, c: "#ff6b6b"});
-for (let y = -2; y <= 10; y += 2) ticks.push({p: [0, y, 0], t: y === 0 ? "0" : `y${y}`, c: "#6bff8a"});
-for (let z = -4; z <= 14; z += 2) if (z !== 0) ticks.push({p: [0, 0, z], t: `z${z}`, c: "#6bb6ff"});
+type Tick = {p: [number, number, number]; t: string; c: string};
+const ticks: Tick[] = [];
+for (let x = -5; x <= 5; x++) if (x !== 0) ticks.push({p: [x, 0, 0], t: `x${x}`, c: "#ff6b6b"});
+for (let y = -3; y <= 10; y++) ticks.push({p: [0, y, 0], t: y === 0 ? "0" : `y${y}`, c: "#6bff8a"});
+for (let z = -6; z <= 14; z++) if (z !== 0) ticks.push({p: [0, 0, z], t: `z${z}`, c: "#6bb6ff"});
 
 const Wire: React.FC<{c: [number, number, number]; s: [number, number, number]; color: string}> = ({c, s, color}) => (
   <mesh position={c} renderOrder={10}>
@@ -92,7 +98,7 @@ const Wire: React.FC<{c: [number, number, number]; s: [number, number, number]; 
 const Bar: React.FC<{c: [number, number, number]; s: [number, number, number]; color: string}> = ({c, s, color}) => (
   <mesh position={c} renderOrder={11}>
     <boxGeometry args={s} />
-    <meshBasicMaterial color={color} depthTest={false} transparent />
+    <meshBasicMaterial color={color} depthTest={false} transparent opacity={0.8} />
   </mesh>
 );
 
@@ -103,31 +109,30 @@ export const Calib: React.FC = () => {
   return (
     <AbsoluteFill style={{background: "radial-gradient(ellipse at 50% 45%, #101a30 0%, #04060c 80%)"}}>
       <ModelStage v={v}>
-        <Bar c={[0, 0, 0]} s={[14, 0.07, 0.07]} color="#ff6b6b" />
-        <Bar c={[0, 4, 0]} s={[0.07, 14, 0.07]} color="#6bff8a" />
-        <Bar c={[0, 0, 4]} s={[0.07, 0.07, 20]} color="#6bb6ff" />
-        <Wire c={[0, 3.485, 4.245]} s={[7.75, 11.04, 16.91]} color="#8899cc" />
+        <Bar c={[0, 0, 0]} s={[14, 0.03, 0.03]} color="#ff6b6b" />
+        <Bar c={[0, 4, 0]} s={[0.03, 14, 0.03]} color="#6bff8a" />
+        <Bar c={[0, 0, 4]} s={[0.03, 0.03, 20]} color="#6bb6ff" />
         <Wire c={[0, 1.505, 0]} s={[3.81, 1.61, 3.81]} color="#ff9933" />
         <Wire c={[0, 0.805, 0]} s={[1.84, 0.4, 1.84]} color="#ff33cc" />
       </ModelStage>
       {ticks.map((t, i) => {
         const q = project(t.p, v, width, height);
+        if (q.x < 0 || q.x > width || q.y < 0 || q.y > height) return null;
         return (
           <div key={i} style={{position: "absolute", left: q.x, top: q.y, transform: "translate(-50%,-50%)",
-            fontFamily: "Menlo, Consolas, monospace", fontWeight: 700, fontSize: 24, color: t.c,
-            textShadow: "0 0 6px #000, 0 0 6px #000"}}>
+            fontFamily: "Menlo, Consolas, monospace", fontWeight: 700, fontSize: 20, color: t.c,
+            textShadow: "0 0 5px #000, 0 0 5px #000"}}>
             {t.t}
           </div>
         );
       })}
-      <div style={{position: "absolute", left: 40, top: 30, fontFamily: "Menlo, Consolas, monospace",
-        fontSize: 30, color: "#fff", textShadow: "0 2px 8px #000"}}>
+      <div style={{position: "absolute", left: 30, top: 24, fontFamily: "Menlo, Consolas, monospace",
+        fontSize: 28, color: "#fff", textShadow: "0 2px 8px #000"}}>
         VIEW {v.name}
       </div>
-      <div style={{position: "absolute", left: 40, top: 80, fontFamily: "Menlo, Consolas, monospace",
-        fontSize: 22, color: "#cfd8ea", lineHeight: 1.5, textShadow: "0 2px 8px #000"}}>
-        X lal, Y hara, Z neela (numbers = coordinate)<br />
-        orange box = tex_02_AO | pink box = tex_02_AO_dark | neela-dhundhla = poora yaan
+      <div style={{position: "absolute", left: 30, top: 66, fontFamily: "Menlo, Consolas, monospace",
+        fontSize: 20, color: "#cfd8ea", textShadow: "0 2px 8px #000"}}>
+        X lal, Y hara, Z neela | orange = dish | pink = dish hub
       </div>
     </AbsoluteFill>
   );
