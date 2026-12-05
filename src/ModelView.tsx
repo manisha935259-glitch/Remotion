@@ -1,9 +1,9 @@
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useMemo, useState} from "react";
 import {AbsoluteFill, cancelRender, continueRender, delayRender, interpolate, staticFile, useVideoConfig} from "remotion";
 import {ThreeCanvas} from "@remotion/three";
 import {GLTFLoader} from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as THREE from "three";
-import {clamp, ease, Grade, useSec} from "./engine";
+import {clamp, ease, Grade, Hud, LayerView, useSec} from "./engine";
 import type {Beat, ModelKey, Part} from "./types";
 
 const FONT = "Helvetica Neue, Helvetica, Arial, sans-serif";
@@ -137,6 +137,31 @@ const Model: React.FC<{scene: THREE.Object3D; v: View}> = ({scene, v}) => {
   );
 };
 
+const Stars: React.FC<{t: number}> = ({t}) => {
+  const geo = useMemo(() => {
+    const n = 700;
+    const p = new Float32Array(n * 3);
+    let s = 12345;
+    const r = () => {
+      s = (s * 1664525 + 1013904223) % 4294967296;
+      return s / 4294967296;
+    };
+    for (let i = 0; i < n; i++) {
+      p[i * 3] = (r() - 0.5) * 150;
+      p[i * 3 + 1] = (r() - 0.5) * 90;
+      p[i * 3 + 2] = -30 - r() * 60;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(p, 3));
+    return g;
+  }, []);
+  return (
+    <points geometry={geo} position={[Math.sin(t * 0.05) * 2, 0, 0]} frustumCulled={false}>
+      <pointsMaterial color="#cfe0ff" size={0.3} sizeAttenuation transparent opacity={0.85} depthWrite={false} />
+    </points>
+  );
+};
+
 export const ModelScene: React.FC<{beat: Beat}> = ({beat}) => {
   const t = useSec();
   const {width, height} = useVideoConfig();
@@ -155,9 +180,14 @@ export const ModelScene: React.FC<{beat: Beat}> = ({beat}) => {
           <ambientLight intensity={0.9} />
           <directionalLight position={[8, 10, 12]} intensity={2.4} />
           <directionalLight position={[-10, -4, -8]} intensity={1.0} color="#8fb4ff" />
+          <Stars t={t} />
           <Model scene={m.scene} v={v} />
         </ThreeCanvas>
       )}
+      {(beat.layers ?? []).map((l) => (
+        <LayerView key={l.id} layer={l} />
+      ))}
+      <Hud items={beat.hud} />
       {(beat.labels ?? []).map((L, i) => {
         const st = L.t ?? 0;
         const o = interpolate(t, [st, st + 0.5, st + L.dur - 0.5, st + L.dur], [0, 1, 1, 0], clamp);
