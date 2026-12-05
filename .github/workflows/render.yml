@@ -1,0 +1,28 @@
+name: Render
+on:
+  workflow_dispatch:
+    inputs:
+      scale:
+        description: "Scale: 0.5 draft, 0.75 good, 1 full HD"
+        default: "0.5"
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Get code
+        run: git clone --depth 1 https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} .
+      - run: npm install
+      - run: npx remotion browser ensure
+      - name: Render test
+        run: npx remotion render src/index.ts Test out/test.mp4 --scale=${{ inputs.scale }} --crf=24
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -lh out/test.mp4
+          gh release create "test-${{ github.run_number }}" out/test.mp4 --prerelease --title "Test ${{ github.run_number }}" --notes "base test" --repo ${{ github.repository }}
