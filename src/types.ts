@@ -69,8 +69,31 @@ export type HudItem =
       marks: {y: number; label: string}[];
     };
 
+export type Part = "all" | "dish" | "bus" | "rtg" | "boom" | "scan";
+
+export type ModelKey = {
+  t?: number;
+  cue?: string;
+  look?: Part;
+  az?: number;
+  el?: number;
+  zoom?: number;
+  px?: number;
+  py?: number;
+};
+
+export type ModelLabel = {
+  t?: number;
+  cue?: string;
+  dur: number;
+  at: Part;
+  text: string;
+  dx?: number;
+  dy?: number;
+};
+
 export type Beat = {
-  scene: "LAYERS";
+  scene: "LAYERS" | "MODEL";
   start: number;
   end: number;
   text: string;
@@ -82,6 +105,8 @@ export type Beat = {
   spots?: Spot[];
   hud?: HudItem[];
   cam?: Cam[];
+  model?: ModelKey[];
+  labels?: ModelLabel[];
   cues?: Record<string, number>;
 };
 
