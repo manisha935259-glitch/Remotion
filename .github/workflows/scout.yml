@@ -1,0 +1,29 @@
+name: Scout media
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Get code
+        run: git clone --depth 1 https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} .
+      - name: Scout NASA library
+        run: python3 scripts/scout.py
+      - name: Save index to repo
+        run: |
+          git config user.name "render-bot"
+          git config user.email "bot@example.com"
+          git add scout_index.json
+          git commit -m "scout index" || true
+          git push origin HEAD:main || true
+      - name: Publish sheets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -lh sheets
+          gh release create "scout-${{ github.run_number }}" sheets/*.jpg --prerelease --title "Scout ${{ github.run_number }}" --notes "contact sheets" --repo ${{ github.repository }}
