@@ -1,0 +1,23 @@
+{
+  "name": "voyager-doc",
+  "version": "3.0.0",
+  "private": true,
+  "scripts": {
+    "start": "remotion studio src/index.ts"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.250",
+    "@remotion/noise": "4.0.250",
+    "@remotion/three": "4.0.250",
+    "@react-three/fiber": "8.15.19",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.250",
+    "three": "0.160.0"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.3",
+    "@types/three": "0.160.0",
+    "typescript": "5.5.4"
+  }
+}
