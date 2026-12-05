@@ -1,6 +1,7 @@
 import React from "react";
 import {AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
 import {Captions, clamp, LayersScene, Letterbox, LEAD, LowerThird, Music, OVERLAP, SceneShell} from "./engine";
+import {ModelScene} from "./ModelView";
 import type {Props} from "./types";
 
 const FadeText: React.FC<{dur: number; from: number; children: React.ReactNode}> = ({dur, from, children}) => {
@@ -22,7 +23,7 @@ export const DocumentaryVideo: React.FC<Props> = ({beats, music}) => {
         return (
           <Sequence key={i} from={from} durationInFrames={dur}>
             <SceneShell dur={dur}>
-              <LayersScene beat={b} />
+              {b.scene === "MODEL" ? <ModelScene beat={b} /> : <LayersScene beat={b} />}
             </SceneShell>
             <FadeText dur={dur} from={4}>
               <LowerThird text={b.tag} />
