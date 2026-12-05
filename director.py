@@ -37,18 +37,33 @@ def jget(url):
 
 
 # ---------------- media ----------------
-def nasa_search(q, mtype, must):
-    url = f"{NASA}/search?q={urllib.parse.quote(q)}&media_type={mtype}&page_size=40"
+def probe_w(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                        "stream=width", "-of", "csv=p=0", path], capture_output=True, text=True)
+    try:
+        return int(r.stdout.strip().split()[0])
+    except Exception:
+        return 0
+
+
+def nasa_search(q, mtype, must, tmust, texcl):
+    url = f"{NASA}/search?q={urllib.parse.quote(q)}&media_type={mtype}&page_size=60"
     items = jget(url).get("collection", {}).get("items", [])
     out = []
     for it in items:
         d = (it.get("data") or [{}])[0]
-        text = (d.get("title", "") + " " + d.get("description", "") + " " +
-                " ".join(d.get("keywords", []) or [])).lower()
-        if must and not any(m in text for m in must):
+        title = d.get("title", "")
+        tl = title.lower()
+        text = (tl + " " + d.get("description", "") + " " + " ".join(d.get("keywords", []) or [])).lower()
+        if tmust and not any(m in tl for m in tmust):
+            continue
+        if not tmust and must and not any(m in text for m in must):
+            continue
+        if texcl and any(x in tl for x in texcl):
             continue
         if d.get("nasa_id"):
-            out.append(d["nasa_id"])
+            out.append((d["nasa_id"], title))
+    out.sort(key=lambda x: 0 if x[0].upper().startswith("PIA") else 1)
     return out
 
 
@@ -71,7 +86,9 @@ def pick(hrefs, mtype):
 def finish(raw, mtype, name, clip):
     if mtype == "video":
         out = f"public/media/{name}.mp4"
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-t", str(clip), "-an",
+        # chhoti clip ko loop karke clip seconds tak lamba karna (freeze nahi hoga)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", raw,
+                        "-t", str(clip), "-an",
                         "-vf", "scale=1280:-2,fps=30", "-c:v", "libx264", "-crf", "26",
                         "-preset", "veryfast", "-pix_fmt", "yuv420p", out], check=True)
     else:
@@ -115,27 +132,37 @@ def fetch_pixabay(q, mtype, name, clip):
 def media(spec, name):
     mtype = spec.get("type", "image")
     must = [m.lower() for m in spec.get("must", [])]
+    tmust = [m.lower() for m in spec.get("title_must", [])]
+    texcl = [m.lower() for m in spec.get("title_exclude", [])]
+    min_w = spec.get("min_width", 0)
     clip = spec.get("clip", 16)
-    ids = []
+    cands = []
     if spec.get("nasa_id"):
-        ids.append(spec["nasa_id"])
+        cands.append((spec["nasa_id"], "(given id)"))
     for q in spec.get("queries", []):
         try:
-            ids += nasa_search(q, mtype, must)[:6]
+            cands += nasa_search(q, mtype, must, tmust, texcl)[:8]
         except Exception as e:
             print("nasa search fail", q, e)
     seen = set()
-    for nid in ids:
+    tried = 0
+    for nid, title in cands:
         if nid in seen:
             continue
         seen.add(nid)
-        if len(seen) > 8:
+        tried += 1
+        if tried > 12:
             break
         try:
             p = fetch_nasa(nid, mtype, name, clip)
-            if p:
-                print("MEDIA OK", name, "<- NASA", nid)
-                return p
+            if not p:
+                continue
+            w = probe_w("public/" + p)
+            if min_w and w < min_w:
+                print("  chhoti photo, skip:", nid, title, w)
+                continue
+            print(f"MEDIA OK {name} <- NASA {nid} | {title} | {w}px")
+            return p
         except Exception as e:
             print("nasa fail", nid, e)
     if spec.get("pixabay") and PIX:
