@@ -1,0 +1,44 @@
+import React from "react";
+import {AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
+import {Captions, clamp, LayersScene, Letterbox, LEAD, LowerThird, Music, OVERLAP, SceneShell} from "./engine";
+import type {Props} from "./types";
+
+const FadeText: React.FC<{dur: number; from: number; children: React.ReactNode}> = ({dur, from, children}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const b = Math.max(from + 20, dur - OVERLAP * fps);
+  const o = interpolate(f, [from, from + 8, b - 8, b], [0, 1, 1, 0], clamp);
+  return <AbsoluteFill style={{opacity: o}}>{children}</AbsoluteFill>;
+};
+
+export const DocumentaryVideo: React.FC<Props> = ({beats, music}) => {
+  const {fps} = useVideoConfig();
+  return (
+    <AbsoluteFill style={{background: "#000"}}>
+      {music && <Music src={music} beats={beats} />}
+      {beats.map((b, i) => {
+        const from = Math.round(b.start * fps);
+        const dur = Math.max(30, Math.round((b.end - b.start) * fps));
+        return (
+          <Sequence key={i} from={from} durationInFrames={dur}>
+            <SceneShell dur={dur}>
+              <LayersScene beat={b} />
+            </SceneShell>
+            <FadeText dur={dur} from={4}>
+              <LowerThird text={b.tag} />
+            </FadeText>
+            <FadeText dur={dur} from={Math.round(LEAD * fps)}>
+              <Captions beat={b} />
+            </FadeText>
+            {b.audio && (
+              <Sequence from={Math.round(LEAD * fps)} layout="none">
+                <Audio src={staticFile(b.audio)} />
+              </Sequence>
+            )}
+          </Sequence>
+        );
+      })}
+      <Letterbox />
+    </AbsoluteFill>
+  );
+};
