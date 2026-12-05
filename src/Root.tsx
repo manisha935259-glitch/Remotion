@@ -11,7 +11,7 @@ const FPS = 30;
 export const RemotionRoot: React.FC = () => (
   <>
     <Composition id="Test" component={TestVideo} width={1920} height={1080} fps={FPS} durationInFrames={150} />
-    <Composition id="Calib" component={Calib} width={1920} height={1080} fps={FPS} durationInFrames={6} />
+    <Composition id="Calib" component={Calib} width={1920} height={1080} fps={FPS} durationInFrames={9} />
     <Composition
       id="Documentary"
       component={DocumentaryVideo}
