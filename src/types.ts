@@ -93,7 +93,7 @@ export type ModelLabel = {
 };
 
 export type Beat = {
-  scene: "LAYERS" | "MODEL";
+  scene: "LAYERS" | "MODEL" | "DIAGRAM";
   start: number;
   end: number;
   text: string;
@@ -107,6 +107,7 @@ export type Beat = {
   cam?: Cam[];
   model?: ModelKey[];
   labels?: ModelLabel[];
+  diagram?: Record<string, any>;
   cues?: Record<string, number>;
 };
 
