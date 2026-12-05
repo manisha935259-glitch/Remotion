@@ -1,0 +1,88 @@
+export type Word = {w: string; t: number};
+
+export type Key = {
+  t?: number;
+  cue?: string;
+  x?: number;
+  y?: number;
+  s?: number;
+  r?: number;
+  o?: number;
+  blur?: number;
+  dim?: number;
+  rx?: number;
+};
+
+export type Reveal = {
+  from: "left" | "right" | "top" | "bottom" | "circle";
+  t?: number;
+  cue?: string;
+  dur?: number;
+};
+
+export type Layer = {
+  id: string;
+  kind: "image" | "video" | "text";
+  src?: string;
+  text?: string;
+  w?: number;
+  h?: number;
+  fit?: "cover" | "contain";
+  focus?: [number, number, number, number];
+  label?: string;
+  shadow?: boolean;
+  border?: boolean;
+  reveal?: Reveal;
+  keys: Key[];
+};
+
+export type Spot = {
+  t?: number;
+  cue?: string;
+  dur: number;
+  region: [number, number, number, number];
+  label?: string;
+};
+
+export type Cam = {t: number; x: number; y: number; z: number; ry?: number};
+
+export type HudItem =
+  | {
+      kind: "counter";
+      t?: number;
+      cue?: string;
+      dur: number;
+      hold?: number;
+      from: number;
+      to: number;
+      label: string;
+      unit?: string;
+    }
+  | {
+      kind: "timeline";
+      t?: number;
+      cue?: string;
+      dur: number;
+      hold?: number;
+      from: number;
+      to: number;
+      marks: {y: number; label: string}[];
+    };
+
+export type Beat = {
+  scene: "LAYERS";
+  start: number;
+  end: number;
+  text: string;
+  words?: Word[];
+  audio?: string;
+  tag?: string;
+  bg?: string;
+  layers?: Layer[];
+  spots?: Spot[];
+  hud?: HudItem[];
+  cam?: Cam[];
+  cues?: Record<string, number>;
+};
+
+export type Props = {beats: Beat[]; music?: string};
