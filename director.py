@@ -306,7 +306,7 @@ async def main():
 
         beat = {"scene": b.get("scene", "LAYERS"), "text": b["cap"], "words": words,
                 "audio": f"voice/b{i}.mp3"}
-        for k in ("tag", "spots", "hud", "cam", "model", "labels"):
+        for k in ("tag", "spots", "hud", "cam", "model", "labels", "diagram"):
             if b.get(k):
                 beat[k] = b[k]
         if layers:
@@ -315,7 +315,7 @@ async def main():
             bg = media(b["bg_media"], f"s{i}_bg")
             if bg:
                 beat["bg"] = bg
-        for k in ("layers", "spots", "hud", "model", "labels"):
+        for k in ("layers", "spots", "hud", "model", "labels", "diagram"):
             if k in beat:
                 resolve(beat[k], words, mid)
 
