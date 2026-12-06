@@ -36,6 +36,65 @@ def jget(url):
     return json.loads(get(url))
 
 
+# ---------------- scout index (sheet#number -> nasa_id) ----------------
+TOPICS = [
+    ("craft", "image", "Voyager 1 spacecraft", ["voyager"]),
+    ("launch_img", "image", "Voyager launch Titan Centaur", ["voyager"]),
+    ("launch_vid", "video", "Voyager launch", ["voyager"]),
+    ("jupiter", "image", "Voyager 1 Jupiter", ["voyager"]),
+    ("io", "image", "Voyager 1 Io volcano", ["voyager"]),
+    ("saturn", "image", "Voyager 1 Saturn rings", ["voyager"]),
+    ("titan", "image", "Voyager 1 Titan", ["voyager"]),
+    ("team", "image", "Voyager mission control JPL team", ["voyager"]),
+    ("dsn", "image", "Deep Space Network antenna", []),
+    ("trajectory", "image", "Voyager trajectory heliosphere", ["voyager", "heliosphere", "heliopause"]),
+    ("interstellar", "video", "Voyager interstellar space", ["voyager"]),
+    ("animation", "video", "Voyager spacecraft animation", ["voyager"]),
+    ("golden", "image", "Voyager Golden Record", ["golden", "record"]),
+    ("family", "image", "Voyager family portrait solar system", ["voyager", "family", "portrait"]),
+    ("rtg", "image", "radioisotope thermoelectric generator", []),
+    ("mission_vid", "video", "Voyager mission", ["voyager"]),
+    ("flyby_vid", "video", "Jupiter Saturn flyby Voyager", ["voyager"]),
+    ("pale", "image", "Pale Blue Dot", ["pale"]),
+]
+
+
+def build_index():
+    idx = {}
+    for name, mtype, query, must in TOPICS:
+        try:
+            url = f"{NASA}/search?q={urllib.parse.quote(query)}&media_type={mtype}&page_size=100"
+            items = jget(url).get("collection", {}).get("items", [])
+        except Exception as e:
+            print("scout search fail", name, e)
+            continue
+        picked = []
+        for it in items:
+            d = (it.get("data") or [{}])[0]
+            text = (d.get("title", "") + " " + d.get("description", "")).lower()
+            if must and not any(m in text for m in must):
+                continue
+            links = it.get("links") or []
+            if not links or not d.get("nasa_id"):
+                continue
+            picked.append(d["nasa_id"])
+            if len(picked) >= 20:
+                break
+        idx[name] = {"type": mtype, "items": {str(n): nid for n, nid in enumerate(picked, 1)}}
+    return idx
+
+
+def load_index():
+    if os.path.isfile("scout_index.json"):
+        print("scout_index.json mila")
+        return json.load(open("scout_index.json", encoding="utf-8"))
+    print("scout_index.json nahi mila, queries se dobara bana raha hoon")
+    return build_index()
+
+
+INDEX = load_index()
+
+
 # ---------------- media ----------------
 def probe_w(path):
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
@@ -46,7 +105,16 @@ def probe_w(path):
         return 0
 
 
-def nasa_search(q, mtype, must, tmust, texcl):
+def nasa_meta(nid):
+    try:
+        items = jget(f"{NASA}/search?nasa_id={urllib.parse.quote(nid)}").get("collection", {}).get("items", [])
+        d = (items[0].get("data") or [{}])[0]
+        return d.get("title", ""), d.get("description", "")
+    except Exception:
+        return "", ""
+
+
+def nasa_search(q, mtype, must, tmust, texcl, dmust):
     url = f"{NASA}/search?q={urllib.parse.quote(q)}&media_type={mtype}&page_size=60"
     items = jget(url).get("collection", {}).get("items", [])
     out = []
@@ -61,13 +129,15 @@ def nasa_search(q, mtype, must, tmust, texcl):
             continue
         if texcl and any(x in tl for x in texcl):
             continue
+        if dmust and not any(m in text for m in dmust):
+            continue
         if d.get("nasa_id"):
             out.append((d["nasa_id"], title))
     out.sort(key=lambda x: 0 if x[0].upper().startswith("PIA") else 1)
     return out
 
 
-def pick(hrefs, mtype):
+def pick_href(hrefs, mtype):
     if mtype == "video":
         prefs, exts = ["~large.mp4", "~medium.mp4", "~small.mp4", "~orig.mp4"], (".mp4",)
     else:
@@ -100,7 +170,7 @@ def finish(raw, mtype, name, clip):
 
 def fetch_nasa(nid, mtype, name, clip):
     items = jget(f"{NASA}/asset/{urllib.parse.quote(nid)}").get("collection", {}).get("items", [])
-    u = pick([i["href"] for i in items if "href" in i], mtype)
+    u = pick_href([i["href"] for i in items if "href" in i], mtype)
     if not u:
         return None
     u = u.replace(" ", "%20").replace("http://", "https://")
@@ -129,11 +199,12 @@ def fetch_pixabay(q, mtype, name, clip):
     return None
 
 
-def media(spec, name):
+def nasa_try(spec, name, dmust):
     mtype = spec.get("type", "image")
     must = [m.lower() for m in spec.get("must", [])]
     tmust = [m.lower() for m in spec.get("title_must", [])]
     texcl = [m.lower() for m in spec.get("title_exclude", [])]
+    avoid = [m.lower() for m in spec.get("avoid", [])]
     min_w = spec.get("min_width", 0)
     clip = spec.get("clip", 16)
     cands = []
@@ -141,7 +212,7 @@ def media(spec, name):
         cands.append((spec["nasa_id"], "(given id)"))
     for q in spec.get("queries", []):
         try:
-            cands += nasa_search(q, mtype, must, tmust, texcl)[:8]
+            cands += nasa_search(q, mtype, must, tmust, texcl, dmust)[:8]
         except Exception as e:
             print("nasa search fail", q, e)
     seen = set()
@@ -154,17 +225,46 @@ def media(spec, name):
         if tried > 12:
             break
         try:
+            if title == "(given id)":
+                title, desc = nasa_meta(nid)
+                if avoid and any(a in (title + " " + desc).lower() for a in avoid):
+                    print("  avoid-word mila, skip:", nid, title)
+                    continue
             p = fetch_nasa(nid, mtype, name, clip)
             if not p:
                 continue
             w = probe_w("public/" + p)
-            if min_w and w < min_w:
+            if min_w and w < min_w and mtype == "image":
                 print("  chhoti photo, skip:", nid, title, w)
                 continue
             print(f"MEDIA OK {name} <- NASA {nid} | {title} | {w}px")
             return p
         except Exception as e:
             print("nasa fail", nid, e)
+    return None
+
+
+def media(spec, name):
+    pk = spec.get("pick")
+    if pk:
+        sheet, _, n = pk.partition("#")
+        info = INDEX.get(sheet)
+        if info and info["items"].get(n):
+            spec = dict(spec)
+            spec["type"] = info["type"]
+            spec["nasa_id"] = info["items"][n]
+            print(f"PICK {pk} -> {spec['nasa_id']}")
+        else:
+            print("PICK NAHI MILA:", pk)
+    mtype = spec.get("type", "image")
+    clip = spec.get("clip", 16)
+    dmust = [m.lower() for m in spec.get("desc_must", [])]
+    p = nasa_try(spec, name, dmust)
+    if not p and dmust:
+        print("RELAXED (desc_must hata kar dobara):", name)
+        p = nasa_try(spec, name, [])
+    if p:
+        return p
     if spec.get("pixabay") and PIX:
         try:
             p = fetch_pixabay(spec["pixabay"], mtype, name, clip)
@@ -175,6 +275,29 @@ def media(spec, name):
             print("pixabay fail", e)
     print("MEDIA FAIL", name)
     return None
+
+
+def prep(items, i):
+    items = items or []
+    for l in items:
+        m = l.pop("media", None)
+        if m:
+            p = media(m, f"s{i}_{l['id']}")
+            if p:
+                l["src"] = p
+                l["kind"] = "video" if p.endswith(".mp4") else "image"
+            else:
+                l["_fail"] = True
+    byid = {l["id"]: l for l in items}
+    for l in items:
+        if l.get("_fail"):
+            alt = byid.get(l.get("else", ""))
+            if alt and alt.get("src"):
+                l["src"], l["kind"] = alt["src"], alt["kind"]
+                l.pop("_fail")
+                print("fallback used for", l["id"])
+        l.pop("else", None)
+    return [l for l in items if not l.get("_fail")]
 
 
 # ---------------- voice ----------------
@@ -192,7 +315,7 @@ async def speak(i, text):
         print("voice", i, "assets se")
         return [], probe(path)
     last = None
-    for _ in range(3):
+    for attempt in range(6):
         try:
             try:
                 com = edge_tts.Communicate(text, VOICE, boundary="WordBoundary")
@@ -208,7 +331,9 @@ async def speak(i, text):
             return events, probe(path)
         except Exception as e:
             last = e
-            await asyncio.sleep(2)
+            wait = 6 * (attempt + 1)
+            print(f"voice {i} attempt {attempt + 1} fail: {type(e).__name__}, {wait}s ruk kar retry")
+            await asyncio.sleep(wait)
     raise last
 
 
@@ -278,44 +403,26 @@ async def main():
     t, beats = 0.0, []
     for i, b in enumerate(SCRIPT):
         events, dur = await speak(i, b["tts"])
+        await asyncio.sleep(1.5)
         words = build_words(b["cap"], events, dur)
         for w in words:
             w["t"] = round(w["t"] + LEAD, 2)
         mid = words[len(words) // 2]["t"]
-
-        layers = b.get("layers", [])
-        for l in layers:
-            m = l.pop("media", None)
-            if m:
-                p = media(m, f"s{i}_{l['id']}")
-                if p:
-                    l["src"] = p
-                    l["kind"] = "video" if p.endswith(".mp4") else "image"
-                else:
-                    l["_fail"] = True
-        byid = {l["id"]: l for l in layers}
-        for l in layers:
-            if l.get("_fail"):
-                alt = byid.get(l.get("else", ""))
-                if alt and alt.get("src"):
-                    l["src"], l["kind"] = alt["src"], alt["kind"]
-                    l.pop("_fail")
-                    print("fallback image used for", l["id"])
-            l.pop("else", None)
-        layers = [l for l in layers if not l.get("_fail")]
 
         beat = {"scene": b.get("scene", "LAYERS"), "text": b["cap"], "words": words,
                 "audio": f"voice/b{i}.mp3"}
         for k in ("tag", "spots", "hud", "cam", "model", "labels", "diagram"):
             if b.get(k):
                 beat[k] = b[k]
-        if layers:
-            beat["layers"] = layers
+        for k in ("layers", "shots"):
+            lst = prep(b.get(k), i)
+            if lst:
+                beat[k] = lst
         if b.get("bg_media"):
             bg = media(b["bg_media"], f"s{i}_bg")
             if bg:
                 beat["bg"] = bg
-        for k in ("layers", "spots", "hud", "model", "labels", "diagram"):
+        for k in ("layers", "shots", "spots", "hud", "model", "labels", "diagram"):
             if k in beat:
                 resolve(beat[k], words, mid)
 
