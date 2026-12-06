@@ -92,8 +92,21 @@ export type ModelLabel = {
   dy?: number;
 };
 
+export type Shot = {
+  id: string;
+  kind?: "image" | "video";
+  src?: string;
+  t?: number;
+  cue?: string;
+  trans?: "slide" | "whip" | "zoom" | "iris" | "wipe" | "rack" | "flip" | "fade";
+  move?: "push" | "pull" | "panL" | "panR" | "panU" | "panD" | "tilt";
+  focus?: [number, number, number, number];
+  fit?: "cover" | "contain";
+  label?: string;
+};
+
 export type Beat = {
-  scene: "LAYERS" | "MODEL" | "DIAGRAM";
+  scene: "LAYERS" | "MODEL" | "DIAGRAM" | "SHOTS";
   start: number;
   end: number;
   text: string;
@@ -102,6 +115,7 @@ export type Beat = {
   tag?: string;
   bg?: string;
   layers?: Layer[];
+  shots?: Shot[];
   spots?: Spot[];
   hud?: HudItem[];
   cam?: Cam[];
