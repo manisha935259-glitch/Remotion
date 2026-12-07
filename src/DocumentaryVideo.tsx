@@ -4,6 +4,7 @@ import {Captions, clamp, LayersScene, Letterbox, LEAD, LowerThird, Music, OVERLA
 import {ModelScene} from "./ModelView";
 import {DiagramScene} from "./Diagrams";
 import {ShotsScene} from "./Shots";
+import {PlanetScene} from "./Planet3D";
 import type {Beat, Props} from "./types";
 
 const FadeText: React.FC<{dur: number; from: number; children: React.ReactNode}> = ({dur, from, children}) => {
@@ -16,6 +17,7 @@ const FadeText: React.FC<{dur: number; from: number; children: React.ReactNode}>
 
 const Body: React.FC<{beat: Beat}> = ({beat}) => {
   if (beat.scene === "MODEL") return <ModelScene beat={beat} />;
+  if (beat.scene === "DIAGRAM" && beat.diagram?.kind === "planet3d") return <PlanetScene beat={beat} />;
   if (beat.scene === "DIAGRAM") return <DiagramScene beat={beat} />;
   if (beat.scene === "SHOTS") return <ShotsScene beat={beat} />;
   return <LayersScene beat={beat} />;
