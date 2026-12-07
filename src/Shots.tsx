@@ -30,6 +30,7 @@ const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
     case "panU": sc0 = 1.14; sc1 = 1.14; y0 = 60; y1 = -60; break;
     case "panD": sc0 = 1.14; sc1 = 1.14; y0 = -60; y1 = 60; break;
     case "tilt": sc0 = 1.06; sc1 = 1.1; r0 = -9; r1 = 9; break;
+    case "still": sc0 = 1; sc1 = 1; break;
     default: break;
   }
   if (shot.focus) {
@@ -51,6 +52,8 @@ const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
   let mult = 1;
   let clip = "none";
   let rot = 0;
+  let hue = 0;
+  let mask: string | undefined;
   switch (shot.trans ?? "fade") {
     case "slide": tx = (1 - e) * 1000; blur = (1 - e) * 10; op = Math.min(1, e * 3); break;
     case "whip": tx = (1 - e) * 1900; blur = (1 - e) * 28; break;
@@ -59,6 +62,16 @@ const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
     case "wipe": clip = `inset(0 ${(1 - e) * 100}% 0 0)`; break;
     case "rack": blur = (1 - e) * 30; op = Math.min(1, e * 2); break;
     case "flip": rot = (1 - e) * -75; op = Math.min(1, e * 2.5); break;
+    case "blinds": {
+      const bw = (e * 150).toFixed(1);
+      mask = `repeating-linear-gradient(90deg, #000 0px, #000 ${bw}px, transparent ${bw}px, transparent 150px)`;
+      break;
+    }
+    case "glitch":
+      tx = Math.sin(lt * 130) * (1 - e) * 70;
+      hue = (1 - e) * 140;
+      op = Math.min(1, e * 3 + 0.3);
+      break;
     default: op = e; break;
   }
 
@@ -86,7 +99,9 @@ const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{
-        opacity: op, clipPath: clip, WebkitClipPath: clip, filter: `blur(${blur}px)`,
+        opacity: op, clipPath: clip, WebkitClipPath: clip,
+        maskImage: mask, WebkitMaskImage: mask,
+        filter: `blur(${blur}px) hue-rotate(${hue}deg)`,
         transform: `perspective(1800px) translateX(${tx}px) rotateY(${rot}deg) scale(${mult})`,
       }}>
         <AbsoluteFill style={{
@@ -96,6 +111,12 @@ const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
           {media()}
         </AbsoluteFill>
       </AbsoluteFill>
+      {shot.leak && lt < 1.1 && (
+        <AbsoluteFill style={{
+          mixBlendMode: "screen", opacity: Math.max(0, 1 - lt) * 0.85,
+          background: `radial-gradient(ellipse 55% 95% at ${10 + lt * 70}% 45%, rgba(255,175,90,.95), rgba(255,90,30,0) 70%)`,
+        }} />
+      )}
       {shot.label && (
         <div style={{
           position: "absolute", right: 130, top: 120, display: "flex", alignItems: "center", gap: 14,
@@ -110,10 +131,75 @@ const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
   );
 };
 
+/* magnifier lens: photo ka ek hissa gol shishe mein zoom, reticle aur leader line ke saath */
+const LensView: React.FC<{lens: any; shots: Shot[]}> = ({lens, shots}) => {
+  const t = useSec();
+  const shot = shots.find((s) => s.id === lens.shot);
+  if (!shot || !shot.src || (shot.kind ?? "image") === "video") return null;
+  const st = lens.t ?? 0;
+  const dur = lens.dur ?? 4;
+  const o = interpolate(t, [st, st + 0.5, st + dur - 0.5, st + dur], [0, 1, 1, 0], clamp);
+  if (o <= 0.001) return null;
+  const p = interpolate(t, [st, st + 0.8], [0, 1], {...clamp, easing: ease});
+  const [rx, ry, rw, rh] = lens.region as number[];
+  const cx = (rx + rw / 2) * W;
+  const cy = (ry + rh / 2) * H;
+  const bw = rw * W;
+  const bh = rh * H;
+  const R = 215;
+  const right = lens.side ? lens.side === "right" : cx < W / 2;
+  const lx = Math.min(W - R - 60, Math.max(R + 60, cx + (right ? 1 : -1) * (bw / 2 + R + 110)));
+  const ly = Math.min(H - R - 130, Math.max(R + 130, cy));
+  const zs = Math.min(7, Math.max(1.6, (R * 1.5) / Math.max(bw, bh)));
+  const g = 1.5 - 0.5 * p;
+  const x0 = cx - (bw / 2) * g;
+  const x1 = cx + (bw / 2) * g;
+  const y0 = cy - (bh / 2) * g;
+  const y1 = cy + (bh / 2) * g;
+  const L = 34;
+  const sx = cx + (right ? 1 : -1) * (bw / 2) * g;
+  const ex = lx + (right ? -1 : 1) * R;
+  const lineX = sx + (ex - sx) * p;
+  const lineY = cy + (ly - cy) * p;
+  return (
+    <>
+      <svg width={W} height={H} style={{position: "absolute", left: 0, top: 0, opacity: o}}>
+        {[[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].map((c, i) => (
+          <path key={i} d={`M ${c[0]} ${c[1] + c[3] * L} V ${c[1]} H ${c[0] + c[2] * L}`}
+            fill="none" stroke="#ffd400" strokeWidth={4} strokeLinecap="square" />
+        ))}
+        <line x1={sx} y1={cy} x2={lineX} y2={lineY} stroke="#ffd400" strokeWidth={2.5} />
+      </svg>
+      <div style={{
+        position: "absolute", left: lx - R, top: ly - R, width: 2 * R, height: 2 * R, borderRadius: "50%",
+        overflow: "hidden", background: "#04060c", opacity: o, transform: `scale(${p})`,
+        boxShadow: "0 0 0 4px #ffd400, 0 24px 60px rgba(0,0,0,.75)",
+      }}>
+        <div style={{
+          position: "absolute", left: 0, top: 0, width: W, height: H, transformOrigin: "0 0",
+          transform: `translate(${R - cx * zs}px, ${R - cy * zs}px) scale(${zs})`,
+        }}>
+          <Img src={staticFile(shot.src)} style={{width: "100%", height: "100%", objectFit: "contain"}} />
+        </div>
+      </div>
+      {lens.label && (
+        <div style={{
+          position: "absolute", left: lx, top: ly + R + 44, transform: "translate(-50%,-50%)", opacity: o * p,
+          fontFamily: FONT, fontWeight: 600, fontSize: 28, letterSpacing: 6, color: "#fff",
+          textShadow: "0 2px 12px #000", whiteSpace: "nowrap",
+        }}>
+          {String(lens.label).toUpperCase()}
+        </div>
+      )}
+    </>
+  );
+};
+
 export const ShotsScene: React.FC<{beat: Beat}> = ({beat}) => {
   const {fps} = useVideoConfig();
   const total = beat.end - beat.start;
   const shots = [...(beat.shots ?? [])].sort((a, b) => (a.t ?? 0) - (b.t ?? 0));
+  const lenses: any[] = beat.diagram?.lens ?? [];
   return (
     <AbsoluteFill style={{background: "#04060c"}}>
       {shots.map((s, i) => {
@@ -127,6 +213,9 @@ export const ShotsScene: React.FC<{beat: Beat}> = ({beat}) => {
           </Sequence>
         );
       })}
+      {lenses.map((l, i) => (
+        <LensView key={i} lens={l} shots={shots} />
+      ))}
       <Spotlight spots={beat.spots} />
       <Hud items={beat.hud} />
       <Grade />
