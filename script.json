@@ -27,7 +27,7 @@
   {"id":"c6","cue":"jawan-0.2","media":{"nasa_id":"PIA21122","queries":["Voyager First Science Meeting"],"title_must":["voyager"],"min_width":700},"trans":"rack","move":"push"},
   {"id":"c7","cue":"brihaspati-0.2","media":{"pick":"jupiter#2","min_width":300},"trans":"iris","move":"push","label":"Jupiter"},
   {"id":"c8","cue":"shani-0.2","media":{"pick":"saturn#6","min_width":300},"trans":"slide","move":"panR","label":"Saturn"},
-  {"id":"c9","cue":"kisi-0.2","media":{"pick":"golden#2","min_width":600},"trans":"zoom","move":"pull"}
+  {"id":"c9","cue":"kisi-0.2","media":{"type":"video","queries":[],"pixabay":"space nebula flying","clip":10},"trans":"zoom","move":"pull"}
  ]},
 
 {"scene":"MODEL","tag":"Voyager 1, paas se","pause":1.0,
