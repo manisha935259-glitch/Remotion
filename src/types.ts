@@ -98,11 +98,12 @@ export type Shot = {
   src?: string;
   t?: number;
   cue?: string;
-  trans?: "slide" | "whip" | "zoom" | "iris" | "wipe" | "rack" | "flip" | "fade";
-  move?: "push" | "pull" | "panL" | "panR" | "panU" | "panD" | "tilt";
+  trans?: "slide" | "whip" | "zoom" | "iris" | "wipe" | "rack" | "flip" | "fade" | "blinds" | "glitch";
+  move?: "push" | "pull" | "panL" | "panR" | "panU" | "panD" | "tilt" | "still";
   focus?: [number, number, number, number];
   fit?: "cover" | "contain";
   label?: string;
+  leak?: boolean;
 };
 
 export type Beat = {
