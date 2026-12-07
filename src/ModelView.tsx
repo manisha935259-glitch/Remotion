@@ -168,8 +168,14 @@ export const ModelScene: React.FC<{beat: Beat}> = ({beat}) => {
   const m = useModel();
   const A = m ? m.anchors : DEFAULTS;
   const v = viewAt(beat.model ?? [], A, t);
+  const layers = beat.layers ?? [];
+  const back = layers.filter((l) => l.id.startsWith("bg"));
+  const front = layers.filter((l) => !l.id.startsWith("bg"));
   return (
     <AbsoluteFill style={{background: "radial-gradient(ellipse at 50% 45%, #101a30 0%, #04060c 80%)"}}>
+      {back.map((l) => (
+        <LayerView key={l.id} layer={l} />
+      ))}
       {m && (
         <ThreeCanvas
           width={width}
@@ -180,11 +186,11 @@ export const ModelScene: React.FC<{beat: Beat}> = ({beat}) => {
           <ambientLight intensity={0.9} />
           <directionalLight position={[8, 10, 12]} intensity={2.4} />
           <directionalLight position={[-10, -4, -8]} intensity={1.0} color="#8fb4ff" />
-          <Stars t={t} />
+          {back.length === 0 && <Stars t={t} />}
           <Model scene={m.scene} v={v} />
         </ThreeCanvas>
       )}
-      {(beat.layers ?? []).map((l) => (
+      {front.map((l) => (
         <LayerView key={l.id} layer={l} />
       ))}
       <Hud items={beat.hud} />
