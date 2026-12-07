@@ -4,7 +4,7 @@
  "cap":"Sochiye zara. Ek chitthi. Jo humne andhere mein phenk di thi. Is ummeed mein, ki shayad kabhi, kahin, koi use padhega. Use gaye, unchaas saal ho chuke hain.",
  "shots":[
   {"id":"a1","t":0,"media":{"type":"video","queries":[],"pixabay":"stars space dark","clip":24},"trans":"fade","move":"push"},
-  {"id":"a2","cue":"chitthi-0.3","media":{"pick":"golden#2","min_width":600},"trans":"zoom","move":"push","label":"Golden Record"},
+  {"id":"a2","cue":"chitthi-0.3","media":{"pick":"golden#4","min_width":400},"trans":"zoom","move":"push","label":"Mementos of Earth"},
   {"id":"a3","cue":"ummeed-0.2","media":{"pick":"dsn#2","min_width":600},"trans":"slide","move":"panR"},
   {"id":"a4","cue":"unchaas-0.3","media":{"pick":"launch_img#1","min_width":400},"trans":"iris","move":"push","label":"1977 | Voyager 1"}
  ],
@@ -52,14 +52,21 @@
   {"cue":"camera","dur":4.5,"at":"scan","text":"Camera aur instruments","dx":260,"dy":-170}
  ]},
 
-{"scene":"SHOTS","tag":"Jupiter aur Saturn","pause":0.6,"min":9,
+{"scene":"DIAGRAM","tag":"Jupiter aur Saturn","pause":0.6,"min":12,
  "tts":"उसने बृहस्पति के तूफ़ान देखे। शनि के छल्ले देखे।",
  "cap":"Usne brihaspati ke toofan dekhe. Shani ke chhalle dekhe.",
- "shots":[
-  {"id":"e1","t":0,"media":{"pick":"jupiter#9","min_width":300},"trans":"fade","move":"push","label":"Jupiter | March 1979"},
-  {"id":"e2","cue":"toofan-0.2","media":{"pick":"jupiter#6","min_width":300},"trans":"iris","move":"push","label":"Great Red Spot"},
-  {"id":"e3","cue":"shani-0.2","media":{"pick":"saturn#6","min_width":300},"trans":"slide","move":"panR","label":"Saturn | Nov 1980"},
-  {"id":"e4","cue":"chhalle-0.2","media":{"pick":"saturn#4","min_width":300},"trans":"zoom","move":"push"}
+ "diagram":{"kind":"planet3d","jup":{"t":2},"sat":{"t":6.5}},
+ "layers":[
+  {"id":"map","kind":"image","media":{"pick":"jupiter#5","min_width":500},"keys":[]},
+  {"id":"jp","kind":"image","w":520,"h":340,"fit":"cover","shadow":true,"label":"Great Red Spot | 1979",
+   "media":{"pick":"jupiter#6","min_width":300},
+   "reveal":{"from":"right","cue":"toofan","dur":0.9},
+   "keys":[{"t":0,"x":1560,"y":380,"s":0.9,"o":0},{"cue":"toofan","o":0},{"cue":"toofan+0.9","o":1,"s":1},
+           {"cue":"shani-0.2","o":1},{"cue":"shani+0.4","o":0}]},
+  {"id":"sp","kind":"image","w":520,"h":340,"fit":"cover","shadow":true,"label":"Saturn | 1980",
+   "media":{"pick":"saturn#4","min_width":300},
+   "reveal":{"from":"right","cue":"shani","dur":0.9},
+   "keys":[{"t":0,"x":1560,"y":380,"s":0.9,"o":0},{"cue":"shani","o":0},{"cue":"shani+0.9","o":1,"s":1}]}
  ]},
 
 {"scene":"DIAGRAM","tag":"Titan se mod","pause":1.0,"min":16,
@@ -84,10 +91,10 @@
   {"id":"g1","t":0,"media":{"pick":"pale#5","min_width":300},"trans":"fade","move":"push"},
   {"id":"g2","cue":"mudo-0.3","media":{"pick":"saturn#14","min_width":300},"trans":"whip","move":"panR","label":"Family Portrait | 60 frames"},
   {"id":"g3","cue":"arab-0.3","media":{"pick":"pale#3","min_width":300},"trans":"zoom","move":"push"},
-  {"id":"g4","cue":"sab-0.2","media":{"pick":"pale#1","min_width":200},"trans":"rack","move":"pull","label":"Voyager 1 | 1990"},
-  {"id":"g5","cue":"bindu-0.4","media":{"pick":"pale#3","min_width":300},"trans":"iris","move":"push"},
-  {"id":"g6","cue":"naam-0.2","media":{"pick":"saturn#14","min_width":300},"trans":"wipe","move":"panL","label":"Pale Blue Dot"},
-  {"id":"g7","cue":"phir-0.2","media":{"pick":"golden#2","min_width":600},"trans":"zoom","move":"pull"}
+  {"id":"g4","cue":"sab-0.2","media":{"type":"video","queries":[],"pixabay":"earth from space","clip":14},"trans":"rack","move":"pull"},
+  {"id":"g5","cue":"bindu-0.4","media":{"pick":"pale#1","min_width":150},"trans":"iris","move":"push","label":"Voyager 1 | 1990"},
+  {"id":"g6","cue":"naam-0.2","media":{"pick":"pale#3","min_width":300},"trans":"wipe","move":"panL","label":"Pale Blue Dot"},
+  {"id":"g7","cue":"phir-0.2","media":{"type":"video","queries":[],"pixabay":"space stars flying","clip":10},"trans":"zoom","move":"push"}
  ],
  "spots":[{"cue":"bindu","dur":4,"region":[0.47,0.40,0.12,0.20],"label":"Dharti"}],
  "hud":[{"kind":"counter","cue":"arab","dur":3,"hold":4,"from":0,"to":6000000000,"label":"Doori","unit":"KM"}]},
@@ -143,7 +150,7 @@
  "cap":"Phir kya hoga? Do hazaar chhiyattar mein, wo humse lagbhag do roshni-din door hoga. Bilkul khamosh. Par rukega nahi.",
  "shots":[
   {"id":"l1","t":0,"media":{"type":"video","queries":[],"pixabay":"deep space stars","clip":16},"trans":"fade","move":"push"},
-  {"id":"l2","cue":"chhiyattar-0.3","media":{"pick":"pale#5","min_width":300},"trans":"zoom","move":"pull","label":"2076"},
+  {"id":"l2","cue":"chhiyattar-0.3","media":{"type":"video","queries":[],"pixabay":"nebula space","clip":12},"trans":"zoom","move":"pull","label":"2076"},
   {"id":"l3","cue":"khamosh-0.2","media":{"type":"video","queries":[],"pixabay":"galaxy space","clip":12},"trans":"rack","move":"push"}
  ],
  "hud":[{"kind":"counter","cue":"chhiyattar","dur":2,"hold":3,"from":0,"to":2,"label":"2076 mein doori","unit":"ROSHNI-DIN"}]},
@@ -173,4 +180,4 @@
   {"id":"n5","cue":"arabon-0.2","media":{"type":"video","queries":[],"pixabay":"milky way stars","clip":12},"trans":"zoom","move":"pull"},
   {"id":"n6","cue":"chalti-0.5","media":{"pick":"golden#2","min_width":600},"trans":"fade","move":"pull"}
  ]}
-]
+  ]
