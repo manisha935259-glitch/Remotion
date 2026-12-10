@@ -510,6 +510,7 @@ async def main():
     for b in beats:
         scenes[b["scene"]] = scenes.get(b["scene"], 0) + 1
     report = {
+        "pixabay_key": bool(PIX),
         "beats": len(beats),
         "duration": round(beats[-1]["end"], 1),
         "voice_ok": sum(1 for b in beats if b.get("audio")),

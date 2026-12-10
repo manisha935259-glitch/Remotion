@@ -19,6 +19,7 @@ def main() -> int:
     print(f"- beats: **{r.get('beats', 0)}**")
     print(f"- duration: **{mins}:{secs:02d}** ({dur:.1f}s)")
     print(f"- voice files: **{r.get('voice_ok', 0)}**")
+    print(f"- Pixabay key: **{'set' if r.get('pixabay_key') else 'missing (stock video fallback)'}**")
     print(f"- media ok / missing: **{r.get('media_ok', 0)} / {r.get('media_missing', 0)}**")
 
     scenes = r.get("scenes") or {}
