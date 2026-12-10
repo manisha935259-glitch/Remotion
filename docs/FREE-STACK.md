@@ -82,3 +82,28 @@ Free me zyada chalane ke 3 raste:
 - Har API call ke peeche **retry + fallback** (429 → next provider → offline writer).
 - Har stage ka **local/free fallback** code me hona chahiye, warna pipeline fragile ho jata hai.
 - Free tier limits badalte hain → `docs/FREE-STACK.md` me hi update karte rahenge, aur `scripts/doctor.py` ek command me batayega: kaunsi key set hai, kaunsa source live hai, kaunsa fallback chalega.
+
+---
+
+## 6. Error handling — "kuch bhi fail ho, kaam na ruke"
+
+Code: `scripts/llm.py` (chain + retry), `scripts/writer.py` (validate + fallback), `scripts/writer_offline.py` (0 API), `scripts/doctor.py` (health), `scripts/test_resilience.py` (proof).
+
+| Kya fail hua | System kya karta hai |
+|---|---|
+| `429` / rate limit | `Retry-After` respect, chhota backoff + jitter, phir agla provider |
+| `5xx` / timeout / net down | 3 tries exponential backoff, phir agla provider |
+| Galat key / `401` / `403` | us provider ko turant chhod ke agla (quota waste nahi) |
+| Model band / `404` | Gemini model list me agla model (`3.8-flash` → `3.6-flash` → `flash-lite`) |
+| Output kharab JSON / schema fail | ek "repair" attempt (error wapas bhej ke), phir agla provider |
+| Saare provider fail | **offline writer** — template + facts se script, pipeline chalti rehti hai |
+| Wahi prompt dobara | disk cache (`.llm-cache/`, Actions cache me bhi) — quota dobara nahi khatam |
+| Media download fail | 3 tries → us shot par procedural fallback visual |
+| Voice (edge-tts) fail | 3 tries → beat silent with estimated duration + warning (build fail nahi) |
+| Render segment fail | 3 attempts (dirty file delete karke) |
+| Segment missing at join | 3 download retries, phir saaf error + summary (aadha-adhoora video nahi) |
+
+Health check har render me: plan job me `Doctor` step summary me batata hai kaunsi key set hai aur kaunsa fallback chalega.
+
+Test (koi network nahi): `python3 scripts/test_resilience.py` → 8/8 pass
+  429→retry, gemini dead→groq, kharab JSON→repair, sab fail→offline writer, cache hit, bina key→offline.

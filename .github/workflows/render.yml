@@ -67,8 +67,9 @@ jobs:
       - name: Tools
         run: |
           set -e
-          which ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
-          python3 -m pip install --break-system-packages edge-tts
+          retry() { n=0; until "$@"; do n=$((n+1)); if [ "$n" -ge 3 ]; then echo "3 baar fail: $*"; return 1; fi; echo "retry $n: $*"; sleep $((n*8)); done; }
+          which ffmpeg || retry bash -c "sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg"
+          retry python3 -m pip install --break-system-packages edge-tts
 
       # secret ka naam galat ho ya value khaali ho to turant pata chale (value kabhi print nahi hoti)
       - name: Pixabay key check
@@ -81,6 +82,17 @@ jobs:
             echo "PIXABAY_KEY: **missing** — sirf stock-video shots starfield fallback par jayenge" >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      # kaunsi key set hai + kaunsa fallback chalega (kabhi fail nahi hota)
+      - name: Doctor
+        continue-on-error: true
+        env:
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          GROQ_KEY: ${{ secrets.GROQ_KEY }}
+          PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
+          SKETCHFAB_KEY: ${{ secrets.SKETCHFAB_KEY }}
+          LLM_CACHE_DIR: .llm-cache
+        run: python3 scripts/doctor.py || true
+
       # media/voice downloads me network flaky hota hai: script same ho to cache se uthao
       # repo policy: har action full-length commit SHA par pinned hona chahiye
       - name: Cache media and voice
@@ -91,6 +103,7 @@ jobs:
           path: |
             public/media
             public/voice
+            .llm-cache
           key: media-${{ inputs.fresh_media }}-${{ hashFiles('script.json', 'scout_index.json', 'assets/voice/**') }}
           restore-keys: media-${{ inputs.fresh_media }}-
 
@@ -165,18 +178,35 @@ jobs:
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
       - name: Get build branch
-        run: git clone --depth 1 --branch build-${{ github.run_id }} https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} .
-      - run: npm install --no-audit --no-fund
-      - run: npx remotion browser ensure
+        run: |
+          for i in 1 2 3; do
+            git clone --depth 1 --branch build-${{ github.run_id }} https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} . && break
+            echo "clone fail, retry $i"; sleep $((i*10))
+          done
+      - name: Setup (retries ke saath)
+        run: |
+          set -e
+          retry() { n=0; until "$@"; do n=$((n+1)); if [ "$n" -ge 3 ]; then echo "3 baar fail: $*"; return 1; fi; echo "retry $n: $*"; sleep $((n*8)); done; }
+          retry npm install --no-audit --no-fund
+          retry npx remotion browser ensure
       - name: Render segment
         run: |
-          npx remotion render src/index.ts Documentary seg.mp4 \
-            --props=render_props.json --muted \
-            --frames=${{ matrix.a }}-${{ matrix.b }} \
-            --scale=${{ inputs.scale }} --crf=${{ inputs.crf }} \
-            --gl=${{ inputs.gl }} \
-            --image-format=jpeg \
-            --concurrency=2 --timeout=900000
+          ok=0
+          for attempt in 1 2 3; do
+            rm -f seg.mp4
+            if npx remotion render src/index.ts Documentary seg.mp4 \
+              --props=render_props.json --muted \
+              --frames=${{ matrix.a }}-${{ matrix.b }} \
+              --scale=${{ inputs.scale }} --crf=${{ inputs.crf }} \
+              --gl=${{ inputs.gl }} \
+              --image-format=jpeg \
+              --concurrency=2 --timeout=900000; then
+              if [ -s seg.mp4 ]; then ok=1; break; fi
+            fi
+            echo "segment fail (attempt $attempt) — frames ${{ matrix.a }}-${{ matrix.b }}"
+            sleep $((attempt*15))
+          done
+          [ "$ok" = "1" ] || { echo "::error::segment 3 baar fail hua (${{ matrix.a }}-${{ matrix.b }})"; exit 1; }
       - name: Save to cache
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -202,10 +232,23 @@ jobs:
           set -e
           mkdir -p parts out
           : > list.txt
+          missing=""
           for h in $(python3 -c "import json;print(' '.join(s['h'] for s in json.load(open('segs.json'))))"); do
-            gh release download parts --repo ${{ github.repository }} --pattern "seg_$h.mp4" --dir parts --clobber
-            echo "file 'parts/seg_$h.mp4'" >> list.txt
+            for attempt in 1 2 3; do
+              gh release download parts --repo ${{ github.repository }} --pattern "seg_$h.mp4" --dir parts --clobber && [ -s "parts/seg_$h.mp4" ] && break
+              echo "seg $h download fail, retry $attempt"; sleep $((attempt*6))
+            done
+            if [ -s "parts/seg_$h.mp4" ]; then
+              echo "file 'parts/seg_$h.mp4'" >> list.txt
+            else
+              missing="$missing $h"
+            fi
           done
+          if [ -n "$missing" ]; then
+            echo "::error::segments missing:$missing (render job fail hua tha)"
+            echo "### ⚠️ missing segments: $missing" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy video_only.mp4
           echo "video_only: $(ffprobe -v error -show_entries format=duration -of csv=p=0 video_only.mp4)s"
 
