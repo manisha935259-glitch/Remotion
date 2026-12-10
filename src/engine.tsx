@@ -3,7 +3,8 @@ import {
   AbsoluteFill, Audio, Easing, Img, OffthreadVideo, interpolate,
   spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
-import type {Beat, Cam, HudItem, Key, Layer, Spot, Word} from "./types";
+import type {Beat, Cam, HudItem, Key, Layer, Shot, Spot, Word} from "./types";
+import {camForShot, toScreen} from "./shotMath";
 import {FONT, GOLD, LETTERBOX, MONO, MUTED, PAPER, SAFE_L, SAFE_T, TRACK, TYPE} from "./theme";
 
 export const LEAD = 0.35;
@@ -168,7 +169,11 @@ export const LayerView: React.FC<{layer: Layer}> = ({layer}) => {
 };
 
 /* ---------- spotlight mask ---------- */
-export const Spotlight: React.FC<{spots?: Spot[]}> = ({spots = []}) => {
+/**
+ * `space: "image"` + `shot` dene par mask photo ke us hisse par lock hota hai —
+ * photo par zoom/pan chal raha ho to bhi circle usi part par rehta hai (yehi pehle bug tha).
+ */
+export const Spotlight: React.FC<{spots?: Spot[]; shots?: Shot[]; total?: number}> = ({spots = [], shots, total = 0}) => {
   const t = useSec();
   const W = 1920;
   const H = 1080;
@@ -180,10 +185,22 @@ export const Spotlight: React.FC<{spots?: Spot[]}> = ({spots = []}) => {
         const o = p * interpolate(t, [st + s.dur - 0.6, st + s.dur], [1, 0], clamp);
         if (o <= 0.001) return null;
         const [a, b, c, d] = s.region;
-        const cx = (a + c / 2) * W;
-        const cy = (b + d / 2) * H;
-        const rx = interpolate(p, [0, 1], [1700, c * W * 0.62]);
-        const ry = interpolate(p, [0, 1], [1100, d * H * 0.62]);
+        let cx = (a + c / 2) * W;
+        let cy = (b + d / 2) * H;
+        let rxT = Math.max(190, c * W * 0.62);
+        let ryT = Math.max(150, d * H * 0.62);
+        if (shots && (s.space === "image" || s.shot)) {
+          const hit = camForShot(shots, s.shot, t, total);
+          if (hit) {
+            const q = toScreen(a + c / 2, b + d / 2, hit.cam);
+            cx = q.x;
+            cy = q.y;
+            rxT = Math.max(190, c * W * 0.62 * hit.cam.sc);
+            ryT = Math.max(150, d * H * 0.62 * hit.cam.sc);
+          }
+        }
+        const rx = interpolate(p, [0, 1], [1700, rxT]);
+        const ry = interpolate(p, [0, 1], [1100, ryT]);
         const mask = `radial-gradient(ellipse ${rx}px ${ry}px at ${cx}px ${cy}px, transparent 72%, #000 100%)`;
         const lx = cx + rx * 0.78;
         return (

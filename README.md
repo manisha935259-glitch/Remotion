@@ -53,6 +53,7 @@ GitHub → Actions → **Render** → *Run workflow*.
 | `seg_sec` | `12` | ek segment kitne second ka |
 | `crf` | `20` | 18 best · 20 good · 23 draft |
 | `music_vol` | `0.45` | background music ki awaaz |
+| `sfx_vol` | `0.8` | sound design (whoosh/riser/impact/blip) — `0` = off |
 | `gl` | `swangle` | WebGL backend — headless runner par `swangle` safest |
 | `fresh_media` | `no` | `yes` = media/voice cache ignore karke sab dobara download |
 
@@ -95,3 +96,30 @@ Asli props CI me `director.py` banata hai, isliye local run ke baad ye file dirt
 - **Fallbacks:** media missing → procedural starfield; `pick` galat → warning + mid-beat cue;
   building report har run me step summary me dikhta hai.
 - **Audio:** voice 48kHz, `highpass + compressor`, music sidechain-ducked, `loudnorm -16 LUFS`.
+- **Sound design (`scripts/sfx.py`):** sab SFX code se synthesize hote hain (koi asset nahi) —
+  scene change par *whoosh*, counter se pehle *riser*, counter khatam par *impact*,
+  label/magnifier par *blip*, diagram par *shimmer*. Timing `input_props.json` se aati hai,
+  isliye har sound voice ke usi frame par bajta hai.
+- **2.5D depth:** `fit: "contain"` wali photo ke peeche ek bada blurred plane ulti direction me
+  chalta hai aur aage dust motes — flat NASA photo me depth aa jaati hai. Shot me
+  `"parallax": 0.35` jaisa number daal kar intensity control karein (`0` = off).
+- **HD stock:** Pixabay videos ab `large` (1920x1080) li jaati hain aur 1080p / crf 20 par
+  encode hoti hain; photos 2400px tak.
+
+## Photo ke kisi hisse par point karna (Pale Blue Dot wagairah)
+
+Mask (spotlight) ya magnifier (lens) kabhi photo ke galat hisse par na lage, iske liye
+coordinates **photo ke** hote hain, frame ke nahi:
+
+```json
+"spots": [{"cue":"bindu","dur":4.5,"space":"image","shot":"g5",
+           "region":[0.462,0.470,0.075,0.095],"label":"Dharti"}],
+"diagram": {"lens":[{"shot":"g5","cue":"bindu+0.5","dur":3.2,
+                     "region":[0.462,0.470,0.075,0.095],"label":"Pale Blue Dot"}]}
+```
+
+- `region` = `[x, y, width, height]`, photo ke andar **0..1** me.
+- `space: "image"` + `shot: "<id>"` → photo par zoom/pan chale to bhi circle usi hisse par
+  rehta hai (camera math `src/shotMath.ts` me hai, dono overlays wahi use karte hain).
+- Tune karne ka tareeqa: `t_to` us beat ke end par set karke ek preview render lein,
+  `region` ke numbers adjust karein, dobara preview — 20 second ka loop.

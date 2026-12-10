@@ -41,6 +41,10 @@ export type Spot = {
   cue?: string;
   dur: number;
   region: [number, number, number, number];
+  /** "image" = region photo ke normalized coords me hai (camera ke saath chalega) */
+  space?: "frame" | "image";
+  /** kis shot par lock karna hai (image space me zaroori) */
+  shot?: string;
   label?: string;
 };
 
@@ -104,6 +108,8 @@ export type Shot = {
   fit?: "cover" | "contain";
   label?: string;
   leak?: boolean;
+  /** 2.5D depth: photo ke peeche/aage planes kitna move karein (0 = off, 1 = normal) */
+  parallax?: number;
 };
 
 export type Beat = {

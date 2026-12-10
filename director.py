@@ -161,14 +161,16 @@ def finish(raw, mtype, name, clip):
     if mtype == "video":
         out = f"public/media/{name}.mp4"
         # chhoti clip ko loop karke clip seconds tak lamba karna (freeze nahi hoga)
+        # HD stock: 1920 wide tak upscale + acchi quality (pehle 1280/crf26 tha)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", raw,
                         "-t", str(clip), "-an",
-                        "-vf", "scale=1280:-2,fps=30", "-c:v", "libx264", "-crf", "26",
-                        "-preset", "veryfast", "-pix_fmt", "yuv420p", out], check=True)
+                        "-vf", "scale='min(1920,iw)':-2:flags=lanczos,fps=30",
+                        "-c:v", "libx264", "-crf", "20", "-preset", "fast",
+                        "-pix_fmt", "yuv420p", out], check=True)
     else:
         out = f"public/media/{name}.jpg"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw,
-                        "-vf", "scale='min(2200,iw)':-2", "-q:v", "3", out], check=True)
+                        "-vf", "scale='min(2400,iw)':-2:flags=lanczos", "-q:v", "2", out], check=True)
     return out[len("public/"):]
 
 
@@ -188,18 +190,23 @@ def fetch_pixabay(q, mtype, name, clip):
     if mtype == "video":
         hits = jget(f"https://pixabay.com/api/videos/?key={PIX}&q={qq}&per_page=10")["hits"]
         for h in hits:
+            # large = 1920x1080 (HD), medium = 1280x720
             for size in ("large", "medium"):
                 u = h["videos"].get(size, {}).get("url")
                 if u:
                     raw = f"tmp/raw_{name}.mp4"
                     open(raw, "wb").write(get(u))
+                    print(f"  pixabay video {h['videos'].get(size, {}).get('width')}x{h['videos'].get(size, {}).get('height')}")
                     return finish(raw, "video", name, clip)
     else:
         hits = jget(f"https://pixabay.com/api/?key={PIX}&q={qq}&image_type=photo&per_page=10")["hits"]
         if hits:
-            raw = f"tmp/raw_{name}.jpg"
-            open(raw, "wb").write(get(hits[0]["largeImageURL"]))
-            return finish(raw, "image", name, clip)
+            h = hits[0]
+            url = h.get("fullHDURL") or h.get("largeImageURL") or h.get("webformatURL")
+            if url:
+                raw = f"tmp/raw_{name}.jpg"
+                open(raw, "wb").write(get(url))
+                return finish(raw, "image", name, clip)
     return None
 
 
