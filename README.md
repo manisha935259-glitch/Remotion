@@ -61,6 +61,16 @@ Output: `video-<run>` (ya preview ke liye `preview-<run>`) release me `final.mp4
 **Secrets:** `PIXABAY_KEY` optional hai — na ho to wo shots procedural starfield par chale
 jaate hain (video tootta nahi). `GITHUB_TOKEN` workflow khud deta hai.
 
+**Repo policy — actions pinning:** is repo me koi bhi action tag/branch par nahi, **full-length
+commit SHA** par pinned hona chahiye. Isliye `actions/cache` aise likha hai:
+
+```yaml
+uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+```
+
+Koi naya action add karte waqt uska SHA `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`
+se le lein. Cache step par `continue-on-error: true` hai — cache fail ho to render nahi rukta.
+
 ## Local
 
 ```bash
