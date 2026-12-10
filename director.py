@@ -15,7 +15,9 @@ WARNINGS = []
 os.makedirs("public/voice", exist_ok=True)
 os.makedirs("public/media", exist_ok=True)
 os.makedirs("tmp", exist_ok=True)
-SCRIPT = json.load(open("script.json", encoding="utf-8"))
+SCRIPT_FILE = os.environ.get("SCRIPT") or os.environ.get("SCRIPT_FILE") or "script.json"
+SCRIPT = json.load(open(SCRIPT_FILE, encoding="utf-8"))
+print("script:", SCRIPT_FILE, "|", len(SCRIPT), "beats")
 
 if os.path.isfile("assets/voyager.glb"):
     shutil.copy("assets/voyager.glb", "public/voyager.glb")
@@ -314,6 +316,44 @@ def fetch_pixabay(q, mtype, name, clip):
     return None
 
 
+COMMONS = "https://commons.wikimedia.org/w/api.php"
+
+
+def fetch_wikimedia(q, mtype, name, clip):
+    """Wikimedia Commons se real photo — free licence, resolution + licence check ke saath."""
+    if mtype != "image" or not q:
+        return None
+    params = {
+        "action": "query", "format": "json", "generator": "search",
+        "gsrsearch": f"filetype:bitmap {q}", "gsrnamespace": "6", "gsrlimit": "30",
+        "prop": "imageinfo", "iiprop": "url|size|extmetadata",
+    }
+    data = jget(COMMONS + "?" + urllib.parse.urlencode(params))
+    pages = ((data.get("query") or {}).get("pages") or {}).values()
+    best = None
+    for pg in pages:
+        ii = (pg.get("imageinfo") or [{}])[0]
+        w = int(ii.get("width") or 0)
+        url = ii.get("url")
+        if not url or w < 900 or not url.lower().endswith((".jpg", ".jpeg", ".png")):
+            continue
+        meta = ii.get("extmetadata") or {}
+        lic = str((meta.get("LicenseShortName") or {}).get("value") or "")
+        if any(b in lic.lower() for b in ("fair use", "non-free")):
+            continue
+        if best is None or w > best[0]:
+            best = (w, url, lic, str((meta.get("Artist") or {}).get("value") or "")[:80])
+    if not best:
+        return None
+    w, url, lic, artist = best
+    ext = ".png" if url.lower().endswith(".png") else ".jpg"
+    tmp = f"/tmp/wm_{name}{ext}"
+    open(tmp, "wb").write(get(url))
+    out = finish(tmp, "image", name, clip)
+    print(f"MEDIA OK {name} <- WIKIMEDIA ({w}px, {lic or 'cc'}) {artist}")
+    return out
+
+
 def nasa_try(spec, name, dmust):
     mtype = spec.get("type", "image")
     must = [m.lower() for m in spec.get("must", [])]
@@ -380,6 +420,15 @@ def _media(spec, name):
         p = nasa_try(spec, name, [])
     if p:
         return p
+    # real photo chahiye: Commons par try karo (NASA se pehle nahi, kyunki NASA public-domain hai)
+    wq = spec.get("wikimedia") or ((spec.get("queries") or [None])[0])
+    if mtype == "image" and wq:
+        try:
+            p = fetch_wikimedia(wq, mtype, name, clip)
+            if p:
+                return p
+        except Exception as e:
+            print("wikimedia fail", name, e)
     if spec.get("pixabay") and PIX:
         try:
             p = fetch_pixabay(spec["pixabay"], mtype, name, clip)
@@ -630,6 +679,13 @@ async def main():
                 resolve(beat[k], words, mid)
 
         length = max(dur + LEAD + b.get("pause", 0.8), b.get("min", 0))
+        # shots me t_frac ho (0..1) to usko beat length ke hisaab se second me badlo
+        for sh in beat.get("shots") or []:
+            if "t_frac" in sh:
+                try:
+                    sh["t"] = round(max(0.0, min(0.95, float(sh.pop("t_frac")))) * length, 2)
+                except (TypeError, ValueError):
+                    sh.pop("t_frac", None)
         beat["start"] = round(t, 2)
         beat["end"] = round(t + length, 2)
         beats.append(beat)

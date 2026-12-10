@@ -36,7 +36,17 @@ SCHEMA = """{
       "pause": 0.8,
       "tts": "Devanagari Hindi — jo voice bolega",
       "cap": "Hinglish caption (Latin letters) — 3 se 12 shabd",
-      "bg_media": {"type": "image", "queries": ["search words"], "min_width": 1200}
+      "bg_media": {"type": "image", "queries": ["search words"], "min_width": 1200},
+      "shots": [
+        {
+          "id": "1a",
+          "t_frac": 0.0,
+          "media": {"type": "image", "queries": ["english search words"], "title_must": ["black hole"], "min_width": 900},
+          "trans": "fade | zoom | slide | whip | iris | wipe | rack | blinds",
+          "move": "push | pull | panL | panR | panU | panD | still",
+          "label": "chhota English label (optional)"
+        }
+      ]
     }
   ]
 }"""
@@ -67,8 +77,12 @@ RULES:
 4. Har beat me ek concrete cheez ho — number, date, naam, jagah. Hawa-hawai line mana hai.
 5. Ye phrases bilkul band: {", ".join(BANNED)}.
 6. Chapter marker unhi beats par jahan naya hissa shuru hota hai (max 6).
-7. `bg_media.queries` me English search words jo NASA/Wikimedia par sahi photo layen.
-8. Sirf JSON do, koi explanation nahi.
+7. Har beat me 3-4 `shots`. Har shot me `t_frac` (0, 0.33, 0.66, 0.9) aur `media.queries`
+   me English words jo NASA/Wikimedia par *asli* photo layen (koi stock-y "cinematic space" nahi).
+8. Scene `SHOTS` rakho (asli photo/video), `LAYERS` sirf abstract beat ke liye.
+   `MODEL` / `DIAGRAM` mat use karo — uske liye model/geometry data chahiye hota hai.
+9. Shot ka pehla `t_frac` 0.0, transitions alag-alag rakho (same transition lagatar na dohrao).
+10. Sirf JSON do, koi explanation nahi.
 
 SCHEMA:
 {SCHEMA}"""
@@ -98,6 +112,22 @@ def validate_script(d: dict):
             if bad in low:
                 raise ValueError(f"beat {i}: banned phrase '{bad}'")
         b.setdefault("pause", 0.8)
+        shots = b.get("shots") or []
+        if b.get("scene") == "SHOTS" and len(shots) < 2:
+            raise ValueError(f"beat {i}: SHOTS me 2 se kam shots")
+        for k, sh in enumerate(shots):
+            if not isinstance(sh, dict):
+                raise ValueError(f"beat {i}: shot {k} dict nahi hai")
+            sh.setdefault("id", f"{i}{chr(97 + k)}")
+            sh.setdefault("t_frac", round(k / max(1, len(shots)), 2))
+            if "t" not in sh:
+                sh.pop("t", None)
+            m = sh.get("media") or {}
+            if not (m.get("queries") or m.get("nasa_id") or m.get("wikimedia")):
+                raise ValueError(f"beat {i} shot {k}: media.queries khaali")
+            sh["media"] = m
+            sh.setdefault("trans", "fade" if k == 0 else "zoom")
+            sh.setdefault("move", "push")
 
 
 def write_script(facts_path=None, out_path="script.gen.json", count=12, topic=None, angle="",
@@ -109,6 +139,7 @@ def write_script(facts_path=None, out_path="script.gen.json", count=12, topic=No
     topic = topic or src.get("topic") or "Space"
     angle = angle or src.get("angle") or ""
     facts = src.get("facts") or []
+    queries = src.get("queries") or []
     count = int(src.get("beats") or count)
 
     meta = {"topic": topic, "provider": None, "model": None, "cached": False,
@@ -126,10 +157,10 @@ def write_script(facts_path=None, out_path="script.gen.json", count=12, topic=No
         except llm.Unavailable as e:
             meta["errors"] = (llm.LAST.get("errors") or [str(e)])[:6]
             meta["fallback"] = "offline"
-            data = writer_offline.build(topic, angle, facts, count)
+            data = writer_offline.build(topic, angle, facts, count, src.get("queries"))
     else:
         meta["fallback"] = "offline (koi key nahi)"
-        data = writer_offline.build(topic, angle, facts, count)
+        data = writer_offline.build(topic, angle, facts, count, src.get("queries"))
 
     data.setdefault("topic", topic)
     Path(out_path).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
