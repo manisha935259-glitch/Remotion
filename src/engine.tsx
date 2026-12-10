@@ -40,8 +40,9 @@ export const useSec = () => {
 /* ---------- look ---------- */
 export const Grade: React.FC = () => (
   <>
-    {/* halka warm tint — footage ek hi camera se lagta hai */}
-    <AbsoluteFill style={{background: "rgba(255,150,60,0.04)", mixBlendMode: "overlay"}} />
+    {/* teal shadows + warm highlights = cinematic split-tone */}
+    <AbsoluteFill style={{background: "linear-gradient(200deg, rgba(30,86,132,.16), rgba(255,150,60,.07))", mixBlendMode: "overlay"}} />
+    <AbsoluteFill style={{background: "rgba(22,64,102,.05)", mixBlendMode: "multiply"}} />
     {/* vignette */}
     <AbsoluteFill style={{background: "radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,0.62) 100%)"}} />
     {/* neeche halka saya, taaki captions parhe jayein */}
@@ -433,6 +434,7 @@ export const SceneShell: React.FC<{dur: number; children: React.ReactNode}> = ({
     <AbsoluteFill style={{
       opacity: inP * out,
       transform: `scale(${1.014 - 0.014 * inP})`,
+      filter: "contrast(1.05) saturate(1.07)",
     }}>
       {children}
     </AbsoluteFill>

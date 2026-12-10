@@ -1,11 +1,24 @@
 import React from "react";
 import {AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
 import {Captions, clamp, LayersScene, Letterbox, LEAD, LowerThird, Music, OVERLAP, SceneShell} from "./engine";
+import {ChapterCard, ChapterProgress, EndCard, SceneFlash, TitleCard} from "./cards";
 import {ModelScene} from "./ModelView";
 import {DiagramScene} from "./Diagrams";
 import {ShotsScene} from "./Shots";
 import {PlanetScene} from "./Planet3D";
 import type {Beat, Props} from "./types";
+
+const TITLE_SEC = 3.8;
+const CHAPTER_SEC = 2.7;
+const END_SEC = 5.0;
+
+const DEFAULT_TITLE = {
+  title: "Voyager 1",
+  sub: "Ek chitthi, andhere mein",
+  kicker: "1977 — aaj tak",
+};
+
+const DEFAULT_END_LINES = ["1977 · launch", "1979 · Jupiter", "1980 · Saturn", "1990 · Pale Blue Dot", "2012 · interstellar"];
 
 const FadeText: React.FC<{dur: number; from: number; children: React.ReactNode}> = ({dur, from, children}) => {
   const f = useCurrentFrame();
@@ -23,38 +36,81 @@ const Body: React.FC<{beat: Beat}> = ({beat}) => {
   return <LayersScene beat={beat} />;
 };
 
-export const DocumentaryVideo: React.FC<Props> = ({beats, music}) => {
+export const DocumentaryVideo: React.FC<Props> = ({beats, music, title, end}) => {
   const {fps, durationInFrames} = useVideoConfig();
   const frame = useCurrentFrame();
   // shuru aur aakhir me black se dissolve — jab video loop ho to bhi clean lage
   const intro = interpolate(frame, [0, 16], [0, 1], clamp);
   const outro = interpolate(frame, [durationInFrames - 26, durationInFrames - 1], [1, 0], clamp);
+
+  const totalSec = beats.length ? Math.max(...beats.map((b) => b.end)) : durationInFrames / fps;
+  const titleFrames = Math.round(TITLE_SEC * fps);
+  const endFrames = Math.min(Math.round(END_SEC * fps), Math.max(30, durationInFrames - 30));
+  const chapterFrames = Math.round(CHAPTER_SEC * fps);
+
   return (
     <AbsoluteFill style={{background: "#000"}}>
       <AbsoluteFill style={{opacity: intro * outro}}>
-      {music && <Music src={music} beats={beats} />}
-      {beats.map((b, i) => {
-        const from = Math.round(b.start * fps);
-        const dur = Math.max(30, Math.round((b.end - b.start) * fps));
-        return (
-          <Sequence key={i} from={from} durationInFrames={dur}>
-            <SceneShell dur={dur}>
-              <Body beat={b} />
-            </SceneShell>
-            <FadeText dur={dur} from={4}>
-              <LowerThird text={b.tag} />
-            </FadeText>
-            <FadeText dur={dur} from={Math.round(LEAD * fps)}>
-              <Captions beat={b} />
-            </FadeText>
-            {b.audio && (
-              <Sequence from={Math.round(LEAD * fps)} layout="none">
-                <Audio src={staticFile(b.audio)} />
-              </Sequence>
-            )}
+        {music && <Music src={music} beats={beats} />}
+
+        {beats.map((b, i) => {
+          const from = Math.round(b.start * fps);
+          const dur = Math.max(30, Math.round((b.end - b.start) * fps));
+          return (
+            <Sequence key={i} from={from} durationInFrames={dur}>
+              <SceneShell dur={dur}>
+                <Body beat={b} />
+              </SceneShell>
+
+              {/* chapter card: scene ke upar, pehle ~2.7 second */}
+              {b.chapter && (
+                <Sequence from={0} durationInFrames={Math.min(chapterFrames, dur)} layout="none">
+                  <ChapterCard n={b.chapter.n} title={b.chapter.title ?? b.tag ?? ""} sub={b.chapter.sub} dur={Math.min(chapterFrames, dur)} />
+                </Sequence>
+              )}
+              {b.chapter && (
+                <Sequence from={0} durationInFrames={7} layout="none">
+                  <SceneFlash />
+                </Sequence>
+              )}
+
+              <FadeText dur={dur} from={4}>
+                <LowerThird text={b.tag} />
+              </FadeText>
+              <FadeText dur={dur} from={Math.round(LEAD * fps)}>
+                <Captions beat={b} />
+              </FadeText>
+              {b.audio && (
+                <Sequence from={Math.round(LEAD * fps)} layout="none">
+                  <Audio src={staticFile(b.audio)} />
+                </Sequence>
+              )}
+            </Sequence>
+          );
+        })}
+
+        <ChapterProgress beats={beats} total={totalSec} />
+
+        {beats.length > 0 && (
+          <Sequence from={0} durationInFrames={titleFrames} layout="none">
+            <TitleCard
+              title={title?.title ?? DEFAULT_TITLE.title}
+              sub={title?.sub ?? DEFAULT_TITLE.sub}
+              kicker={title?.kicker ?? DEFAULT_TITLE.kicker}
+              dur={titleFrames}
+            />
           </Sequence>
-        );
-      })}
+        )}
+
+        {beats.length > 0 && (
+          <Sequence from={Math.max(0, durationInFrames - endFrames)} durationInFrames={endFrames} layout="none">
+            <EndCard
+              title={end?.title ?? DEFAULT_TITLE.title}
+              lines={end?.lines ?? DEFAULT_END_LINES}
+              dur={endFrames}
+            />
+          </Sequence>
+        )}
       </AbsoluteFill>
       <Letterbox />
     </AbsoluteFill>

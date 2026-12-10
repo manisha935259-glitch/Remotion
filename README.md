@@ -37,7 +37,7 @@ out/final.mp4 → GitHub Release
 | `src/theme.ts` | font, colour, safe-area, type scale — ek hi jagah |
 | `src/Root.tsx` | compositions: `Documentary` (final), `Test` (smoke test) |
 | `scripts/plan.py` | segment plan + `parts` release cache |
-| `scripts/mix_audio.py` | final audio mix |
+| `scripts/mix_audio.py` | final audio mix (voice + ducked music) |
 | `scripts/report.py` | build report → GitHub step summary |
 | `scripts/scout.py` | (local tool) NASA contact sheets banata hai |
 | `scripts/inspect_glb.py` | (local tool) GLB ka node/bbox dump |
@@ -53,7 +53,6 @@ GitHub → Actions → **Render** → *Run workflow*.
 | `seg_sec` | `12` | ek segment kitne second ka |
 | `crf` | `20` | 18 best · 20 good · 23 draft |
 | `music_vol` | `0.45` | background music ki awaaz |
-| `sfx_vol` | `0.8` | sound design (whoosh/riser/impact/blip) — `0` = off |
 | `gl` | `swangle` | WebGL backend — headless runner par `swangle` safest |
 | `fresh_media` | `no` | `yes` = media/voice cache ignore karke sab dobara download |
 
@@ -87,6 +86,36 @@ python3 director.py          # public/ + input_props.json likhta hai
 `input_props.json` repo me ek chhota **sample** hai (title card) taaki Studio turant khul jaye.
 Asli props CI me `director.py` banata hai, isliye local run ke baad ye file dirty dikhegi.
 
+## Look & feel (kya screen par dikhta hai)
+
+| Element | Detail |
+|---|---|
+| **Title card** | video ke pehle 3.8s — bada letterspaced title, gold rule, kicker + subtitle |
+| **Chapter cards** | 6 chapters (`beat.chapter`), scene ke upar 2.7s: number + title + sub, gold wipe + flash |
+| **Progress / chapter strip** | neeche patli gold line + `02 / 06 · SATURN` |
+| **End card** | aakhri 5s: milestones ki row (1977 · Jupiter · Saturn · Pale Blue Dot · 2012) |
+| **Photo overlays** | `circle` · `bracket` · `arrow` · `scan` · `grid` · `ruler` — photo ke normalized region par, camera ke saath lock |
+| **Light sweeps** | whip / slide / zoom transition par ek halki specular sweep |
+| **Grade** | split-tone (teal shadows + warm highlights), vignette, contrast/saturation lift |
+| **2.5D depth** | contain photo ke peeche parallax plane + aage dust |
+| **Scene change** | dissolve + 1.4% zoom; chapter wale scenes par ek 7-frame flash |
+
+### Chapter aur overlay kaise add karein (`script.json`)
+
+```json
+{"scene":"SHOTS","chapter":{"n":"04","title":"Pale Blue Dot","sub":"14 February 1990"}, ...}
+```
+
+```json
+{"id":"e1","media":{"pick":"jupiter#9"}, ...,
+ "overlays":[{"kind":"ruler","cue":"toofan-0.6","dur":3.4,
+              "region":[0.16,0.72,0.68,0.02],"label":"~1,40,000 km"}]}
+```
+
+`region` photo ke andar `[x, y, w, h]` (0..1). `kind`: `circle`, `bracket`, `arrow`,
+`scan`, `grid`, `ruler`. `cue` caption ke kisi shabd se bandha hota hai, isliye overlay
+voice ke usi shabd par aata hai.
+
 ## Design notes
 
 - **Framing:** 1920x1080, 30 fps, 2.35:1 letterbox (69px bars), safe area 130px.
@@ -96,10 +125,6 @@ Asli props CI me `director.py` banata hai, isliye local run ke baad ye file dirt
 - **Fallbacks:** media missing → procedural starfield; `pick` galat → warning + mid-beat cue;
   building report har run me step summary me dikhta hai.
 - **Audio:** voice 48kHz, `highpass + compressor`, music sidechain-ducked, `loudnorm -16 LUFS`.
-- **Sound design (`scripts/sfx.py`):** sab SFX code se synthesize hote hain (koi asset nahi) —
-  scene change par *whoosh*, counter se pehle *riser*, counter khatam par *impact*,
-  label/magnifier par *blip*, diagram par *shimmer*. Timing `input_props.json` se aati hai,
-  isliye har sound voice ke usi frame par bajta hai.
 - **2.5D depth:** `fit: "contain"` wali photo ke peeche ek bada blurred plane ulti direction me
   chalta hai aur aage dust motes — flat NASA photo me depth aa jaati hai. Shot me
   `"parallax": 0.35` jaisa number daal kar intensity control karein (`0` = off).

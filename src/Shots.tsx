@@ -3,6 +3,8 @@ import {AbsoluteFill, Img, OffthreadVideo, Sequence, interpolate, staticFile, us
 import {noise2D} from "@remotion/noise";
 import {Grade, Hud, Spotlight, clamp, ease, useSec} from "./engine";
 import {FONT, GOLD, PAPER, SAFE_R, SAFE_T, TRACK, TYPE} from "./theme";
+import {OverlayLabels, ShotOverlays} from "./overlays";
+import {LightSweep} from "./cards";
 import {H, OV, W, camAt, shotSpan, toScreen} from "./shotMath";
 import type {Beat, Shot} from "./types";
 
@@ -90,7 +92,7 @@ const DepthPlanes: React.FC<{src: string; par: number; lt: number; seed: number}
   );
 };
 
-const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
+const ShotView: React.FC<{shot: Shot; dur: number; st: number}> = ({shot, dur, st}) => {
   const lt = useSec();
   const e = interpolate(lt, [0, OV], [0, 1], {...clamp, easing: ease});
   const cam = camAt(shot, lt, dur);
@@ -163,6 +165,15 @@ const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
           {media()}
         </AbsoluteFill>
       </AbsoluteFill>
+      {shot.overlays && shot.overlays.length > 0 && (
+        <>
+          <ShotOverlays overlays={shot.overlays} shot={shot} st={st} dur={dur} lt={lt} />
+          <OverlayLabels overlays={shot.overlays} shot={shot} st={st} dur={dur} lt={lt} />
+        </>
+      )}
+      {(shot.trans === "whip" || shot.trans === "slide" || shot.trans === "zoom") && (
+        <LightSweep from={0} dur={16} strength={0.4} />
+      )}
       {shot.leak && lt < 1.1 && (
         <AbsoluteFill style={{
           mixBlendMode: "screen", opacity: Math.max(0, 1 - lt) * 0.85,
@@ -280,7 +291,7 @@ export const ShotsScene: React.FC<{beat: Beat}> = ({beat}) => {
         return (
           <Sequence key={s.id} from={Math.round(st * fps)}
             durationInFrames={Math.max(2, Math.round((end - st) * fps))} layout="none">
-            <ShotView shot={s} dur={end - st} />
+            <ShotView shot={s} dur={end - st} st={st} />
           </Sequence>
         );
       })}

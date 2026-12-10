@@ -18,9 +18,6 @@ on:
       music_vol:
         description: "Music volume (0.3 low, 0.5 normal, 0.7 loud)"
         default: "0.45"
-      sfx_vol:
-        description: "Sound design volume (0 = off, 0.8 normal, 1.1 loud)"
-        default: "0.8"
       crf:
         description: "Video quality (18 best, 20 good, 23 draft)"
         default: "20"
@@ -191,7 +188,6 @@ jobs:
       - name: Mix audio
         env:
           MUSIC_VOL: ${{ inputs.music_vol }}
-          SFX_VOL: ${{ inputs.sfx_vol }}
         run: python3 scripts/mix_audio.py
 
       - name: Final mux
@@ -229,7 +225,7 @@ jobs:
           if [ "${{ inputs.t_to }}" != "0" ]; then NAME=preview; PRE="--prerelease"; fi
           gh release create "$NAME-${{ github.run_number }}" out/final.mp4 $PRE \
             --title "$NAME ${{ github.run_number }}" \
-            --notes "scale ${{ inputs.scale }} · crf ${{ inputs.crf }} · music ${{ inputs.music_vol }} · sfx ${{ inputs.sfx_vol }}" \
+            --notes "scale ${{ inputs.scale }} · crf ${{ inputs.crf }} · music ${{ inputs.music_vol }}" \
             --repo ${{ github.repository }}
 
       - name: Summary
@@ -240,7 +236,7 @@ jobs:
               echo "### Final video"
               echo "- size: **$(du -h out/final.mp4 | cut -f1)**"
               echo "- duration: **$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/final.mp4)s**"
-              echo "- scale: ${{ inputs.scale }} · crf: ${{ inputs.crf }} · gl: ${{ inputs.gl }} · sfx: ${{ inputs.sfx_vol }}"
+              echo "- scale: ${{ inputs.scale }} · crf: ${{ inputs.crf }} · gl: ${{ inputs.gl }}"
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 

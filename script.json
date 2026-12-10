@@ -15,7 +15,7 @@
  "cap":"Aur aaj bhi, wo chitthi, humein jawab bhej rahi hai. Aaj, uska har sandesh hum tak pahunchne mein, poora ek din lagta hai. Uska naam hai, Voyager One.",
  "diagram":{"kind":"lightday","dur":6,"pulse":{"cue":"sandesh"},"name":{"cue":"voyager"}}},
 
-{"scene":"SHOTS","tag":"5 September 1977","pause":0.8,
+{"scene":"SHOTS","chapter":{"n":"01","title":"5 September 1977","sub":"Florida ki subah"},"tag":"5 September 1977","pause":0.8,
  "tts":"पाँच सितंबर, उन्नीस सौ सतहत्तर। फ्लोरिडा की सुबह। एक रॉकेट उठा, और उसके अंदर था एक छोटा सा यान। उसे बनाने वाले इंजीनियर, तब जवान थे। उन्होंने सोचा था, बस कुछ ही साल। बृहस्पति, शनि, और बस। किसी ने नहीं सोचा था, कि ये यान, उनसे भी लंबा सफ़र तय करेगा।",
  "cap":"Paanch september, unnees sau sattahattar. Florida ki subah. Ek rocket utha, aur uske andar tha ek chhota sa yaan. Use banane wale engineer, tab jawan the. Unhone socha tha, bas kuch hi saal. Brihaspati, shani, aur bas. Kisi ne nahi socha tha, ki ye yaan, unse bhi lamba safar tay karega.",
  "shots":[
@@ -52,11 +52,11 @@
   {"cue":"camera","dur":4.5,"at":"scan","text":"Camera aur instruments","dx":260,"dy":-170}
  ]},
 
-{"scene":"SHOTS","tag":"Jupiter | March 1979","pause":0.4,"min":7,
+{"scene":"SHOTS","chapter":{"n":"02","title":"Jupiter","sub":"March 1979"},"tag":"Jupiter | March 1979","pause":0.4,"min":7,
  "tts":"उसने बृहस्पति के तूफ़ान देखे।",
  "cap":"Usne brihaspati ke toofan dekhe.",
  "shots":[
-  {"id":"e1","t":0,"media":{"pick":"jupiter#9","min_width":300},"trans":"fade","move":"push","label":"Jupiter"},
+  {"id":"e1","t":0,"media":{"pick":"jupiter#9","min_width":300},"trans":"fade","move":"push","label":"Jupiter","overlays":[{"kind":"ruler","cue":"toofan-0.6","dur":3.4,"region":[0.16,0.72,0.68,0.02],"label":"~1,40,000 km"}]},
   {"id":"e2","cue":"toofan-0.3","media":{"pick":"jupiter#6","min_width":300},"trans":"iris","move":"still","label":"Great Red Spot","leak":true}
  ],
  "diagram":{"lens":[{"shot":"e2","cue":"toofan+0.8","dur":4,"region":[0.43,0.2,0.27,0.3],"label":"Great Red Spot","side":"right"}]}},
@@ -79,7 +79,7 @@
    "keys":[{"t":0,"x":1300,"y":470,"s":0.9,"o":0},{"t":1.0,"o":1,"s":1},{"t":8,"x":1150,"s":1.1}]}
  ]},
 
-{"scene":"DIAGRAM","tag":"Titan se mod","pause":1.0,"min":16,
+{"scene":"DIAGRAM","chapter":{"n":"03","title":"Titan ka mod","sub":"November 1980"},"tag":"Titan se mod","pause":1.0,"min":16,
  "tts":"और टाइटन के पास से गुज़रते हुए, उसे ऐसा मोड़ मिला, कि वो ग्रहों की दुनिया से बाहर निकल गया। अब उसके आगे कोई ग्रह नहीं था। कोई मंज़िल नहीं। सिर्फ़ अँधेरा। और वो, अकेला, चलता गया।",
  "cap":"Aur Titan ke paas se guzarte hue, use aisa mod mila, ki wo grahon ki duniya se bahar nikal gaya. Ab uske aage koi grah nahi tha. Koi manzil nahi. Sirf andhera. Aur wo, akela, chalta gaya.",
  "diagram":{"kind":"flyby","start":{"cue":"titan-0.5"},"bend":{"cue":"mod"},"end":{"cue":"nikal+1"}},
@@ -94,12 +94,12 @@
            {"cue":"manzil+0.8","o":0}]}
  ]},
 
-{"scene":"SHOTS","tag":"14 February 1990","pause":1.3,
+{"scene":"SHOTS","chapter":{"n":"04","title":"Pale Blue Dot","sub":"14 February 1990"},"tag":"14 February 1990","pause":1.3,
  "tts":"चौदह फ़रवरी, उन्नीस सौ नब्बे। उसे हुक्म मिला। मुड़ो, और पीछे देखो। लगभग छह अरब किलोमीटर दूर से, उसने हमें देखा। हम सब, हमारी जंग, हमारे सपने, हमारा हर इंसान, सिर्फ़ एक नन्हा, नीला बिंदु थे। कार्ल सेगन ने उसे नाम दिया, पेल ब्लू डॉट। और फिर, वो मुड़ा, और आगे चल दिया।",
  "cap":"Chaudah february, unnees sau nabbe. Use hukm mila. Mudo, aur peechhe dekho. Lagbhag chhe arab kilometre door se, usne humein dekha. Hum sab, hamari jung, hamare sapne, hamara har insaan, sirf ek nanha, neela bindu the. Carl Sagan ne use naam diya, Pale Blue Dot. Aur phir, wo muda, aur aage chal diya.",
  "shots":[
   {"id":"g1","t":0,"media":{"pick":"pale#5","min_width":300},"trans":"fade","move":"push"},
-  {"id":"g2","cue":"mudo-0.3","media":{"pick":"saturn#14","min_width":300},"trans":"glitch","move":"panR","label":"Family Portrait | 60 frames"},
+  {"id":"g2","cue":"mudo-0.3","media":{"pick":"saturn#14","min_width":300},"trans":"glitch","move":"panR","label":"Family Portrait | 60 frames","overlays":[{"kind":"grid","cue":"mudo+0.4","dur":3,"region":[0.12,0.16,0.76,0.66],"label":"6 grah, 1 frame"}]},
   {"id":"g3","cue":"arab-0.3","media":{"pick":"pale#3","min_width":300},"trans":"zoom","move":"push","leak":true},
   {"id":"g4","cue":"sab-0.2","media":{"type":"video","queries":[],"pixabay":"earth from space","clip":14},"trans":"rack","move":"pull"},
   {"id":"g5","cue":"bindu-0.4","media":{"pick":"pale#1","min_width":150},"trans":"iris","move":"still","parallax":0.35,"label":"Voyager 1 | 1990"},
@@ -110,7 +110,7 @@
  "diagram":{"lens":[{"shot":"g5","cue":"bindu+0.5","dur":3.2,"region":[0.462,0.470,0.075,0.095],"label":"Pale Blue Dot","side":"right"}]},
  "hud":[{"kind":"counter","cue":"arab","dur":3,"hold":4,"from":0,"to":6000000000,"label":"Doori","unit":"KM"}]},
 
-{"scene":"DIAGRAM","tag":"2012: Suraj ki seema paar","pause":0.6,"min":9,
+{"scene":"DIAGRAM","chapter":{"n":"05","title":"Interstellar","sub":"25 August 2012"},"tag":"2012: Suraj ki seema paar","pause":0.6,"min":9,
  "tts":"दो हज़ार बारह में, वो सूरज की सीमा के पार निकल गया।",
  "cap":"Do hazaar baarah mein, wo suraj ki seema ke paar nikal gaya.",
  "diagram":{"kind":"bubble","start":{"t":0.4},"cross":{"cue":"seema"},"year":"2012"}},
@@ -156,7 +156,7 @@
  "hud":[{"kind":"timeline","cue":"shayad","dur":6,"hold":8,"from":2024,"to":2036,
          "marks":[{"y":2030,"label":"Shayad chup"}]}]},
 
-{"scene":"SHOTS","tag":"Pachas saal baad","pause":0.6,
+{"scene":"SHOTS","chapter":{"n":"06","title":"Khamoshi","sub":"50 saal baad"},"tag":"Pachas saal baad","pause":0.6,
  "tts":"फिर क्या होगा? दो हज़ार छिहत्तर में, वो हमसे लगभग दो रोशनी-दिन दूर होगा। बिल्कुल ख़ामोश। पर रुकेगा नहीं।",
  "cap":"Phir kya hoga? Do hazaar chhiyattar mein, wo humse lagbhag do roshni-din door hoga. Bilkul khamosh. Par rukega nahi.",
  "shots":[
@@ -187,7 +187,7 @@
   {"id":"n1","t":0,"media":{"pick":"golden#2","min_width":600},"trans":"fade","move":"still","parallax":0.45,"label":"Golden Record"},
   {"id":"n2","cue":"lehrein-0.2","media":{"type":"video","queries":[],"pixabay":"ocean waves","clip":10},"trans":"slide","move":"push"},
   {"id":"n3","cue":"maa-0.2","media":{"type":"video","queries":[],"pixabay":"mother kissing baby","clip":10},"trans":"rack","move":"push"},
-  {"id":"n4","cue":"pachpan-0.2","media":{"pick":"golden#5","min_width":300},"trans":"iris","move":"push"},
+  {"id":"n4","cue":"pachpan-0.2","media":{"pick":"golden#5","min_width":300},"trans":"iris","move":"push","overlays":[{"kind":"bracket","cue":"pachpan-0.1","dur":3.6,"region":[0.18,0.2,0.64,0.6],"label":"Golden Record"}]},
   {"id":"n5","cue":"arabon-0.2","media":{"type":"video","queries":[],"pixabay":"milky way stars","clip":12},"trans":"zoom","move":"pull","leak":true},
   {"id":"n6","cue":"chalti-0.5","media":{"pick":"golden#2","min_width":600},"trans":"fade","move":"still","parallax":0.4}
  ],
