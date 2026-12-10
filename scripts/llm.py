@@ -63,8 +63,9 @@ def _key(*names: str) -> str:
 
 def _models(provider: str):
     if provider == "gemini":
-        first = os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"
-        return [first, "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-2.0-flash"]
+        # probe (CI) me 3.6-flash live mila — isliye wahi default, baaki fallback
+        first = os.environ.get("GEMINI_MODEL") or "gemini-3.6-flash"
+        return [first, "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.0-flash"]
     first = os.environ.get("GROQ_MODEL") or "llama-3.3-70b-versatile"
     return [first, "qwen/qwen3-32b", "llama-3.1-8b-instant"]
 
