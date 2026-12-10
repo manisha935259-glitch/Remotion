@@ -141,7 +141,21 @@ jobs:
         env:
           PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
           VOICE_RATE: "+6%"
-        run: python3 director.py
+        run: |
+          set -o pipefail
+          python3 director.py 2>&1 | tee director.log
+
+      # fail hone par log ek halki branch me daal do — warna CI log padhna mushkil hota hai
+      - name: Debug log
+        if: failure()
+        run: |
+          tail -c 400000 director.log > director_tail.log 2>/dev/null || true
+          git checkout -q --orphan log-${{ github.run_id }} || true
+          git rm -rq --cached . >/dev/null 2>&1 || true
+          git add -f director_tail.log 2>/dev/null || true
+          git add -f writer_report.json script.gen.json 2>/dev/null || true
+          git -c user.name=render-bot -c user.email=bot@example.com commit -qm "log ${{ github.run_id }}" || true
+          git push -q -f origin log-${{ github.run_id }} || true
 
       - name: Build report
         if: always()
