@@ -34,6 +34,9 @@ on:
       stills_frames:
         description: "QC stills ke explicit frames (jaise 120:title,900:jup) — khaali = auto"
         default: ""
+      topic:
+        description: "Topic file (jaise topics/black-hole.json) — khaali = script.json (Voyager)"
+        default: ""
       fresh_media:
         description: "Media/voice cache ignore karke dobara download karein"
         type: choice
@@ -95,6 +98,23 @@ jobs:
           mkdir -p qc
           python3 scripts/doctor.py --probe --out qc/doctor.md || true
 
+      # topic file se script (Gemini free -> Groq -> offline). Yahi pipeline ka input hai.
+      - name: Script
+        env:
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          GROQ_KEY: ${{ secrets.GROQ_KEY }}
+          LLM_CACHE_DIR: .llm-cache
+        run: |
+          if [ -n "${{ inputs.topic }}" ]; then
+            python3 scripts/writer.py --facts "${{ inputs.topic }}" --out script.gen.json || true
+          fi
+          if [ ! -s script.gen.json ]; then
+            echo "::warning::writer fail / topic khaali — script.json use ho raha hai"
+            cp script.json script.gen.json
+          fi
+          echo "SCRIPT_FILE=script.gen.json" >> "$GITHUB_ENV"
+          python3 -c "import json;d=json.load(open('script.gen.json'));print('SCRIPT BEATS:',len(d))" || true
+
       # media/voice downloads me network flaky hota hai: script same ho to cache se uthao
       # repo policy: har action full-length commit SHA par pinned hona chahiye
       - name: Cache media and voice
@@ -106,7 +126,7 @@ jobs:
             public/media
             public/voice
             .llm-cache
-          key: media-${{ inputs.fresh_media }}-${{ hashFiles('script.json', 'scout_index.json', 'assets/voice/**') }}
+          key: media-${{ inputs.fresh_media }}-${{ hashFiles('script.json', 'script.gen.json', 'topics/**', 'scout_index.json', 'assets/voice/**') }}
           restore-keys: media-${{ inputs.fresh_media }}-
 
       - name: Music
@@ -147,6 +167,8 @@ jobs:
           git config user.email "bot@example.com"
           git checkout -b build-${{ github.run_id }}
           git add -f input_props.json render_props.json segs.json public
+          [ -f script.gen.json ] && git add -f script.gen.json || true
+          [ -f writer_report.json ] && git add -f writer_report.json || true
           if [ -f build_report.json ]; then git add -f build_report.json; fi
           git commit -qm "build ${{ github.run_id }}"
           git push -q origin build-${{ github.run_id }}

@@ -69,7 +69,7 @@ def _fact_lines(facts, limit=4):
     return out
 
 
-def build(topic: str, angle: str = "", facts=None, count: int = 10) -> dict:
+def build(topic: str, angle: str = "", facts=None, count: int = 10, queries_in=None) -> dict:
     """Deterministic beats banao. Kabhi fail nahi hota."""
     seed = _seed(topic, angle, json_safe(facts))
     facts = _fact_lines(facts)
@@ -77,14 +77,32 @@ def build(topic: str, angle: str = "", facts=None, count: int = 10) -> dict:
 
     beats = []
 
-    def add(i, hi, cap, tag, scene="LAYERS"):
+    queries = list(queries_in or []) or [topic, topic + " space", "space nebula", "deep space stars"]
+    q_i = {"n": 0}
+
+    def next_q():
+        q = queries[q_i["n"] % len(queries)]
+        q_i["n"] += 1
+        return q
+
+    def add(i, hi, cap, tag, scene="SHOTS"):
+        shots = []
+        for k, frac in enumerate((0.0, 0.34, 0.68)):
+            shots.append({
+                "id": f"{i}{chr(97 + k)}",
+                "t_frac": frac,
+                "media": {"type": "image", "queries": [next_q()], "min_width": 900},
+                "trans": ["fade", "zoom", "slide", "iris", "whip"][(i + k) % 5],
+                "move": ["push", "panL", "pull", "panR", "still"][(i + k) % 5],
+            })
         beats.append({
             "scene": scene,
             "tag": tag,
             "pause": 0.8,
             "tts": hi,
             "cap": cap,
-            "bg_media": {"type": "image", "queries": [topic, "space"], "min_width": 1200},
+            "bg_media": {"type": "image", "queries": [next_q()], "min_width": 1200},
+            "shots": shots,
         })
 
     hook = _pick(BANK[0:2], seed, 0)
