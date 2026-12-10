@@ -28,6 +28,13 @@ on:
           - swangle
           - angle
         default: swangle
+      fresh_media:
+        description: "Media/voice cache ignore karke dobara download karein"
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
 
 permissions:
   contents: write
@@ -64,8 +71,8 @@ jobs:
           path: |
             public/media
             public/voice
-          key: media-${{ hashFiles('script.json', 'scout_index.json', 'assets/voice/**') }}
-          restore-keys: media-
+          key: media-${{ inputs.fresh_media }}-${{ hashFiles('script.json', 'scout_index.json', 'assets/voice/**') }}
+          restore-keys: media-${{ inputs.fresh_media }}-
 
       - name: Music
         run: |
@@ -83,7 +90,7 @@ jobs:
 
       - name: Build report
         if: always()
-        run: python3 scripts/report.py >> "$GITHUB_STEP_SUMMARY"
+        run: python3 scripts/report.py >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Plan segments
         id: plan

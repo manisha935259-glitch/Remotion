@@ -54,6 +54,7 @@ GitHub → Actions → **Render** → *Run workflow*.
 | `crf` | `20` | 18 best · 20 good · 23 draft |
 | `music_vol` | `0.45` | background music ki awaaz |
 | `gl` | `swangle` | WebGL backend — headless runner par `swangle` safest |
+| `fresh_media` | `no` | `yes` = media/voice cache ignore karke sab dobara download |
 
 Output: `video-<run>` (ya preview ke liye `preview-<run>`) release me `final.mp4`.
 
