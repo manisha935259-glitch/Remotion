@@ -147,12 +147,12 @@ jobs:
           npm install --no-audit --no-fund
           npx remotion browser ensure
           node scripts/qc_stills.mjs
-          BR=$(git rev-parse --abbrev-ref HEAD)
-          git checkout -q -b qc-${{ github.run_id }}
+          # sirf frames wali halki branch (media/shots isme nahi jaate)
+          git checkout -q --orphan qc-${{ github.run_id }}
+          git rm -rq --cached . >/dev/null 2>&1 || true
           git add -f qc
           git commit -qm "qc stills ${{ github.run_id }}"
-          git push -q origin qc-${{ github.run_id }}
-          git checkout -q "$BR"
+          git push -q -f origin qc-${{ github.run_id }}
 
   render:
     needs: plan
