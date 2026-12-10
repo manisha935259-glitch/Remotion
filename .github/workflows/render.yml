@@ -67,6 +67,17 @@ jobs:
           which ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
           python3 -m pip install --break-system-packages edge-tts
 
+      # secret ka naam galat ho ya value khaali ho to turant pata chale (value kabhi print nahi hoti)
+      - name: Pixabay key check
+        env:
+          PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
+        run: |
+          if [ -n "$PIXABAY_KEY" ]; then
+            echo "PIXABAY_KEY: **set** (${#PIXABAY_KEY} chars)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "PIXABAY_KEY: **missing** — sirf stock-video shots starfield fallback par jayenge" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       # media/voice downloads me network flaky hota hai: script same ho to cache se uthao
       # repo policy: har action full-length commit SHA par pinned hona chahiye
       - name: Cache media and voice
