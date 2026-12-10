@@ -202,6 +202,7 @@ jobs:
           git checkout -q --orphan qc-${{ github.run_id }}
           git rm -rq --cached . >/dev/null 2>&1 || true
           git add -f qc
+          git add -f writer_report.json script.gen.json render_props.json 2>/dev/null || true
           git commit -qm "qc stills ${{ github.run_id }}"
           git add -f qc/doctor.md 2>/dev/null || true
           git commit -qm "qc report ${{ github.run_id }}" || true
@@ -330,9 +331,14 @@ jobs:
         run: |
           NAME=video; PRE=""
           if [ "${{ inputs.t_to }}" != "0" ]; then NAME=preview; PRE="--prerelease"; fi
+          NOTE="scale ${{ inputs.scale }} · crf ${{ inputs.crf }} · music ${{ inputs.music_vol }}"
+          EXTRA=$(python3 scripts/notes.py 2>/dev/null || true)
+          if [ -n "$EXTRA" ]; then NOTE="$(printf '%s\n%s' "$NOTE" "$EXTRA")"; fi
+          NOTE="$(printf '%s\ntopic: %s' "$NOTE" "${{ inputs.topic }}")"
+
           gh release create "$NAME-${{ github.run_number }}" out/final.mp4 $PRE \
             --title "$NAME ${{ github.run_number }}" \
-            --notes "scale ${{ inputs.scale }} · crf ${{ inputs.crf }} · music ${{ inputs.music_vol }}" \
+            --notes "$NOTE" \
             --repo ${{ github.repository }}
 
       - name: Summary
