@@ -1,5 +1,51 @@
 {
-  "beats": [
-    {"scene": "LAYERS", "start": 0, "end": 4, "text": "test"}
-  ]
+ "beats": [
+  {
+   "scene": "LAYERS",
+   "start": 0,
+   "end": 6,
+   "tag": "Voyager 1 | 1977",
+   "text": "Ek chitthi, andhere mein. Voyager 1, 1977 se aaj tak.",
+   "words": [
+    {"w": "Ek", "t": 0.35},
+    {"w": "chitthi,", "t": 0.62},
+    {"w": "andhere", "t": 1.0},
+    {"w": "mein.", "t": 1.4},
+    {"w": "Voyager", "t": 2.1},
+    {"w": "1,", "t": 2.5},
+    {"w": "1977", "t": 2.85},
+    {"w": "se", "t": 3.2},
+    {"w": "aaj", "t": 3.45},
+    {"w": "tak.", "t": 3.75}
+   ],
+   "layers": [
+    {
+     "id": "title",
+     "kind": "text",
+     "text": "Voyager 1",
+     "w": 1400,
+     "h": 124,
+     "keys": [
+      {"t": 0, "x": 960, "y": 452, "o": 0, "s": 0.97},
+      {"t": 0.7, "o": 1, "s": 1},
+      {"t": 4.4, "o": 1},
+      {"t": 5.1, "o": 0}
+     ]
+    },
+    {
+     "id": "sub",
+     "kind": "text",
+     "text": "Ek chitthi, andhere mein",
+     "w": 1400,
+     "h": 40,
+     "keys": [
+      {"t": 0.6, "x": 960, "y": 566, "o": 0},
+      {"t": 1.4, "o": 0.92},
+      {"t": 4.4, "o": 0.92},
+      {"t": 5.1, "o": 0}
+     ]
+    }
+   ]
+  }
+ ]
 }

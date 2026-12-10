@@ -2,11 +2,15 @@ import asyncio, json, os, re, shutil, subprocess, time, urllib.parse, urllib.req
 import edge_tts
 
 VOICE = "hi-IN-MadhurNeural"
+VOICE_RATE = os.environ.get("VOICE_RATE", "+0%")  # thoda tez = zyada energy
 LEAD = 0.35      # src/engine.tsx ke LEAD jaisa
 OVERLAP = 0.4    # src/engine.tsx ke OVERLAP jaisa
 PIX = os.environ.get("PIXABAY_KEY", "")
 UA = "VoyagerDocBot/1.0 (personal project)"
 NASA = "https://images-api.nasa.gov"
+
+STATS = {"media_ok": 0, "media_missing": 0}
+WARNINGS = []
 
 os.makedirs("public/voice", exist_ok=True)
 os.makedirs("public/media", exist_ok=True)
@@ -244,7 +248,7 @@ def nasa_try(spec, name, dmust):
     return None
 
 
-def media(spec, name):
+def _media(spec, name):
     pk = spec.get("pick")
     if pk:
         sheet, _, n = pk.partition("#")
@@ -275,6 +279,12 @@ def media(spec, name):
             print("pixabay fail", e)
     print("MEDIA FAIL", name)
     return None
+
+
+def media(spec, name):
+    p = _media(spec, name)
+    STATS["media_ok" if p else "media_missing"] += 1
+    return p
 
 
 def prep(items, i):
@@ -318,9 +328,9 @@ async def speak(i, text):
     for attempt in range(6):
         try:
             try:
-                com = edge_tts.Communicate(text, VOICE, boundary="WordBoundary")
+                com = edge_tts.Communicate(text, VOICE, rate=VOICE_RATE, boundary="WordBoundary")
             except TypeError:
-                com = edge_tts.Communicate(text, VOICE)
+                com = edge_tts.Communicate(text, VOICE, rate=VOICE_RATE)
             events = []
             with open(path, "wb") as f:
                 async for ch in com.stream():
@@ -382,6 +392,48 @@ def find_cue(words, spec):
     return None
 
 
+# ---------------- pre-flight: cues aur media pehle hi check karo ----------------
+def all_cues(o):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k == "cue":
+                yield v
+            else:
+                yield from all_cues(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from all_cues(v)
+
+
+def preflight():
+    for i, b in enumerate(SCRIPT):
+        scene = b.get("scene", "?")
+        if not b.get("tts") or not b.get("cap"):
+            WARNINGS.append({"beat": i, "scene": scene, "warning": "tts ya cap khaali hai"})
+        words = [{"w": w, "t": 0.0} for w in (b.get("cap") or "").split()]
+        for cue in all_cues({k: b[k] for k in ("shots", "layers", "spots", "hud", "model", "labels", "diagram") if b.get(k)}):
+            if not words or find_cue(words, cue) is None:
+                WARNINGS.append({"beat": i, "scene": scene,
+                                 "warning": f"cue '{cue}' caption me nahi mila (mid-beat par jayega)"})
+        for grp in ("shots", "layers"):
+            for it in b.get(grp) or []:
+                m = it.get("media") or {}
+                if not m:
+                    WARNINGS.append({"beat": i, "scene": scene,
+                                     "warning": f"{grp} '{it.get('id')}' me media spec nahi hai"})
+                    continue
+                pk = m.get("pick")
+                if pk:
+                    sheet, _, n = str(pk).partition("#")
+                    info = INDEX.get(sheet)
+                    if not info or n not in info["items"]:
+                        WARNINGS.append({"beat": i, "scene": scene,
+                                         "warning": f"pick '{pk}' scout_index me nahi mila"})
+                if m.get("pixabay") and not PIX:
+                    WARNINGS.append({"beat": i, "scene": scene,
+                                     "warning": "PIXABAY_KEY nahi hai — ye media fallback par jayega"})
+
+
 def resolve(obj, words, mid):
     if isinstance(obj, dict):
         if "cue" in obj:
@@ -400,7 +452,10 @@ def resolve(obj, words, mid):
 
 # ---------------- main ----------------
 async def main():
-    t, beats = 0.0, []
+    preflight()
+    for w in WARNINGS:
+        print("PREFLIGHT WARN beat", w["beat"], "-", w["warning"])
+    t, beats, empty = 0.0, [], []
     for i, b in enumerate(SCRIPT):
         events, dur = await speak(i, b["tts"])
         await asyncio.sleep(1.5)
@@ -418,6 +473,10 @@ async def main():
             lst = prep(b.get(k), i)
             if lst:
                 beat[k] = lst
+        if beat["scene"] == "SHOTS" and not any(s.get("src") for s in beat.get("shots") or []):
+            empty.append(i)
+            WARNINGS.append({"beat": i, "scene": "SHOTS",
+                             "warning": "koi shot nahi mila — procedural starfield fallback chalega"})
         if b.get("bg_media"):
             bg = media(b["bg_media"], f"s{i}_bg")
             if bg:
@@ -439,7 +498,22 @@ async def main():
     else:
         print("WARNING: music.mp3 nahi mila")
     json.dump(out, open("input_props.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print("total seconds:", round(beats[-1]["end"], 1))
+
+    scenes = {}
+    for b in beats:
+        scenes[b["scene"]] = scenes.get(b["scene"], 0) + 1
+    report = {
+        "beats": len(beats),
+        "duration": round(beats[-1]["end"], 1),
+        "voice_ok": sum(1 for b in beats if b.get("audio")),
+        "media_ok": STATS["media_ok"],
+        "media_missing": STATS["media_missing"],
+        "scenes": scenes,
+        "empty_beats": empty,
+        "warnings": WARNINGS,
+    }
+    json.dump(report, open("build_report.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"total seconds: {beats[-1]['end']:.1f} | media ok {STATS['media_ok']} / missing {STATS['media_missing']} | warnings {len(WARNINGS)}")
 
 
 asyncio.run(main())

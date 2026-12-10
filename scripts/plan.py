@@ -96,3 +96,11 @@ for s in segs:
 with open(os.environ["GITHUB_OUTPUT"], "a") as f:
     f.write("matrix=" + json.dumps({"include": missing}) + "\n")
     f.write(f"missing={len(missing)}\n")
+
+summary = os.environ.get("GITHUB_STEP_SUMMARY")
+if summary:
+    with open(summary, "a") as f:
+        f.write("### Render plan\n\n")
+        f.write(f"- total frames: **{total}** ({total / FPS:.1f}s)\n")
+        f.write(f"- segments: **{len(segs)}** · cached: **{len(segs) - len(missing)}** · to render: **{len(missing)}**\n")
+        f.write(f"- segment length: {SEG}s · scale: {SCALE}\n")

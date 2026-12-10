@@ -2,12 +2,61 @@ import React from "react";
 import {AbsoluteFill, Img, OffthreadVideo, Sequence, interpolate, staticFile, useVideoConfig} from "remotion";
 import {noise2D} from "@remotion/noise";
 import {Grade, Hud, Spotlight, clamp, ease, useSec} from "./engine";
+import {FONT, GOLD, PAPER, SAFE_R, SAFE_T, TRACK, TYPE} from "./theme";
 import type {Beat, Shot} from "./types";
 
-const FONT = "Helvetica Neue, Helvetica, Arial, sans-serif";
 const W = 1920;
 const H = 1080;
 const OV = 0.7;
+
+const seedOf = (s: string) => s.split("").reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 100000, 7);
+
+/**
+ * Jab koi media download na ho paye to kaali screen ki jagah procedural starfield.
+ * Deterministic hai, isliye har render me same dikhta hai.
+ */
+const SpaceFallback: React.FC<{seed: number; t: number}> = ({seed, t}) => {
+  const stars = React.useMemo(() => {
+    let s = seed * 7919 + 13;
+    const r = () => {
+      s = (s * 1664525 + 1013904223) % 4294967296;
+      return s / 4294967296;
+    };
+    return Array.from({length: 190}, () => ({
+      x: r() * 100,
+      y: r() * 100,
+      d: 0.8 + r() * 2.4,
+      o: 0.2 + r() * 0.8,
+    }));
+  }, [seed]);
+  return (
+    <AbsoluteFill style={{background: "radial-gradient(ellipse at 58% 42%, #0c1734 0%, #04060c 72%)"}}>
+      <AbsoluteFill style={{
+        background: "radial-gradient(ellipse 46% 36% at 28% 66%, rgba(72,112,220,.18), transparent 70%)",
+        filter: "blur(28px)",
+      }} />
+      <AbsoluteFill style={{
+        background: "radial-gradient(ellipse 40% 30% at 74% 28%, rgba(196,126,62,.13), transparent 70%)",
+        filter: "blur(38px)",
+      }} />
+      <AbsoluteFill style={{transform: `scale(${1 + t * 0.005})`}}>
+        {stars.map((st, i) => (
+          <div key={i} style={{
+            position: "absolute",
+            left: `${st.x}%`,
+            top: `${st.y}%`,
+            width: st.d * 2,
+            height: st.d * 2,
+            borderRadius: "50%",
+            background: "#dbe7ff",
+            opacity: st.o,
+            boxShadow: "0 0 7px rgba(200,220,255,.55)",
+          }} />
+        ))}
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
 
 const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
   const lt = useSec();
@@ -78,7 +127,7 @@ const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
   const kind = shot.kind ?? "image";
   const fit = shot.fit ?? "contain";
   const media = () => {
-    if (!shot.src) return null;
+    if (!shot.src) return <SpaceFallback seed={seedOf(shot.id)} t={lt} />;
     const src = staticFile(shot.src);
     if (kind === "video") {
       return <OffthreadVideo src={src} muted style={{width: "100%", height: "100%", objectFit: "cover"}} />;
@@ -119,12 +168,12 @@ const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
       )}
       {shot.label && (
         <div style={{
-          position: "absolute", right: 130, top: 120, display: "flex", alignItems: "center", gap: 14,
+          position: "absolute", right: SAFE_R, top: SAFE_T, display: "flex", alignItems: "center", gap: 14,
           opacity: interpolate(lt, [0.6, 1.1], [0, 1], clamp),
         }}>
-          <div style={{fontFamily: FONT, fontWeight: 600, fontSize: 28, letterSpacing: 6, color: "#fff",
-            textShadow: "0 2px 12px #000"}}>{shot.label.toUpperCase()}</div>
-          <div style={{width: 4, height: 34, background: "#ffd400"}} />
+          <div style={{fontFamily: FONT, fontWeight: 700, fontSize: TYPE.label, letterSpacing: TRACK.label,
+            color: PAPER, textShadow: "0 2px 12px #000"}}>{shot.label.toUpperCase()}</div>
+          <div style={{width: 5, height: 34, background: GOLD}} />
         </div>
       )}
     </AbsoluteFill>
@@ -197,11 +246,13 @@ const LensView: React.FC<{lens: any; shots: Shot[]}> = ({lens, shots}) => {
 
 export const ShotsScene: React.FC<{beat: Beat}> = ({beat}) => {
   const {fps} = useVideoConfig();
+  const t = useSec();
   const total = beat.end - beat.start;
   const shots = [...(beat.shots ?? [])].sort((a, b) => (a.t ?? 0) - (b.t ?? 0));
   const lenses: any[] = beat.diagram?.lens ?? [];
   return (
     <AbsoluteFill style={{background: "#04060c"}}>
+      {shots.length === 0 && <SpaceFallback seed={seedOf(beat.tag ?? beat.text)} t={t} />}
       {shots.map((s, i) => {
         const st = Math.min(s.t ?? 0, Math.max(0, total - 0.5));
         const nx = shots[i + 1] ? Math.min(shots[i + 1].t ?? total, total) : total + 1;

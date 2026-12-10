@@ -1,25 +1,51 @@
 name: Render
+
 on:
   workflow_dispatch:
     inputs:
       scale:
-        description: "Scale: 0.5 draft, 0.75 good, 1 full HD (sirf ye teen)"
+        description: "Scale (0.5 draft, 0.75 good, 1 full HD)"
         default: "0.5"
       t_from:
-        description: "Preview start second (0 for full video)"
+        description: "Preview start second (0 = full video)"
         default: "0"
       t_to:
-        description: "Preview end second (0 for full video)"
+        description: "Preview end second (0 = full video)"
         default: "0"
       seg_sec:
         description: "Segment length in seconds"
         default: "12"
       music_vol:
         description: "Music volume (0.3 low, 0.5 normal, 0.7 loud)"
-        default: "0.5"
+        default: "0.45"
+      crf:
+        description: "Video quality (18 best, 20 good, 23 draft)"
+        default: "20"
+      gl:
+        description: "WebGL backend (swangle = software, sabse safe)"
+        type: choice
+        options:
+          - swangle
+          - angle
+        default: swangle
+      fresh_media:
+        description: "Media/voice cache ignore karke dobara download karein"
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
 
 permissions:
   contents: write
+
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # node 18+ warna remotion cli warn karta hai
+  NODE_OPTIONS: "--max-old-space-size=8192"
 
 jobs:
   plan:
@@ -31,21 +57,41 @@ jobs:
     steps:
       - name: Get code
         run: git clone --depth 1 https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} .
+
       - name: Tools
         run: |
+          set -e
           which ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
           python3 -m pip install --break-system-packages edge-tts
+
+      # media/voice downloads me network flaky hota hai: script same ho to cache se uthao
+      - name: Cache media and voice
+        uses: actions/cache@v4
+        with:
+          path: |
+            public/media
+            public/voice
+          key: media-${{ inputs.fresh_media }}-${{ hashFiles('script.json', 'scout_index.json', 'assets/voice/**') }}
+          restore-keys: media-${{ inputs.fresh_media }}-
+
       - name: Music
         run: |
           mkdir -p public/media public/voice
           if [ -f assets/music.mp3 ]; then
-            ffmpeg -y -loglevel error -i assets/music.mp3 -t 240 -vn -map_metadata -1 -ac 2 -ar 44100 -b:a 128k public/music.mp3 || rm -f public/music.mp3
+            ffmpeg -y -loglevel error -i assets/music.mp3 -t 300 -vn -map_metadata -1 -ac 2 -ar 48000 -b:a 160k public/music.mp3 || rm -f public/music.mp3
           fi
           ls -la public
+
       - name: Voice and media
         env:
           PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
+          VOICE_RATE: "+6%"
         run: python3 director.py
+
+      - name: Build report
+        if: always()
+        run: python3 scripts/report.py >> "$GITHUB_STEP_SUMMARY" || true
+
       - name: Plan segments
         id: plan
         env:
@@ -55,14 +101,18 @@ jobs:
           T_FROM: ${{ inputs.t_from }}
           T_TO: ${{ inputs.t_to }}
         run: |
-          gh release view parts --repo ${{ github.repository }} >/dev/null 2>&1 || gh release create parts --prerelease --title "parts cache" --notes "segment cache" --repo ${{ github.repository }}
+          gh release view parts --repo ${{ github.repository }} >/dev/null 2>&1 || \
+            gh release create parts --prerelease --title "parts cache" --notes "segment cache" --repo ${{ github.repository }}
           python3 scripts/plan.py
+
       - name: Push build branch
         run: |
+          set -e
           git config user.name "render-bot"
           git config user.email "bot@example.com"
           git checkout -b build-${{ github.run_id }}
           git add -f input_props.json render_props.json segs.json public
+          if [ -f build_report.json ]; then git add -f build_report.json; fi
           git commit -qm "build ${{ github.run_id }}"
           git push -q origin build-${{ github.run_id }}
 
@@ -78,10 +128,17 @@ jobs:
     steps:
       - name: Get build branch
         run: git clone --depth 1 --branch build-${{ github.run_id }} https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} .
-      - run: npm install
+      - run: npm install --no-audit --no-fund
       - run: npx remotion browser ensure
       - name: Render segment
-        run: npx remotion render src/index.ts Documentary seg.mp4 --props=render_props.json --muted --frames=${{ matrix.a }}-${{ matrix.b }} --scale=${{ inputs.scale }} --crf=20 --concurrency=2 --timeout=900000
+        run: |
+          npx remotion render src/index.ts Documentary seg.mp4 \
+            --props=render_props.json --muted \
+            --frames=${{ matrix.a }}-${{ matrix.b }} \
+            --scale=${{ inputs.scale }} --crf=${{ inputs.crf }} \
+            --gl=${{ inputs.gl }} \
+            --image-format=jpeg \
+            --concurrency=2 --timeout=900000
       - name: Save to cache
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -99,10 +156,12 @@ jobs:
         run: git clone --depth 1 --branch build-${{ github.run_id }} https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} .
       - name: Tools
         run: which ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
+
       - name: Join segments
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -e
           mkdir -p parts out
           : > list.txt
           for h in $(python3 -c "import json;print(' '.join(s['h'] for s in json.load(open('segs.json'))))"); do
@@ -110,33 +169,63 @@ jobs:
             echo "file 'parts/seg_$h.mp4'" >> list.txt
           done
           ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy video_only.mp4
+          echo "video_only: $(ffprobe -v error -show_entries format=duration -of csv=p=0 video_only.mp4)s"
+
       - name: Mix audio
         env:
           MUSIC_VOL: ${{ inputs.music_vol }}
         run: python3 scripts/mix_audio.py
+
       - name: Final mux
         env:
           T_FROM: ${{ inputs.t_from }}
           T_TO: ${{ inputs.t_to }}
         run: |
+          set -e
           AS=$(python3 -c "import json;print(json.load(open('segs.json'))[0]['a']/30)")
           if [ "$T_TO" != "0" ]; then
             SS=$(python3 -c "print(max(0,float('$T_FROM')-$AS))")
             DUR=$(python3 -c "print(float('$T_TO')-float('$T_FROM'))")
             ffmpeg -y -loglevel error -i video_only.mp4 -ss $T_FROM -t $DUR -i audio.wav \
               -filter_complex "[0:v]trim=start=$SS:duration=$DUR,setpts=PTS-STARTPTS[v]" \
-              -map "[v]" -map 1:a -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 192k out/final.mp4
+              -map "[v]" -map 1:a \
+              -c:v libx264 -preset slow -crf ${{ inputs.crf }} -pix_fmt yuv420p -profile:v high -level 4.2 \
+              -c:a aac -b:a 192k -ar 48000 -movflags +faststart -shortest \
+              -metadata title="Voyager 1 — Ek Chitthi, Andhere Mein" \
+              out/final.mp4
           else
-            ffmpeg -y -loglevel error -i video_only.mp4 -ss $AS -i audio.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest out/final.mp4
+            ffmpeg -y -loglevel error -i video_only.mp4 -ss $AS -i audio.wav \
+              -map 0:v -map 1:a \
+              -c:v copy -c:a aac -b:a 192k -ar 48000 \
+              -movflags +faststart -shortest \
+              -metadata title="Voyager 1 — Ek Chitthi, Andhere Mein" \
+              out/final.mp4
           fi
           ls -lh out/final.mp4
+
       - name: Publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           NAME=video; PRE=""
           if [ "${{ inputs.t_to }}" != "0" ]; then NAME=preview; PRE="--prerelease"; fi
-          gh release create "$NAME-${{ github.run_number }}" out/final.mp4 $PRE --title "$NAME ${{ github.run_number }}" --notes "scale ${{ inputs.scale }}" --repo ${{ github.repository }}
+          gh release create "$NAME-${{ github.run_number }}" out/final.mp4 $PRE \
+            --title "$NAME ${{ github.run_number }}" \
+            --notes "scale ${{ inputs.scale }} · crf ${{ inputs.crf }} · music ${{ inputs.music_vol }}" \
+            --repo ${{ github.repository }}
+
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f out/final.mp4 ]; then
+            {
+              echo "### Final video"
+              echo "- size: **$(du -h out/final.mp4 | cut -f1)**"
+              echo "- duration: **$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/final.mp4)s**"
+              echo "- scale: ${{ inputs.scale }} · crf: ${{ inputs.crf }} · gl: ${{ inputs.gl }}"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Cleanup branch
         if: always()
         run: git push origin --delete build-${{ github.run_id }} || true

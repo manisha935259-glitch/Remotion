@@ -1,9 +1,8 @@
 import React from "react";
 import {AbsoluteFill, interpolate} from "remotion";
 import {Backdrop, clamp, ease, Grade, Hud, LayerView, useSec} from "./engine";
+import {FONT, MONO, PAPER} from "./theme";
 import type {Beat} from "./types";
-
-const FONT = "Helvetica Neue, Helvetica, Arial, sans-serif";
 const W = 1920;
 const H = 1080;
 
@@ -72,8 +71,8 @@ const LightDay: React.FC<{d: any; t: number}> = ({d, t}) => {
       <Tag x={960} y={by + 40} text="lagbhag 26 arab km" align="center" o={br} size={26} />
       <div style={{
         position: "absolute", left: 960, top: 770, transform: "translate(-50%,-50%)",
-        opacity: p01(t, ps - 0.3, ps + 0.3), fontFamily: "Menlo, Consolas, monospace", fontWeight: 700,
-        fontSize: 140, color: "#fff", textShadow: "0 4px 24px #000", letterSpacing: 6,
+        opacity: p01(t, ps - 0.3, ps + 0.3), fontFamily: MONO, fontWeight: 700,
+        fontSize: 140, color: PAPER, textShadow: "0 4px 24px #000", letterSpacing: 6,
       }}>
         {hh}:{mm}:{ss}
       </div>
@@ -258,8 +257,8 @@ const Bubble: React.FC<{d: any; t: number}> = ({d, t}) => {
       <Tag x={1560} y={520} text="Interstellar space" align="center" o={p01(t, cr + 1, cr + 2)} />
       <div style={{
         position: "absolute", left: 1620, top: 830, transform: "translate(-50%,-50%)",
-        opacity: p01(t, cr, cr + 0.6), fontFamily: "Menlo, Consolas, monospace", fontWeight: 700,
-        fontSize: 110, color: "#fff", textShadow: "0 4px 24px #000", letterSpacing: 6,
+        opacity: p01(t, cr, cr + 0.6), fontFamily: MONO, fontWeight: 700,
+        fontSize: 110, color: PAPER, textShadow: "0 4px 24px #000", letterSpacing: 6,
       }}>
         {d.year ?? ""}
       </div>

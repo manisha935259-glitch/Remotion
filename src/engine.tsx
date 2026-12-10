@@ -4,12 +4,12 @@ import {
   spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
 import type {Beat, Cam, HudItem, Key, Layer, Spot, Word} from "./types";
+import {FONT, GOLD, LETTERBOX, MONO, MUTED, PAPER, SAFE_L, SAFE_T, TRACK, TYPE} from "./theme";
 
 export const LEAD = 0.35;
 export const OVERLAP = 0.4;
 export const ease = Easing.bezier(0.45, 0, 0.15, 1);
 export const clamp = {extrapolateLeft: "clamp", extrapolateRight: "clamp"} as const;
-const FONT = "Helvetica Neue, Helvetica, Arial, sans-serif";
 
 /* ---------- keyframe track ---------- */
 const track = (keys: Key[], name: keyof Key, def: number, t: number): number => {
@@ -39,15 +39,19 @@ export const useSec = () => {
 /* ---------- look ---------- */
 export const Grade: React.FC = () => (
   <>
-    <AbsoluteFill style={{background: "rgba(255,150,60,0.05)", mixBlendMode: "overlay"}} />
-    <AbsoluteFill style={{background: "radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.6) 100%)"}} />
+    {/* halka warm tint — footage ek hi camera se lagta hai */}
+    <AbsoluteFill style={{background: "rgba(255,150,60,0.04)", mixBlendMode: "overlay"}} />
+    {/* vignette */}
+    <AbsoluteFill style={{background: "radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,0.62) 100%)"}} />
+    {/* neeche halka saya, taaki captions parhe jayein */}
+    <AbsoluteFill style={{background: "linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.28) 100%)"}} />
   </>
 );
 
 export const Letterbox: React.FC = () => (
   <>
-    <div style={{position: "absolute", top: 0, left: 0, width: "100%", height: 69, background: "#000"}} />
-    <div style={{position: "absolute", bottom: 0, left: 0, width: "100%", height: 69, background: "#000"}} />
+    <div style={{position: "absolute", top: 0, left: 0, width: "100%", height: LETTERBOX, background: "#000"}} />
+    <div style={{position: "absolute", bottom: 0, left: 0, width: "100%", height: LETTERBOX, background: "#000"}} />
   </>
 );
 
@@ -256,13 +260,16 @@ export const Hud: React.FC<{items?: HudItem[]}> = ({items = []}) => {
         if (h.kind === "counter") {
           const v = Math.round(h.from + (h.to - h.from) * p);
           return (
-            <div key={i} style={{position: "absolute", left: 130, top: 690, opacity: o}}>
-              <div style={{fontFamily: FONT, fontWeight: 600, fontSize: 26, letterSpacing: 6,
-                color: "#ffd400", marginBottom: 6}}>{h.label.toUpperCase()}</div>
-              <div style={{fontFamily: "Menlo, Consolas, monospace", fontWeight: 700, fontSize: 84,
-                color: "#fff", textShadow: "0 4px 20px #000"}}>
+            <div key={i} style={{position: "absolute", left: SAFE_L, top: 596, opacity: o,
+              transform: `translateY(${(1 - o) * 10}px)`}}>
+              <div style={{width: 54, height: 3, background: GOLD, marginBottom: 14}} />
+              <div style={{fontFamily: FONT, fontWeight: 600, fontSize: TYPE.kicker, letterSpacing: TRACK.kicker,
+                color: GOLD, marginBottom: 4}}>{h.label.toUpperCase()}</div>
+              <div style={{fontFamily: MONO, fontWeight: 700, fontSize: TYPE.number, color: PAPER,
+                textShadow: "0 4px 20px #000", fontVariantNumeric: "tabular-nums", lineHeight: 1.05}}>
                 {v.toLocaleString("en-US")}
-                <span style={{fontSize: 34, marginLeft: 14, color: "#cfd8ea"}}>{h.unit ?? ""}</span>
+                <span style={{fontFamily: FONT, fontWeight: 600, fontSize: TYPE.unit, marginLeft: 14,
+                  letterSpacing: 4, color: MUTED}}>{h.unit ?? ""}</span>
               </div>
             </div>
           );
@@ -275,18 +282,20 @@ export const Hud: React.FC<{items?: HudItem[]}> = ({items = []}) => {
             <div style={{position: "absolute", left: L, top: 270, width: W * p, height: 3, background: "#ffd400"}} />
             <div style={{position: "absolute", left: L + W * p - 6, top: 264, width: 14, height: 14,
               borderRadius: 7, background: "#fff"}} />
-            <div style={{position: "absolute", left: L, top: 210, fontFamily: "Menlo, Consolas, monospace",
-              fontSize: 40, fontWeight: 700, color: "#fff"}}>{Math.round(yr)}</div>
+            <div style={{position: "absolute", left: L, top: 206, fontFamily: MONO,
+              fontSize: 40, fontWeight: 700, color: PAPER, fontVariantNumeric: "tabular-nums",
+              textShadow: "0 3px 14px #000"}}>{Math.round(yr)}</div>
             {h.marks.map((m, j) => {
               const f = (m.y - h.from) / (h.to - h.from);
               if (p < f) return null;
               return (
-                <div key={j} style={{position: "absolute", left: L + W * f - 4, top: j % 2 ? 290 : 232}}>
-                  <div style={{width: 8, height: 8, borderRadius: 4, background: "#ffd400"}} />
-                  <div style={{marginTop: j % 2 ? 8 : -64, marginLeft: -30, fontFamily: FONT, fontWeight: 600,
-                    fontSize: 22, letterSpacing: 2, color: "#fff", whiteSpace: "nowrap",
+                <div key={j} style={{position: "absolute", left: L + W * f - 4, top: 273}}>
+                  <div style={{width: 8, height: 8, borderRadius: 4, background: GOLD}} />
+                  <div style={{marginTop: j % 2 ? 12 : -56, marginLeft: -24, fontFamily: FONT, fontWeight: 600,
+                    fontSize: 22, letterSpacing: 3, color: PAPER, whiteSpace: "nowrap",
                     textShadow: "0 2px 10px #000"}}>
-                    {m.y}<br />{m.label}
+                    <span style={{color: GOLD}}>{m.y}</span>
+                    <br />{m.label}
                   </div>
                 </div>
               );
@@ -317,63 +326,96 @@ export const LayersScene: React.FC<{beat: Beat}> = ({beat}) => (
 export const LowerThird: React.FC<{text?: string}> = ({text}) => {
   const f = useCurrentFrame();
   if (!text) return null;
-  const line = interpolate(f, [8, 32], [0, 1], {...clamp, easing: ease});
-  const rev = interpolate(f, [18, 44], [100, 0], {...clamp, easing: ease});
+  const line = interpolate(f, [8, 34], [0, 1], {...clamp, easing: ease});
+  const rev = interpolate(f, [18, 46], [100, 0], {...clamp, easing: ease});
   return (
-    <div style={{position: "absolute", left: 130, top: 120}}>
-      <div style={{height: 3, width: 440 * line, background: "#ffd400", marginBottom: 14}} />
-      <div style={{clipPath: `inset(0 ${rev}% 0 0)`, fontFamily: FONT, fontWeight: 600,
-        fontSize: 30, letterSpacing: 7, color: "#fff", textShadow: "0 2px 12px #000"}}>
+    <div style={{position: "absolute", left: SAFE_L, top: SAFE_T}}>
+      <div style={{display: "flex", alignItems: "center", gap: 14, marginBottom: 13}}>
+        <div style={{width: 7, height: 7, borderRadius: 4, background: GOLD, opacity: line}} />
+        <div style={{height: 2, width: 360 * line, background: "rgba(255,212,0,.85)"}} />
+      </div>
+      <div style={{clipPath: `inset(0 ${rev}% 0 0)`, fontFamily: FONT, fontWeight: 700,
+        fontSize: TYPE.tag, letterSpacing: TRACK.tag, color: PAPER, textShadow: "0 2px 14px #000"}}>
         {text.toUpperCase()}
       </div>
     </div>
   );
 };
 
+/**
+ * Captions ko sentence ke hisaab se chhote chunks me todta hai (max 4 words).
+ * Isse text kabhi teen line me nahi tootta aur padhne me aasaani hoti hai.
+ */
+const CHUNK_MAX = 4;
+
+const chunkWords = (words: Word[]): {from: number; to: number}[] => {
+  const out: {from: number; to: number}[] = [];
+  let start = 0;
+  for (let i = 0; i < words.length; i++) {
+    const count = i - start + 1;
+    const sentenceEnd = /[.?!…]$/.test(words[i].w);
+    if (sentenceEnd || count >= CHUNK_MAX || i === words.length - 1) {
+      out.push({from: start, to: i});
+      start = i + 1;
+    }
+  }
+  return out.length ? out : [{from: 0, to: words.length - 1}];
+};
+
 export const Captions: React.FC<{beat: Beat}> = ({beat}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const words: Word[] = beat.words ?? beat.text.split(" ").map((w, i, a) => ({w, t: (i / a.length) * (beat.end - beat.start)}));
+  if (!words.length) return null;
   let idx = 0;
   words.forEach((wd, i) => {
     if (frame >= Math.round(wd.t * fps)) idx = i;
   });
-  const CH = 6;
-  const start = Math.floor(idx / CH) * CH;
+  const chunks = chunkWords(words);
+  const cur = chunks.find((c) => idx >= c.from && idx <= c.to) ?? chunks[chunks.length - 1];
+  const shown = words.slice(cur.from, cur.to + 1);
   return (
     <>
-      <div style={{position: "absolute", bottom: 69, left: 0, width: "100%", height: 250,
-        background: "linear-gradient(transparent, rgba(0,0,0,.7))"}} />
-      <div style={{position: "absolute", bottom: 105, width: "100%", textAlign: "center",
-        fontFamily: FONT, fontWeight: 700, fontSize: 52, padding: "0 140px",
-        boxSizing: "border-box", textShadow: "0 3px 12px #000"}}>
-        {words.slice(start, start + CH).map((wd, k) => {
-          const i = start + k;
-          const active = i === idx;
-          const pop = spring({frame: frame - Math.round(wd.t * fps), fps, config: {damping: 14}});
-          return (
-            <span key={i} style={{display: "inline-block", margin: "0 11px", color: "#fff",
-              opacity: i <= idx ? 1 : 0.35, transform: `translateY(${(1 - pop) * 8}px)`,
-              borderBottom: `5px solid ${active ? "#ffd400" : "transparent"}`}}>
-              {wd.w}
-            </span>
-          );
-        })}
+      <div style={{position: "absolute", bottom: LETTERBOX, left: 0, width: "100%", height: 260,
+        background: "linear-gradient(transparent, rgba(0,0,0,.58))"}} />
+      <div style={{position: "absolute", bottom: 96, left: 0, width: "100%", display: "flex",
+        justifyContent: "center", padding: `0 ${SAFE_L}px`, boxSizing: "border-box"}}>
+        <div style={{maxWidth: 1620, textAlign: "center", fontFamily: FONT, fontWeight: 700,
+          fontSize: TYPE.caption, lineHeight: 1.3, letterSpacing: TRACK.caption,
+          textShadow: "0 3px 16px rgba(0,0,0,.95)"}}>
+          {shown.map((wd, k) => {
+            const i = cur.from + k;
+            const active = i === idx;
+            const spoken = i <= idx;
+            const pop = spring({frame: frame - Math.round(wd.t * fps), fps, config: {damping: 16, mass: 0.6}});
+            return (
+              <span key={i} style={{display: "inline-block", margin: "0 10px",
+                color: active ? GOLD : PAPER,
+                opacity: spoken ? 1 : 0.55,
+                transform: `translateY(${(1 - pop) * 6}px)`}}>
+                {wd.w}
+              </span>
+            );
+          })}
+        </div>
       </div>
     </>
   );
 };
 
 /* ---------- scene transition shell ---------- */
+/**
+ * Scene ka dissolve: slide/blur ki jagah sirf opacity + halka zoom,
+ * jo documentary me sanyam rakhta hai (social-media jaisa jump nahi karta).
+ */
 export const SceneShell: React.FC<{dur: number; children: React.ReactNode}> = ({dur, children}) => {
   const f = useCurrentFrame();
-  const inP = interpolate(f, [0, 14], [0, 1], {...clamp, easing: ease});
-  const out = interpolate(f, [dur - 9, dur], [1, 0], clamp);
+  const inP = interpolate(f, [0, 16], [0, 1], {...clamp, easing: ease});
+  const out = interpolate(f, [dur - 12, dur], [1, 0], clamp);
   return (
     <AbsoluteFill style={{
       opacity: inP * out,
-      transform: `translateX(${(1 - inP) * 110}px) scale(${1 + (1 - inP) * 0.05})`,
-      filter: `blur(${(1 - inP) * 18}px)`,
+      transform: `scale(${1.014 - 0.014 * inP})`,
     }}>
       {children}
     </AbsoluteFill>
@@ -386,19 +428,21 @@ export const Music: React.FC<{src: string; beats: Beat[]}> = ({src, beats}) => {
   const spans = beats.map((b) => {
     const w = b.words ?? [];
     const s = b.start + (w[0]?.t ?? 0);
-    const e = w.length ? b.start + w[w.length - 1].t + 0.7 : b.end;
+    const e = w.length ? b.start + w[w.length - 1].t + 0.6 : b.end;
     return [s * fps, e * fps];
   });
   return (
     <Audio src={staticFile(src)} loop volume={(f) => {
+      // voice ke sabse qareeb kitne frames door hain
       let d = Infinity;
       spans.forEach(([s, e]) => {
         const dd = f < s ? s - f : f > e ? f - e : 0;
         if (dd < d) d = dd;
       });
-      const duck = interpolate(d, [0, 24], [0.2, 0.5], clamp);
-      const fadeIn = interpolate(f, [0, 60], [0, 1], clamp);
-      const fadeOut = interpolate(f, [durationInFrames - 75, durationInFrames], [1, 0], clamp);
+      // attack 12 frame, release 36 frame — music chupchaap neeche, dheere wapas
+      const duck = interpolate(d, [0, 12, 36], [0.2, 0.3, 0.55], clamp);
+      const fadeIn = interpolate(f, [0, 45], [0, 1], clamp);
+      const fadeOut = interpolate(f, [durationInFrames - 90, durationInFrames], [1, 0], clamp);
       return duck * fadeIn * fadeOut;
     }} />
   );

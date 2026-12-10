@@ -24,9 +24,14 @@ const Body: React.FC<{beat: Beat}> = ({beat}) => {
 };
 
 export const DocumentaryVideo: React.FC<Props> = ({beats, music}) => {
-  const {fps} = useVideoConfig();
+  const {fps, durationInFrames} = useVideoConfig();
+  const frame = useCurrentFrame();
+  // shuru aur aakhir me black se dissolve — jab video loop ho to bhi clean lage
+  const intro = interpolate(frame, [0, 16], [0, 1], clamp);
+  const outro = interpolate(frame, [durationInFrames - 26, durationInFrames - 1], [1, 0], clamp);
   return (
     <AbsoluteFill style={{background: "#000"}}>
+      <AbsoluteFill style={{opacity: intro * outro}}>
       {music && <Music src={music} beats={beats} />}
       {beats.map((b, i) => {
         const from = Math.round(b.start * fps);
@@ -50,6 +55,7 @@ export const DocumentaryVideo: React.FC<Props> = ({beats, music}) => {
           </Sequence>
         );
       })}
+      </AbsoluteFill>
       <Letterbox />
     </AbsoluteFill>
   );
