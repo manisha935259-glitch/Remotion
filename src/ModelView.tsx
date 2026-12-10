@@ -4,9 +4,9 @@ import {ThreeCanvas} from "@remotion/three";
 import {GLTFLoader} from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as THREE from "three";
 import {clamp, ease, Grade, Hud, LayerView, useSec} from "./engine";
+import {FONT, GOLD, PAPER} from "./theme";
 import type {Beat, ModelKey, Part} from "./types";
 
-const FONT = "Helvetica Neue, Helvetica, Arial, sans-serif";
 const CAM_Z = 30;
 const FOV = 30;
 const BASE_K = 0.7;
@@ -218,11 +218,17 @@ export const ModelScene: React.FC<{beat: Beat}> = ({beat}) => {
               <line x1={ex} y1={ey} x2={ex + (right ? 1 : -1) * 380 * grow} y2={ey} stroke="#ffd400" strokeWidth={2.5} />
             </svg>
             <div style={{
-              position: "absolute", top: ey - 48, opacity: o * grow,
+              position: "absolute", top: ey - 26, opacity: o * grow,
               left: right ? ex : undefined, right: right ? undefined : width - ex,
-              fontFamily: FONT, fontWeight: 600, fontSize: 34, letterSpacing: 5, color: "#fff",
+              display: "flex", alignItems: "center", gap: 14,
+              padding: "11px 20px", borderRadius: 6,
+              background: "rgba(4,6,12,.80)",
+              border: "1px solid rgba(255,255,255,.14)",
+              boxShadow: "0 12px 34px rgba(0,0,0,.55)",
+              fontFamily: FONT, fontWeight: 700, fontSize: 30, letterSpacing: 4, color: PAPER,
               textShadow: "0 2px 12px #000", whiteSpace: "nowrap",
             }}>
+              <span style={{display: "inline-block", width: 5, height: 26, background: GOLD}} />
               {L.text.toUpperCase()}
             </div>
           </React.Fragment>

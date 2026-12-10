@@ -19,7 +19,9 @@ export const RemotionRoot: React.FC = () => (
       durationInFrames={FPS * 10}
       defaultProps={data as unknown as Props}
       calculateMetadata={({props}) => {
-        const end = Math.max(...props.beats.map((b) => b.end));
+        const beats = props.beats ?? [];
+        if (!beats.length) return {durationInFrames: FPS * 10};
+        const end = Math.max(...beats.map((b) => b.end));
         return {durationInFrames: Math.ceil(end * FPS) + 15};
       }}
     />

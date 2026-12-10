@@ -1,0 +1,86 @@
+# Voyager 1 — Hindi documentary (Remotion)
+
+Ek ~3 minute ka Hindi documentary, jo poori tarah code se banta hai: script → voice →
+NASA media → Remotion render → ffmpeg mix. Har cheez `script.json` se chalti hai.
+
+## Pipeline
+
+```
+script.json            # 15 beats: Hindi tts, roman captions, shots/model/diagram
+      │
+      ├─ director.py   # edge-tts voice + NASA/Pixabay media + cue → time
+      ▼
+input_props.json       # Remotion props (beats[], words[], audio[], src[])
+      │
+      ├─ scripts/plan.py        # frames ko segments me todta hai + hash cache
+      ▼
+render.yml: plan → render (matrix) → final
+      │
+      ├─ hash cache                  # jo segment pehle bana hai, wahi reuse hota hai
+      ├─ scripts/mix_audio.py        # voice + music (ducking) + loudnorm -16 LUFS
+      ▼
+out/final.mp4 → GitHub Release
+```
+
+## Repo ka structure
+
+| Path | Kaam |
+|---|---|
+| `script.json` | poori script — isi ko edit karke video badalta hai |
+| `director.py` | voice, media download, cue resolution, `build_report.json` |
+| `scout_index.json` | NASA library ka index (`sheet#number` → `nasa_id`) |
+| `src/engine.tsx` | camera rig, layers, spotlight, HUD, captions, letterbox, music ducking |
+| `src/Shots.tsx` | SHOTS scene — 10 transitions, Ken Burns moves, magnifier lens, fallback starfield |
+| `src/ModelView.tsx` | MODEL scene — `voyager.glb` + labels jo parts par pin hote hain |
+| `src/Diagrams.tsx` | DIAGRAM scene — light-day, Titan flyby, heliopause |
+| `src/Planet3D.tsx` | optional `planet3d` diagram (Jupiter/Saturn texture, procedural fallback) |
+| `src/theme.ts` | font, colour, safe-area, type scale — ek hi jagah |
+| `src/Root.tsx` | compositions: `Documentary` (final), `Test` (smoke test) |
+| `scripts/plan.py` | segment plan + `parts` release cache |
+| `scripts/mix_audio.py` | final audio mix |
+| `scripts/report.py` | build report → GitHub step summary |
+| `scripts/scout.py` | (local tool) NASA contact sheets banata hai |
+| `scripts/inspect_glb.py` | (local tool) GLB ka node/bbox dump |
+
+## Render karna
+
+GitHub → Actions → **Render** → *Run workflow*.
+
+| Input | Default | Matlab |
+|---|---|---|
+| `scale` | `0.5` | 0.5 draft · 0.75 good · 1 full HD |
+| `t_from` / `t_to` | `0` | sirf ek hissa dekhna ho to seconds me; `0` = poora video |
+| `seg_sec` | `12` | ek segment kitne second ka |
+| `crf` | `20` | 18 best · 20 good · 23 draft |
+| `music_vol` | `0.45` | background music ki awaaz |
+| `gl` | `swangle` | WebGL backend — headless runner par `swangle` safest |
+
+Output: `video-<run>` (ya preview ke liye `preview-<run>`) release me `final.mp4`.
+
+**Secrets:** `PIXABAY_KEY` optional hai — na ho to wo shots procedural starfield par chale
+jaate hain (video tootta nahi). `GITHUB_TOKEN` workflow khud deta hai.
+
+## Local
+
+```bash
+npm install
+npm start                    # Remotion Studio (Test + Documentary)
+npx tsc --noEmit             # typecheck
+
+# poore props banane ke liye (ffmpeg + edge-tts chahiye)
+python3 -m pip install edge-tts
+python3 director.py          # public/ + input_props.json likhta hai
+```
+
+`input_props.json` repo me ek chhota **sample** hai (title card) taaki Studio turant khul jaye.
+Asli props CI me `director.py` banata hai, isliye local run ke baad ye file dirty dikhegi.
+
+## Design notes
+
+- **Framing:** 1920x1080, 30 fps, 2.35:1 letterbox (69px bars), safe area 130px.
+- **Type:** ek hi font stack (`Helvetica Neue → Liberation Sans → Arial`), Linux runner par bhi
+  same metrics. Captions max 4 words per chunk, sentence ke hisaab se tootte hain.
+- **Scene change:** slide/blur nahi — sirf dissolve + 1.4% zoom (documentary feel).
+- **Fallbacks:** media missing → procedural starfield; `pick` galat → warning + mid-beat cue;
+  building report har run me step summary me dikhta hai.
+- **Audio:** voice 48kHz, `highpass + compressor`, music sidechain-ducked, `loudnorm -16 LUFS`.

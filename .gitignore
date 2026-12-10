@@ -1,0 +1,24 @@
+# generated / heavy stuff — repo me nahi jaata
+node_modules/
+public/
+out/
+tmp/
+sheets/
+parts/
+
+# build ke beech ke files (CI build branch par jaate hain)
+render_props.json
+segs.json
+build_report.json
+audio.wav
+video_only.mp4
+list.txt
+seg.mp4
+
+# logs / OS
+*.log
+.DS_Store
+
+# python
+__pycache__/
+*.pyc
