@@ -3,11 +3,8 @@ import {AbsoluteFill, Img, OffthreadVideo, Sequence, interpolate, staticFile, us
 import {noise2D} from "@remotion/noise";
 import {Grade, Hud, Spotlight, clamp, ease, useSec} from "./engine";
 import {FONT, GOLD, PAPER, SAFE_R, SAFE_T, TRACK, TYPE} from "./theme";
+import {H, OV, W, camAt, shotSpan, toScreen} from "./shotMath";
 import type {Beat, Shot} from "./types";
-
-const W = 1920;
-const H = 1080;
-const OV = 0.7;
 
 const seedOf = (s: string) => s.split("").reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 100000, 7);
 
@@ -58,42 +55,45 @@ const SpaceFallback: React.FC<{seed: number; t: number}> = ({seed, t}) => {
   );
 };
 
+/* ---------------- 2.5D depth ---------------- */
+/** photo ke peeche halka bada plane + aage floating dust — isse flat photo me depth aata hai */
+const DepthPlanes: React.FC<{src: string; par: number; lt: number; seed: number}> = ({src, par, lt, seed}) => {
+  const drift = Math.max(-1, Math.min(1, lt / 7 - 0.35));
+  const motes = React.useMemo(() => {
+    let s = seed * 3313 + 5;
+    const r = () => {
+      s = (s * 1664525 + 1013904223) % 4294967296;
+      return s / 4294967296;
+    };
+    return Array.from({length: 14}, () => ({x: r() * 100, y: r() * 100, d: 2 + r() * 5, o: 0.05 + r() * 0.12}));
+  }, [seed]);
+
+  return (
+    <>
+      {/* back plane: thoda bada, blur, camera ke ulta chalta hai */}
+      <Img src={src} style={{
+        position: "absolute", width: "100%", height: "100%", objectFit: "cover",
+        filter: "blur(46px) brightness(.42) saturate(1.15)",
+        transform: `scale(${1.3 + 0.06 * par}) translate(${-18 * par * drift}px, ${-9 * par * drift}px)`,
+      }} />
+      {/* front plane: floating dust motes */}
+      <AbsoluteFill style={{transform: `translate(${16 * par * drift}px, ${6 * par * drift}px)`, opacity: 0.9}}>
+        {motes.map((m, i) => (
+          <div key={i} style={{
+            position: "absolute", left: `${m.x}%`, top: `${m.y}%`,
+            width: m.d, height: m.d, borderRadius: "50%",
+            background: "#fff", opacity: m.o, filter: "blur(1.4px)",
+          }} />
+        ))}
+      </AbsoluteFill>
+    </>
+  );
+};
+
 const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
   const lt = useSec();
   const e = interpolate(lt, [0, OV], [0, 1], {...clamp, easing: ease});
-  const show = Math.max(0.5, dur - OV);
-  const k = interpolate(lt, [0, show], [0, 1], clamp);
-
-  let sc0 = 1.04;
-  let sc1 = 1.16;
-  let x0 = 0;
-  let x1 = 0;
-  let y0 = 0;
-  let y1 = 0;
-  let r0 = 0;
-  let r1 = 0;
-  switch (shot.move ?? "push") {
-    case "pull": sc0 = 1.18; sc1 = 1.04; break;
-    case "panL": sc0 = 1.14; sc1 = 1.14; x0 = 70; x1 = -70; break;
-    case "panR": sc0 = 1.14; sc1 = 1.14; x0 = -70; x1 = 70; break;
-    case "panU": sc0 = 1.14; sc1 = 1.14; y0 = 60; y1 = -60; break;
-    case "panD": sc0 = 1.14; sc1 = 1.14; y0 = -60; y1 = 60; break;
-    case "tilt": sc0 = 1.06; sc1 = 1.1; r0 = -9; r1 = 9; break;
-    case "still": sc0 = 1; sc1 = 1; break;
-    default: break;
-  }
-  if (shot.focus) {
-    const [fa, fb, fc, fd] = shot.focus;
-    const sf = Math.min(3.4, Math.max(1.3, 0.8 / Math.max(fc, fd)));
-    sc0 = 1.04;
-    sc1 = sf;
-    x1 = (0.5 - (fa + fc / 2)) * W * sf;
-    y1 = (0.5 - (fb + fd / 2)) * H * sf;
-  }
-  const sc = sc0 + (sc1 - sc0) * k;
-  const mx = x0 + (x1 - x0) * k + noise2D("sx", lt * 0.6, 0) * 5;
-  const my = y0 + (y1 - y0) * k + noise2D("sy", 0, lt * 0.6) * 4;
-  const ry = r0 + (r1 - r0) * k;
+  const cam = camAt(shot, lt, dur);
 
   let tx = 0;
   let blur = 0;
@@ -126,6 +126,8 @@ const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
 
   const kind = shot.kind ?? "image";
   const fit = shot.fit ?? "contain";
+  const par = shot.parallax ?? 0.75;
+
   const media = () => {
     if (!shot.src) return <SpaceFallback seed={seedOf(shot.id)} t={lt} />;
     const src = staticFile(shot.src);
@@ -137,10 +139,11 @@ const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
     }
     return (
       <>
-        <Img src={src} style={{position: "absolute", width: "100%", height: "100%", objectFit: "cover",
-          filter: "blur(40px) brightness(.35)", transform: "scale(1.25)"}} />
-        <Img src={src} style={{position: "absolute", width: "100%", height: "100%", objectFit: "contain",
-          filter: "drop-shadow(0 30px 60px rgba(0,0,0,.8))"}} />
+        <DepthPlanes src={src} par={par} lt={lt} seed={seedOf(shot.id)} />
+        <Img src={src} style={{
+          position: "absolute", width: "100%", height: "100%", objectFit: "contain",
+          filter: "drop-shadow(0 30px 60px rgba(0,0,0,.85))",
+        }} />
       </>
     );
   };
@@ -155,7 +158,7 @@ const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
       }}>
         <AbsoluteFill style={{
           overflow: "hidden", background: "#04060c",
-          transform: `translate(${mx}px, ${my}px) perspective(1600px) rotateY(${ry}deg) scale(${sc})`,
+          transform: `translate(${cam.mx}px, ${cam.my}px) perspective(1600px) rotateY(${cam.ry}deg) scale(${cam.sc})`,
         }}>
           {media()}
         </AbsoluteFill>
@@ -180,61 +183,78 @@ const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
   );
 };
 
-/* magnifier lens: photo ka ek hissa gol shishe mein zoom, reticle aur leader line ke saath */
-const LensView: React.FC<{lens: any; shots: Shot[]}> = ({lens, shots}) => {
+/* ---------------- magnifier lens (photo ke part ka zoom) ---------------- */
+/**
+ * Circle ab shot ke camera ke saath chalta hai (zoom/pan ho to bhi photo ke usi hisse par
+ * rehta hai), aur andar wahi photo usi transform + magnification ke saath dikhti hai.
+ */
+const LensView: React.FC<{lens: any; shots: Shot[]; total: number}> = ({lens, shots, total}) => {
   const t = useSec();
-  const shot = shots.find((s) => s.id === lens.shot);
-  if (!shot || !shot.src || (shot.kind ?? "image") === "video") return null;
+  const span = shotSpan(shots, lens.shot, total);
+  if (!span || !span.shot.src || (span.shot.kind ?? "image") === "video") return null;
+
   const st = lens.t ?? 0;
   const dur = lens.dur ?? 4;
   const o = interpolate(t, [st, st + 0.5, st + dur - 0.5, st + dur], [0, 1, 1, 0], clamp);
   if (o <= 0.001) return null;
+
   const p = interpolate(t, [st, st + 0.8], [0, 1], {...clamp, easing: ease});
+  const cam = camAt(span.shot, Math.max(0, Math.min(t, span.st + span.dur) - span.st), span.dur);
+
   const [rx, ry, rw, rh] = lens.region as number[];
-  const cx = (rx + rw / 2) * W;
-  const cy = (ry + rh / 2) * H;
-  const bw = rw * W;
-  const bh = rh * H;
+  // photo ke normalized point → screen (camera ke saath)
+  const c = toScreen(rx + rw / 2, ry + rh / 2, cam);
+  const bwS = rw * W * cam.sc;
+  const bhS = rh * H * cam.sc;
+
   const R = 215;
-  const right = lens.side ? lens.side === "right" : cx < W / 2;
-  const lx = Math.min(W - R - 60, Math.max(R + 60, cx + (right ? 1 : -1) * (bw / 2 + R + 110)));
-  const ly = Math.min(H - R - 130, Math.max(R + 130, cy));
-  const zs = Math.min(7, Math.max(1.6, (R * 1.5) / Math.max(bw, bh)));
-  const g = 1.5 - 0.5 * p;
-  const x0 = cx - (bw / 2) * g;
-  const x1 = cx + (bw / 2) * g;
-  const y0 = cy - (bh / 2) * g;
-  const y1 = cy + (bh / 2) * g;
-  const L = 34;
-  const sx = cx + (right ? 1 : -1) * (bw / 2) * g;
-  const ex = lx + (right ? -1 : 1) * R;
+  const left = c.x < W / 2;
+  const lx = Math.min(W - R - 70, Math.max(R + 70, c.x + (left ? 1 : -1) * (bwS / 2 + R + 120)));
+  const ly = Math.min(H - R - 140, Math.max(R + 150, c.y));
+  const zs = Math.min(8, Math.max(1.8, (R * 1.6) / Math.max(bwS, bhS)));
+  const g = 1.35 - 0.35 * p; // box thoda bada hoke settle hota hai
+
+  const x0 = c.x - (bwS / 2) * g;
+  const x1 = c.x + (bwS / 2) * g;
+  const y0 = c.y - (bhS / 2) * g;
+  const y1 = c.y + (bhS / 2) * g;
+  const L = 30;
+  const sx = c.x + (left ? 1 : -1) * (bwS / 2) * g;
+  const ex = lx + (left ? -1 : 1) * R;
   const lineX = sx + (ex - sx) * p;
-  const lineY = cy + (ly - cy) * p;
+  const lineY = c.y + (ly - c.y) * p;
+
   return (
     <>
       <svg width={W} height={H} style={{position: "absolute", left: 0, top: 0, opacity: o}}>
-        {[[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].map((c, i) => (
-          <path key={i} d={`M ${c[0]} ${c[1] + c[3] * L} V ${c[1]} H ${c[0] + c[2] * L}`}
-            fill="none" stroke="#ffd400" strokeWidth={4} strokeLinecap="square" />
+        {[[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].map((q, i) => (
+          <path key={i} d={`M ${q[0]} ${q[1] + q[3] * L} V ${q[1]} H ${q[0] + q[2] * L}`}
+            fill="none" stroke={GOLD} strokeWidth={4} strokeLinecap="square" />
         ))}
-        <line x1={sx} y1={cy} x2={lineX} y2={lineY} stroke="#ffd400" strokeWidth={2.5} />
+        <line x1={sx} y1={c.y} x2={lineX} y2={lineY} stroke={GOLD} strokeWidth={2.5} />
       </svg>
       <div style={{
         position: "absolute", left: lx - R, top: ly - R, width: 2 * R, height: 2 * R, borderRadius: "50%",
         overflow: "hidden", background: "#04060c", opacity: o, transform: `scale(${p})`,
-        boxShadow: "0 0 0 4px #ffd400, 0 24px 60px rgba(0,0,0,.75)",
+        boxShadow: `0 0 0 4px ${GOLD}, 0 24px 60px rgba(0,0,0,.75)`,
       }}>
+        {/* circle ke andar: pehle camera transform, phir magnification */}
         <div style={{
           position: "absolute", left: 0, top: 0, width: W, height: H, transformOrigin: "0 0",
-          transform: `translate(${R - cx * zs}px, ${R - cy * zs}px) scale(${zs})`,
+          transform: `translate(${R - c.x * zs}px, ${R - c.y * zs}px) scale(${zs})`,
         }}>
-          <Img src={staticFile(shot.src)} style={{width: "100%", height: "100%", objectFit: "contain"}} />
+          <div style={{
+            width: W, height: H, transformOrigin: "50% 50%",
+            transform: `translate(${cam.mx}px, ${cam.my}px) scale(${cam.sc})`,
+          }}>
+            <Img src={staticFile(span.shot.src)} style={{width: "100%", height: "100%", objectFit: "contain"}} />
+          </div>
         </div>
       </div>
       {lens.label && (
         <div style={{
-          position: "absolute", left: lx, top: ly + R + 44, transform: "translate(-50%,-50%)", opacity: o * p,
-          fontFamily: FONT, fontWeight: 600, fontSize: 28, letterSpacing: 6, color: "#fff",
+          position: "absolute", left: lx, top: ly + R + 46, transform: "translate(-50%,-50%)", opacity: o * p,
+          fontFamily: FONT, fontWeight: 700, fontSize: 28, letterSpacing: 6, color: PAPER,
           textShadow: "0 2px 12px #000", whiteSpace: "nowrap",
         }}>
           {String(lens.label).toUpperCase()}
@@ -265,11 +285,12 @@ export const ShotsScene: React.FC<{beat: Beat}> = ({beat}) => {
         );
       })}
       {lenses.map((l, i) => (
-        <LensView key={i} lens={l} shots={shots} />
+        <LensView key={i} lens={l} shots={shots} total={total} />
       ))}
-      <Spotlight spots={beat.spots} />
+      <Spotlight spots={beat.spots} shots={shots} total={total} />
       <Hud items={beat.hud} />
       <Grade />
     </AbsoluteFill>
   );
 };
+

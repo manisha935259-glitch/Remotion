@@ -102,11 +102,12 @@
   {"id":"g2","cue":"mudo-0.3","media":{"pick":"saturn#14","min_width":300},"trans":"glitch","move":"panR","label":"Family Portrait | 60 frames"},
   {"id":"g3","cue":"arab-0.3","media":{"pick":"pale#3","min_width":300},"trans":"zoom","move":"push","leak":true},
   {"id":"g4","cue":"sab-0.2","media":{"type":"video","queries":[],"pixabay":"earth from space","clip":14},"trans":"rack","move":"pull"},
-  {"id":"g5","cue":"bindu-0.4","media":{"pick":"pale#1","min_width":150},"trans":"iris","move":"push","label":"Voyager 1 | 1990"},
+  {"id":"g5","cue":"bindu-0.4","media":{"pick":"pale#1","min_width":150},"trans":"iris","move":"still","parallax":0.35,"label":"Voyager 1 | 1990"},
   {"id":"g6","cue":"naam-0.2","media":{"pick":"pale#3","min_width":300},"trans":"blinds","move":"panL","label":"Pale Blue Dot"},
   {"id":"g7","cue":"phir-0.2","media":{"type":"video","queries":[],"pixabay":"space stars flying","clip":10},"trans":"zoom","move":"push"}
  ],
- "spots":[{"cue":"bindu","dur":4,"region":[0.47,0.40,0.12,0.20],"label":"Dharti"}],
+ "spots":[{"cue":"bindu","dur":4.5,"space":"image","shot":"g5","region":[0.462,0.470,0.075,0.095],"label":"Dharti"}],
+ "diagram":{"lens":[{"shot":"g5","cue":"bindu+0.5","dur":3.2,"region":[0.462,0.470,0.075,0.095],"label":"Pale Blue Dot","side":"right"}]},
  "hud":[{"kind":"counter","cue":"arab","dur":3,"hold":4,"from":0,"to":6000000000,"label":"Doori","unit":"KM"}]},
 
 {"scene":"DIAGRAM","tag":"2012: Suraj ki seema paar","pause":0.6,"min":9,
@@ -183,12 +184,12 @@
  "tts":"उसके अंदर, एक सोने की रिकॉर्ड है। लहरें। एक माँ का चूमना। पचपन भाषाओं में नमस्ते। वो अरबों साल तक बची रह सकती है। हम न रहें, तब भी। वो चिट्ठी, चलती रहेगी।",
  "cap":"Uske andar, ek sone ki record hai. Lehrein. Ek maa ka chumna. Pachpan bhashaon mein namaste. Wo arabon saal tak bachi reh sakti hai. Hum na rahein, tab bhi. Wo chitthi, chalti rahegi.",
  "shots":[
-  {"id":"n1","t":0,"media":{"pick":"golden#2","min_width":600},"trans":"fade","move":"still","label":"Golden Record"},
+  {"id":"n1","t":0,"media":{"pick":"golden#2","min_width":600},"trans":"fade","move":"still","parallax":0.45,"label":"Golden Record"},
   {"id":"n2","cue":"lehrein-0.2","media":{"type":"video","queries":[],"pixabay":"ocean waves","clip":10},"trans":"slide","move":"push"},
   {"id":"n3","cue":"maa-0.2","media":{"type":"video","queries":[],"pixabay":"mother kissing baby","clip":10},"trans":"rack","move":"push"},
   {"id":"n4","cue":"pachpan-0.2","media":{"pick":"golden#5","min_width":300},"trans":"iris","move":"push"},
   {"id":"n5","cue":"arabon-0.2","media":{"type":"video","queries":[],"pixabay":"milky way stars","clip":12},"trans":"zoom","move":"pull","leak":true},
-  {"id":"n6","cue":"chalti-0.5","media":{"pick":"golden#2","min_width":600},"trans":"fade","move":"pull"}
+  {"id":"n6","cue":"chalti-0.5","media":{"pick":"golden#2","min_width":600},"trans":"fade","move":"still","parallax":0.4}
  ],
- "diagram":{"lens":[{"shot":"n1","cue":"sone-0.3","dur":3,"region":[0.12,0.2,0.28,0.5],"label":"Golden Record","side":"right"}]}}
+ "diagram":{}}
    ]
