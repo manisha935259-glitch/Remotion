@@ -273,16 +273,20 @@ def ask_json(prompt: str, *, images=None, tag: str = "", validate=None, use_cach
 
 
 def probe() -> list:
-    """Doctor ke liye: har configured provider par ek chhota live call."""
+    """Doctor ke liye: har configured provider par ek chhota live call (model list bhi try)."""
     out = []
     for p in providers():
         t0 = time.time()
-        try:
-            CALLERS[p](f'Return JSON only: {{"ok": true}}', None, _models(p)[0])
-            out.append({"provider": p, "ok": True, "ms": int((time.time() - t0) * 1000)})
-        except Exception as e:
-            out.append({"provider": p, "ok": False, "ms": int((time.time() - t0) * 1000),
-                        "error": f"{type(e).__name__}: {str(e)[:120]}"})
+        ok_model, err = None, None
+        for m in _models(p):
+            try:
+                CALLERS[p]('Return JSON only: {"ok": true}', None, m)
+                ok_model = m
+                break
+            except Exception as e:
+                err = f"{type(e).__name__}: {str(e)[:110]}"
+        out.append({"provider": p, "ok": bool(ok_model), "model": ok_model,
+                    "ms": int((time.time() - t0) * 1000), "error": None if ok_model else err})
     return out
 
 

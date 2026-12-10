@@ -43,19 +43,24 @@ def check():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--probe", action="store_true")
+    ap.add_argument("--out", default="", help="markdown yahan bhi likho (jaise qc/doctor.md)")
     a = ap.parse_args()
 
     rows = check()
     live = llm.probe() if a.probe else []
     for r in live:
-        rows.append({"name": f"probe {r['provider']}", "ok": r["ok"],
-                     "note": f"{r['ms']}ms" + (" · " + r["error"] if r.get("error") else "")})
+        note = f"{r['model']} · {r['ms']}ms" if r["ok"] else f"FAIL · {r.get('error') or ''}"
+        rows.append({"name": f"probe {r['provider']}", "ok": r["ok"], "note": note})
 
     lines = ["### Doctor", "", "| cheez | status | note |", "|---|---|---|"]
     for r in rows:
         lines.append(f"| {r['name']} | {'✅' if r['ok'] else '⚠️ missing'} | {r['note']} |")
     out = "\n".join(lines)
     print(out)
+    if a.out:
+        from pathlib import Path as _P
+        _P(a.out).parent.mkdir(parents=True, exist_ok=True)
+        _P(a.out).write_text(out + "\n", encoding="utf-8")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             f.write(out + "\n")
