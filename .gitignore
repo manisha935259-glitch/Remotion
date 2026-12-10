@@ -25,3 +25,8 @@ __pycache__/
 
 # local QC stills / review images
 qc/
+
+# LLM cache + generated script (build ke andar banti hai)
+.llm-cache/
+writer_report.json
+script.gen.json

@@ -393,8 +393,20 @@ def _media(spec, name):
 
 
 def media(spec, name):
-    p = _media(spec, name)
+    """Best-effort media: 3 tries, phir fallback (procedural starfield). Kabhi crash nahi."""
+    p = None
+    for attempt in range(1, 4):
+        try:
+            p = _media(spec, name)
+            if p:
+                break
+        except Exception as e:  # network / API / ffmpeg — koi bhi
+            print(f"MEDIA TRY {attempt} fail {name}: {type(e).__name__} {str(e)[:120]}")
+            time.sleep(2 * attempt)
     STATS["media_ok" if p else "media_missing"] += 1
+    if not p:
+        WARNINGS.append({"beat": name, "scene": "MEDIA",
+                         "warning": "media nahi mila — fallback visual chalega"})
     return p
 
 
@@ -426,6 +438,18 @@ def probe(path):
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                         "-of", "csv=p=0", path], capture_output=True, text=True)
     return float(r.stdout.strip())
+
+
+async def speak_with_retry(i, text, tries=3):
+    last = None
+    for attempt in range(1, tries + 1):
+        try:
+            return await speak(i, text)
+        except Exception as e:
+            last = e
+            print(f"VOICE TRY {attempt} fail beat {i}: {type(e).__name__} {str(e)[:120]}")
+            await asyncio.sleep(2 * attempt)
+    raise last
 
 
 async def speak(i, text):
@@ -568,7 +592,16 @@ async def main():
         print("PREFLIGHT WARN beat", w["beat"], "-", w["warning"])
     t, beats, empty = 0.0, [], []
     for i, b in enumerate(SCRIPT):
-        events, dur = await speak(i, b["tts"])
+        try:
+            events, dur = await speak_with_retry(i, b["tts"])
+        except Exception as e:
+            # voice na bane to bhi video ruke nahi: text se duration ka andaza
+            words_n = max(1, len((b.get("tts") or "").split()))
+            est = round(words_n / 2.6 + 0.6, 2)
+            print(f"VOICE FAIL beat {i} -> silent beat ({est}s) [{type(e).__name__}]")
+            WARNINGS.append({"beat": i, "scene": "VOICE",
+                             "warning": f"voice nahi bani — beat silent ({est}s)"})
+            events, dur = [], est
         await asyncio.sleep(1.5)
         words = build_words(b["cap"], events, dur)
         for w in words:
