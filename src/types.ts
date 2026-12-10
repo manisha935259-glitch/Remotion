@@ -96,6 +96,19 @@ export type ModelLabel = {
   dy?: number;
 };
 
+export type OverlayKind = "circle" | "bracket" | "arrow" | "scan" | "grid" | "ruler";
+
+export type Overlay = {
+  kind: OverlayKind;
+  t?: number;
+  cue?: string;
+  dur: number;
+  /** photo ke andar normalized [x, y, w, h] */
+  region: [number, number, number, number];
+  label?: string;
+  side?: "left" | "right";
+};
+
 export type Shot = {
   id: string;
   kind?: "image" | "video";
@@ -110,9 +123,13 @@ export type Shot = {
   leak?: boolean;
   /** 2.5D depth: photo ke peeche/aage planes kitna move karein (0 = off, 1 = normal) */
   parallax?: number;
+  /** photo par annotations (circle/bracket/arrow/scan/grid/ruler) */
+  overlays?: Overlay[];
 };
 
 export type Beat = {
+  /** beat ke shuru me chapter card (number + title + subtitle) */
+  chapter?: {n?: string; title?: string; sub?: string};
   scene: "LAYERS" | "MODEL" | "DIAGRAM" | "SHOTS";
   start: number;
   end: number;
@@ -132,4 +149,11 @@ export type Beat = {
   cues?: Record<string, number>;
 };
 
-export type Props = {beats: Beat[]; music?: string};
+export type Props = {
+  beats: Beat[];
+  music?: string;
+  /** shuru ka title card; na ho to default "Voyager 1" aata hai */
+  title?: {title: string; sub?: string; kicker?: string};
+  /** aakhir ka card */
+  end?: {title?: string; lines?: string[]};
+};

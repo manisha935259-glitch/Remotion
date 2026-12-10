@@ -473,7 +473,7 @@ async def main():
 
         beat = {"scene": b.get("scene", "LAYERS"), "text": b["cap"], "words": words,
                 "audio": f"voice/b{i}.mp3"}
-        for k in ("tag", "spots", "hud", "cam", "model", "labels", "diagram"):
+        for k in ("tag", "chapter", "spots", "hud", "cam", "model", "labels", "diagram"):
             if b.get(k):
                 beat[k] = b[k]
         for k in ("layers", "shots"):
