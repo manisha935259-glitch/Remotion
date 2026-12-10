@@ -21,11 +21,11 @@ const SpaceFallback: React.FC<{seed: number; t: number}> = ({seed, t}) => {
       s = (s * 1664525 + 1013904223) % 4294967296;
       return s / 4294967296;
     };
-    return Array.from({length: 190}, () => ({
+    return Array.from({length: 260}, () => ({
       x: r() * 100,
       y: r() * 100,
-      d: 0.8 + r() * 2.4,
-      o: 0.2 + r() * 0.8,
+      d: 1.2 + r() * 3.2,
+      o: 0.35 + r() * 0.65,
     }));
   }, [seed]);
   return (

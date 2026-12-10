@@ -88,8 +88,9 @@ RULES:
 5. Ye phrases bilkul band: {", ".join(BANNED)}.
 6. Chapter marker sirf wahan jahan naya hissa shuru ho (max 6), `n` "01".."06".
 7. Har beat me 3 `shots`: `t_frac` 0.0, 0.34, 0.68. Har shot ke `media.queries` me English
-   words jo NASA/Wikimedia par **asli** photo layen (jaise "M87 black hole event horizon telescope"),
-   nahi ki generic "cinematic space".
+   words jo NASA/Wikimedia par **asli** photo layen — **2-4 shabd, chhoti query**
+   (jaise "M87 black hole", "event horizon telescope", "LIGO laser"), nahi ki lambi line
+   aur nahi generic "cinematic space".
 8. `trans`/`move` rotate karo — lagatar same transition nahi. `scene` sirf "SHOTS" rakho.
 9. `label` chhota English text (optional, 2-4 shabd).
 10. Sirf JSON do — koi explanation, koi ```fence nahi.

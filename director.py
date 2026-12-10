@@ -317,9 +317,29 @@ def fetch_pixabay(q, mtype, name, clip):
 
 
 COMMONS = "https://commons.wikimedia.org/w/api.php"
+# topic-level broad queries (workflow env se) — jab shot-specific query kuch na de
+FQ = [q.strip() for q in (os.environ.get("FALLBACK_QUERIES") or "").split("|") if q.strip()]
 
 
-def fetch_wikimedia(q, mtype, name, clip):
+def query_variants(q):
+    """Lambe LLM query ko chhota karke try karo — NASA/Commons search chhoti query par chalta hai."""
+    q = " ".join(str(q or "").split())
+    if not q:
+        return []
+    w = q.split()
+    out = [q]
+    for n in (4, 3, 2):
+        if len(w) > n:
+            out.append(" ".join(w[:n]))
+    seen, uniq = set(), []
+    for v in out + FQ:
+        if v.lower() not in seen:
+            seen.add(v.lower())
+            uniq.append(v)
+    return uniq
+
+
+def fetch_wikimedia(q, mtype, name, clip, min_px=800):
     """Wikimedia Commons se real photo — free licence, resolution + licence check ke saath."""
     if mtype != "image" or not q:
         return None
@@ -335,7 +355,7 @@ def fetch_wikimedia(q, mtype, name, clip):
         ii = (pg.get("imageinfo") or [{}])[0]
         w = int(ii.get("width") or 0)
         url = ii.get("url")
-        if not url or w < 900 or not url.lower().endswith((".jpg", ".jpeg", ".png")):
+        if not url or w < min_px or not url.lower().endswith((".jpg", ".jpeg", ".png")):
             continue
         meta = ii.get("extmetadata") or {}
         lic = str((meta.get("LicenseShortName") or {}).get("value") or "")
@@ -365,11 +385,19 @@ def nasa_try(spec, name, dmust):
     cands = []
     if spec.get("nasa_id"):
         cands.append((spec["nasa_id"], "(given id)"))
+    qs = []
     for q in spec.get("queries", []):
+        qs += query_variants(q)
+    for q in qs[:6]:
         try:
-            cands += nasa_search(q, mtype, must, tmust, texcl, dmust)[:8]
+            got = nasa_search(q, mtype, must, tmust, texcl, dmust)
+            if got:
+                print(f"  nasa search '{q}' -> {len(got)}")
+                cands += got[:8]
         except Exception as e:
             print("nasa search fail", q, e)
+        if len(cands) >= 10:
+            break
     seen = set()
     tried = 0
     for nid, title in cands:
@@ -422,13 +450,17 @@ def _media(spec, name):
         return p
     # real photo chahiye: Commons par try karo (NASA se pehle nahi, kyunki NASA public-domain hai)
     wq = spec.get("wikimedia") or ((spec.get("queries") or [None])[0])
-    if mtype == "image" and wq:
-        try:
-            p = fetch_wikimedia(wq, mtype, name, clip)
-            if p:
-                return p
-        except Exception as e:
-            print("wikimedia fail", name, e)
+    if mtype == "image" and (wq or FQ):
+        for q in (query_variants(wq) if wq else FQ)[:5]:
+            try:
+                p = fetch_wikimedia(q, mtype, name, clip)
+                if p:
+                    return p
+                p = fetch_wikimedia(q, mtype, name, clip, min_px=600)  # thoda relax
+                if p:
+                    return p
+            except Exception as e:
+                print("wikimedia fail", name, q, e)
     if spec.get("pixabay") and PIX:
         try:
             p = fetch_pixabay(spec["pixabay"], mtype, name, clip)
@@ -666,6 +698,14 @@ async def main():
             lst = prep(b.get(k), i)
             if lst:
                 beat[k] = lst
+        if beat["scene"] == "SHOTS" and not any(s.get("src") for s in beat.get("shots") or []):
+            # last safety: topic-level broad query se ek real photo le aao (kaala frame na aaye)
+            rescue = (FQ[:2] or [beat.get("tag") or "space"])
+            got = media({"type": "image", "queries": rescue, "min_width": 700}, f"s{i}_rescue")
+            if got:
+                beat["shots"] = [{"id": f"{i}r", "t": 0, "src": got,
+                                  "kind": "image", "trans": "fade", "move": "push"}]
+                print(f"RESCUE shot beat {i} <- {got}")
         if beat["scene"] == "SHOTS" and not any(s.get("src") for s in beat.get("shots") or []):
             empty.append(i)
             WARNINGS.append({"beat": i, "scene": "SHOTS",
