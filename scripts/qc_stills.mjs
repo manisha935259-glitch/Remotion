@@ -30,10 +30,20 @@ if (picks.length === 0) {
     const start = b.start * FPS;
     const len = b.end - b.start;
     if (b.chapter) add(`ch${String(b.chapter.n).padStart(2, "0")}_card`, start + 20);
-    const hasOverlay = (b.shots || []).some((s) => s.overlays && s.overlays.length);
-    if (hasOverlay) {
-      [0.35, 0.5, 0.65, 0.8].forEach((p, k) => add(`ov_b${i + 1}_${k + 1}`, start + p * len * FPS));
-    }
+    // overlay / lens ke exact moment (t director se resolved aata hai)
+    (b.shots || []).forEach((s) => {
+      (s.overlays || []).forEach((o, k) => {
+        add(`ov_b${i + 1}_${s.id}_${k + 1}`, start + ((o.t ?? 0) + 0.9) * FPS);
+      });
+    });
+    ((b.diagram && b.diagram.lens) || []).forEach((l, k) => {
+      add(`lens_b${i + 1}_${k + 1}`, start + ((l.t ?? 0) + 1.2) * FPS);
+    });
+    (b.spots || []).forEach((sp, k) => {
+      add(`spot_b${i + 1}_${k + 1}`, start + ((sp.t ?? 0) + 0.9) * FPS);
+    });
+    // beat ke beech ka ek general frame (scene quality check)
+    if (i % 3 === 0) add(`mid_b${i + 1}`, start + len * 0.55 * FPS);
   });
   add("end_card", maxEnd * FPS - 2.2 * FPS);
 }

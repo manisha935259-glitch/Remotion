@@ -9,7 +9,7 @@ PIX = os.environ.get("PIXABAY_KEY", "")
 UA = "VoyagerDocBot/1.0 (personal project)"
 NASA = "https://images-api.nasa.gov"
 
-STATS = {"media_ok": 0, "media_missing": 0}
+STATS = {"media_ok": 0, "media_missing": 0, "baked": 0}
 WARNINGS = []
 
 os.makedirs("public/voice", exist_ok=True)
@@ -168,10 +168,114 @@ def finish(raw, mtype, name, clip):
                         "-c:v", "libx264", "-crf", "20", "-preset", "fast",
                         "-pix_fmt", "yuv420p", out], check=True)
     else:
-        out = f"public/media/{name}.jpg"
+        os.makedirs(RAW_DIR, exist_ok=True)
+        out = f"{RAW_DIR}/{name}.jpg"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw,
                         "-vf", "scale='min(2400,iw)':-2:flags=lanczos", "-q:v", "2", out], check=True)
+        # render ke liye canvas-baked version (map_shots coordinate bhi isi par convert karta hai)
+        bake_image(f"media/{name}.jpg")
+        out = f"public/media/{name}.jpg"
     return out[len("public/"):]
+
+
+# ---------------- canvas bake ----------------
+# Problem jo fix hua: portrait/4:3 photo `objectFit: contain` se frame ke beech me chhoti
+# dikhti thi, par lens/spotlight/overlay ka math normalized *frame* coordinate maanta tha.
+# Isliye "Pale Blue Dot" par gola center me ban jata tha jabki dot photo ke kinare par tha.
+# Fix: har photo ko render se pehle canvas (16:9) me bake kar dete hain — photo ka
+# normalized coordinate ab seedha screen coordinate hai. Script me region aaj bhi
+# ORIGINAL photo ke hisaab se likha jata hai, director use canvas par convert karta hai.
+CANVAS_W, CANVAS_H = 1920, 1080
+RAW_DIR = "public/media/raw"
+MAPS = {}   # media path -> (sx, ox, sy, oy) : canvas_norm = norm * s + o
+
+
+def img_size(path):
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
+                            "-show_entries", "stream=width,height", "-of", "csv=p=0", path],
+                           capture_output=True, text=True)
+        w, h = r.stdout.strip().split(",")[:2]
+        return int(w), int(h)
+    except Exception:
+        pass
+    # ffprobe na ho to ffmpeg ke stderr se hi size nikal lo
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", path], capture_output=True, text=True)
+    m = re.search(r", (\d{2,5})x(\d{2,5})[, ]", r.stderr)
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def bake_image(path):
+    """public/<path> (image) ko canvas ratio me bake karta hai. Return mapping."""
+    if path in MAPS:
+        return MAPS[path]
+    src = "public/" + path
+    name = os.path.basename(path)
+    raw = os.path.join(RAW_DIR, name)
+    os.makedirs(RAW_DIR, exist_ok=True)
+    # purane cache me baked file ho sakti hai -> use raw maan kar ek hi baar alag karo
+    if not os.path.isfile(raw) and os.path.isfile(src):
+        shutil.move(src, raw)
+    if not os.path.isfile(raw):
+        MAPS[path] = None
+        return None
+    size = img_size(raw)
+    if not size:
+        MAPS[path] = None
+        return None
+    iw, ih = size
+    cover = abs((iw / ih) / (CANVAS_W / CANVAS_H) - 1) <= 0.18
+    if cover:
+        s = max(CANVAS_W / iw, CANVAS_H / ih)
+        vf = f"scale={CANVAS_W}:{CANVAS_H}:force_original_aspect_ratio=increase,crop={CANVAS_W}:{CANVAS_H}"
+    else:
+        s = min(CANVAS_W / iw, CANVAS_H / ih)
+        vf = (f"scale={CANVAS_W}:{CANVAS_H}:force_original_aspect_ratio=decrease,"
+              f"pad={CANVAS_W}:{CANVAS_H}:(ow-iw)/2:(oh-ih)/2:color=black")
+    dw, dh = iw * s, ih * s
+    ox, oy = (CANVAS_W - dw) / 2, (CANVAS_H - dh) / 2
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-vf",
+                    vf + ",setsar=1", "-q:v", "2", src], check=True)
+    m = (dw / CANVAS_W, ox / CANVAS_W, dh / CANVAS_H, oy / CANVAS_H)
+    MAPS[path] = m
+    STATS["baked"] += 1
+    print(f"BAKE {name} {iw}x{ih} -> {CANVAS_W}x{CANVAS_H} ({'cover' if cover else 'contain'})")
+    return m
+
+
+def map_rect(path, rect):
+    m = bake_image(path)
+    if not m or not rect or len(rect) < 4:
+        return rect
+    sx, ox, sy, oy = m
+    x, y, w, h = rect[:4]
+    return [round(ox + x * sx, 5), round(oy + y * sy, 5), round(w * sx, 5), round(h * sy, 5)]
+
+
+def map_shots(beats):
+    """shots ke focus/overlays aur diagram.lens ke region ko canvas coordinate me badalta hai."""
+    for b in beats:
+        byid = {}
+        for sh in b.get("shots") or []:
+            src = sh.get("src")
+            if not src or not src.endswith(".jpg"):
+                continue
+            byid[sh.get("id")] = src
+            if sh.get("focus"):
+                sh["focus"] = map_rect(src, sh["focus"])
+            for ov in sh.get("overlays") or []:
+                if ov.get("region"):
+                    ov["region"] = map_rect(src, ov["region"])
+        lens = ((b.get("diagram") or {}).get("lens") or [])
+        for l in lens:
+            src = byid.get(l.get("shot"))
+            if src and l.get("region"):
+                l["region"] = map_rect(src, l["region"])
+        for sp in b.get("spots") or []:
+            if sp.get("region") and sp.get("space") == "image":
+                src = byid.get(sp.get("shot")) or (list(byid.values())[:1] or [None])[0]
+                if src:
+                    sp["region"] = map_rect(src, sp["region"])
 
 
 def fetch_nasa(nid, mtype, name, clip):
@@ -499,6 +603,9 @@ async def main():
         print(f"beat {i} {beat['scene']} voice={dur:.1f}s events={len(events)} start={beat['start']} end={beat['end']}")
         t = t + length - OVERLAP
 
+    # photo coordinate == screen coordinate (lens/overlay alignment)
+    map_shots(beats)
+
     out = {"beats": beats}
     if os.path.exists("public/music.mp3"):
         out["music"] = "music.mp3"
@@ -516,6 +623,7 @@ async def main():
         "voice_ok": sum(1 for b in beats if b.get("audio")),
         "media_ok": STATS["media_ok"],
         "media_missing": STATS["media_missing"],
+        "baked_images": STATS["baked"],
         "scenes": scenes,
         "empty_beats": empty,
         "warnings": WARNINGS,
@@ -524,4 +632,5 @@ async def main():
     print(f"total seconds: {beats[-1]['end']:.1f} | media ok {STATS['media_ok']} / missing {STATS['media_missing']} | warnings {len(WARNINGS)}")
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

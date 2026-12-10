@@ -20,11 +20,17 @@ const DEFAULT_TITLE = {
 
 const DEFAULT_END_LINES = ["1977 · launch", "1979 · Jupiter", "1980 · Saturn", "1990 · Pale Blue Dot", "2012 · interstellar"];
 
-const FadeText: React.FC<{dur: number; from: number; children: React.ReactNode}> = ({dur, from, children}) => {
+const FadeText: React.FC<{dur: number; from: number; mult?: number; children: React.ReactNode}> = ({
+  dur,
+  from,
+  mult = 1,
+  children,
+}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const b = Math.max(from + 20, dur - OVERLAP * fps);
-  const o = interpolate(f, [from, from + 8, b - 8, b], [0, 1, 1, 0], clamp);
+  const o = interpolate(f, [from, from + 8, b - 8, b], [0, 1, 1, 0], clamp) * mult;
+  if (o <= 0.001) return null;
   return <AbsoluteFill style={{opacity: o}}>{children}</AbsoluteFill>;
 };
 
@@ -47,6 +53,11 @@ export const DocumentaryVideo: React.FC<Props> = ({beats, music, title, end}) =>
   const titleFrames = Math.round(TITLE_SEC * fps);
   const endFrames = Math.min(Math.round(END_SEC * fps), Math.max(30, durationInFrames - 30));
   const chapterFrames = Math.round(CHAPTER_SEC * fps);
+  const endFrom = Math.max(0, durationInFrames - endFrames);
+  // title/end card ke andar koi purana text na dikhe — warna layered/AI-made lagta hai
+  const chrome =
+    interpolate(frame, [titleFrames - 12, titleFrames + 2], [0, 1], clamp) *
+    interpolate(frame, [endFrom - 4, endFrom + 10], [1, 0], clamp);
 
   return (
     <AbsoluteFill style={{background: "#000"}}>
@@ -56,6 +67,11 @@ export const DocumentaryVideo: React.FC<Props> = ({beats, music, title, end}) =>
         {beats.map((b, i) => {
           const from = Math.round(b.start * fps);
           const dur = Math.max(30, Math.round((b.end - b.start) * fps));
+          const fLocal = frame - from;
+          // chapter card jab tak upar hai tab tak caption/lower-third band
+          const cardMask = b.chapter
+            ? interpolate(fLocal, [chapterFrames - 4, chapterFrames + 8], [0, 1], clamp)
+            : 1;
           return (
             <Sequence key={i} from={from} durationInFrames={dur}>
               <SceneShell dur={dur}>
@@ -74,10 +90,10 @@ export const DocumentaryVideo: React.FC<Props> = ({beats, music, title, end}) =>
                 </Sequence>
               )}
 
-              <FadeText dur={dur} from={4}>
+              <FadeText dur={dur} from={4} mult={chrome * cardMask}>
                 <LowerThird text={b.tag} />
               </FadeText>
-              <FadeText dur={dur} from={Math.round(LEAD * fps)}>
+              <FadeText dur={dur} from={Math.round(LEAD * fps)} mult={chrome * cardMask}>
                 <Captions beat={b} />
               </FadeText>
               {b.audio && (
@@ -89,7 +105,9 @@ export const DocumentaryVideo: React.FC<Props> = ({beats, music, title, end}) =>
           );
         })}
 
-        <ChapterProgress beats={beats} total={totalSec} />
+        <AbsoluteFill style={{opacity: chrome}}>
+          <ChapterProgress beats={beats} total={totalSec} />
+        </AbsoluteFill>
 
         {beats.length > 0 && (
           <Sequence from={0} durationInFrames={titleFrames} layout="none">

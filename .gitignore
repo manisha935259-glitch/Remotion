@@ -22,3 +22,6 @@ seg.mp4
 # python
 __pycache__/
 *.pyc
+
+# local QC stills / review images
+qc/
