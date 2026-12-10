@@ -91,7 +91,9 @@ jobs:
           PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
           SKETCHFAB_KEY: ${{ secrets.SKETCHFAB_KEY }}
           LLM_CACHE_DIR: .llm-cache
-        run: python3 scripts/doctor.py || true
+        run: |
+          mkdir -p qc
+          python3 scripts/doctor.py --probe --out qc/doctor.md || true
 
       # media/voice downloads me network flaky hota hai: script same ho to cache se uthao
       # repo policy: har action full-length commit SHA par pinned hona chahiye
@@ -165,6 +167,8 @@ jobs:
           git rm -rq --cached . >/dev/null 2>&1 || true
           git add -f qc
           git commit -qm "qc stills ${{ github.run_id }}"
+          git add -f qc/doctor.md 2>/dev/null || true
+          git commit -qm "qc report ${{ github.run_id }}" || true
           git push -q -f origin qc-${{ github.run_id }}
 
   render:
