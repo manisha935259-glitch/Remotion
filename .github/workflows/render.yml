@@ -28,6 +28,12 @@ on:
           - swangle
           - angle
         default: swangle
+      stills:
+        description: "QC stills scale (0.5 = frames issue, 0 = off)"
+        default: "0"
+      stills_frames:
+        description: "QC stills ke explicit frames (jaise 120:title,900:jup) — khaali = auto"
+        default: ""
       fresh_media:
         description: "Media/voice cache ignore karke dobara download karein"
         type: choice
@@ -129,6 +135,24 @@ jobs:
           if [ -f build_report.json ]; then git add -f build_report.json; fi
           git commit -qm "build ${{ github.run_id }}"
           git push -q origin build-${{ github.run_id }}
+
+      # optional: kuch important frames jpg me ek qc-<run> branch par (sirf QC ke liye)
+      - name: QC stills
+        if: ${{ inputs.stills != '0' && inputs.stills != '' }}
+        env:
+          STILL_SCALE: ${{ inputs.stills }}
+          STILL_FRAMES: ${{ inputs.stills_frames }}
+        run: |
+          set -e
+          npm install --no-audit --no-fund
+          npx remotion browser ensure
+          node scripts/qc_stills.mjs
+          BR=$(git rev-parse --abbrev-ref HEAD)
+          git checkout -q -b qc-${{ github.run_id }}
+          git add -f qc
+          git commit -qm "qc stills ${{ github.run_id }}"
+          git push -q origin qc-${{ github.run_id }}
+          git checkout -q "$BR"
 
   render:
     needs: plan
