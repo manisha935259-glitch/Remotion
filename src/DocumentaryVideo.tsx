@@ -78,6 +78,10 @@ export const DocumentaryVideo: React.FC<Props> = ({beats, music, title, end}) =>
                 <Body beat={b} />
               </SceneShell>
 
+              {b.chapter && (
+                <AbsoluteFill style={{opacity: 1 - cardMask, background: "rgba(2,3,8,.55)"}} />
+              )}
+
               {/* chapter card: scene ke upar, pehle ~2.7 second */}
               {b.chapter && (
                 <Sequence from={0} durationInFrames={Math.min(chapterFrames, dur)} layout="none">
@@ -104,6 +108,15 @@ export const DocumentaryVideo: React.FC<Props> = ({beats, music, title, end}) =>
             </Sequence>
           );
         })}
+
+        {/* title/end card ke peeche scene ko dim + blur karo — warna shot label/photo edge
+            card ke upar se jhaankte hain aur "layered" lagta hai */}
+        <AbsoluteFill style={{
+          opacity: 1 - chrome,
+          background: "rgba(2,3,8,.82)",
+          backdropFilter: "blur(10px)",
+          WebkitBackdropFilter: "blur(10px)",
+        }} />
 
         <AbsoluteFill style={{opacity: chrome}}>
           <ChapterProgress beats={beats} total={totalSec} />
