@@ -113,6 +113,9 @@ jobs:
             cp script.json script.gen.json
           fi
           echo "SCRIPT_FILE=script.gen.json" >> "$GITHUB_ENV"
+          if [ -n "${{ inputs.topic }}" ]; then
+            python3 -c "import json;d=json.load(open('${{ inputs.topic }}'));q=(d.get('queries') or [])+(d.get('keywords') or []);print('FALLBACK_QUERIES='+'|'.join(q[:6]))" >> "$GITHUB_ENV" || true
+          fi
           python3 -c "import json;d=json.load(open('script.gen.json'));print('SCRIPT BEATS:',len(d))" || true
 
       # media/voice downloads me network flaky hota hai: script same ho to cache se uthao
