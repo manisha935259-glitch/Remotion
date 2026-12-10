@@ -93,14 +93,15 @@ facts = Path(TMP) / "facts.json"
 facts.write_text(json.dumps({"topic": "Voyager 1", "angle": "ek chitthi",
                              "facts": [{"label": "Launch", "value": "5 September 1977"},
                                        {"label": "Doori", "value": "24 arab kilometer"}]}), encoding="utf-8")
-data, meta = writer.write_script(str(facts), str(Path(TMP) / "script.gen.json"), count=10)
+beats, meta = writer.write_script(str(facts), str(Path(TMP) / "script.gen.json"), count=10)
 check("offline writer ne script bana di (pipeline nahi ruki)", meta["fallback"] is not None
-      and len(data["beats"]) >= 6, f"fallback={meta['fallback']}")
+      and len(beats) >= 6, f"fallback={meta['fallback']}")
 try:
-    writer.validate_script(data)
+    writer.validate_script({"beats": beats})
     check("offline script schema valid hai", True)
 except ValueError as e:
     check("offline script schema valid hai", False, str(e))
+check("output list hai (director ko yahi chahiye)", isinstance(beats, list))
 
 # 5) cache: dobara wahi prompt -> provider call nahi
 call_count = {"n": 0}
