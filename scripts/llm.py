@@ -130,7 +130,7 @@ def _gemini(prompt: str, images, model: str) -> str:
         parts.append({"inline_data": {"mime_type": im.get("mime", "image/jpeg"), "data": im["b64"]}})
     data = _post(url, {
         "contents": [{"role": "user", "parts": parts}],
-        "generationConfig": {"temperature": 0.95, "responseMimeType": "application/json", "maxOutputTokens": 8192},
+        "generationConfig": {"temperature": 0.95, "responseMimeType": "application/json", "maxOutputTokens": 16384},
     }, {})
     try:
         return data["candidates"][0]["content"]["parts"][0]["text"]
