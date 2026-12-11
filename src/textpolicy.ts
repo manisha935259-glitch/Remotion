@@ -61,6 +61,21 @@ export const labelKind = (text?: string | null): LabelKind => {
   return "name";
 };
 
+/**
+ * Label aur caption ek hi baat keh rahe hain? (jaise label "8 TELESCOPES" aur
+ * caption "8 radio telescopes") — aisa ho to label hata do, warna screen par
+ * ek hi cheez do baar dikhti hai.
+ */
+export const sameIdea = (label: string, text: string): boolean => {
+  const norm = (x: string) => x.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const lw = norm(label);
+  if (!lw.length) return false;
+  const tw = new Set(norm(text));
+  if (!tw.size) return false;
+  const hit = lw.filter((w) => tw.has(w) || (w.length > 3 && [...tw].some((t) => t.includes(w)))).length;
+  return hit / lw.length >= 0.5;
+};
+
 /** card ke liye: sirf naam/number rakho, baaki kuch nahi */
 export const cardText = (text?: string | null): string => {
   const t = strip(String(text ?? ""));
