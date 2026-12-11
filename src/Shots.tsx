@@ -6,7 +6,7 @@ import {FONT, SAFE_R, SAFE_T, TRACK, TYPE} from "./theme";
 import {usePal} from "./stylepack";
 import {OverlayLabels, ShotOverlays} from "./overlays";
 import {resolveTrans, transitionStyle} from "./motion";
-import {allowLabel} from "./textpolicy";
+import {allowLabel, sameIdea} from "./textpolicy";
 import {LightSweep} from "./cards";
 import {H, OV, W, camAt, shotSpan, toScreen} from "./shotMath";
 import type {Beat, Shot} from "./types";
@@ -95,7 +95,7 @@ const DepthPlanes: React.FC<{src: string; par: number; lt: number; seed: number}
   );
 };
 
-const ShotView: React.FC<{shot: Shot; dur: number; st: number}> = ({shot, dur, st}) => {
+const ShotView: React.FC<{shot: Shot; dur: number; st: number; caption?: string}> = ({shot, dur, st, caption}) => {
   const pal = usePal();
   const lt = useSec();
   const e = interpolate(lt, [0, OV], [0, 1], {...clamp, easing: ease});
@@ -165,7 +165,7 @@ const ShotView: React.FC<{shot: Shot; dur: number; st: number}> = ({shot, dur, s
           background: `radial-gradient(ellipse 55% 95% at ${10 + lt * 70}% 45%, rgba(255,175,90,.95), rgba(255,90,30,0) 70%)`,
         }} />
       )}
-      {shot.label && allowLabel(shot.label) && (
+      {shot.label && allowLabel(shot.label) && !sameIdea(shot.label, caption || "") && (
         <div style={{
           position: "absolute", right: SAFE_R, top: SAFE_T, display: "flex", alignItems: "center", gap: 14,
           opacity: interpolate(lt, [0.6, 1.1], [0, 1], clamp),
@@ -277,7 +277,7 @@ export const ShotsScene: React.FC<{beat: Beat}> = ({beat}) => {
         return (
           <Sequence key={s.id} from={Math.round(st * fps)}
             durationInFrames={Math.max(2, Math.round((end - st) * fps))} layout="none">
-            <ShotView shot={s} dur={end - st} st={st} />
+            <ShotView shot={s} dur={end - st} st={st} caption={beat.text} />
           </Sequence>
         );
       })}
