@@ -70,13 +70,14 @@ export const ChapterCard: React.FC<{n?: string; title: string; sub?: string; dur
 
   return (
     <AbsoluteFill style={{opacity: o}}>
+      <AbsoluteFill style={{background: "rgba(2,3,8,.62)"}} />
       <AbsoluteFill style={{
-        background: "linear-gradient(90deg, rgba(2,3,8,.94) 0%, rgba(2,3,8,.86) 42%, rgba(2,3,8,0) 78%)",
+        background: "linear-gradient(90deg, rgba(2,3,8,.92) 0%, rgba(2,3,8,.78) 42%, rgba(2,3,8,0) 82%)",
       }} />
       {n && (
         <div style={{
           position: "absolute", left: SAFE_L - 8, top: 250, fontFamily: MONO, fontWeight: 700,
-          fontSize: 190, color: "rgba(255,212,0,.14)", letterSpacing: -4, lineHeight: 1,
+          fontSize: 190, color: pal.accent, opacity: 0.22, letterSpacing: -4, lineHeight: 1,
         }}>{n}</div>
       )}
       <div style={{position: "absolute", left: SAFE_L, top: 430, maxWidth: 1100}}>
@@ -106,11 +107,13 @@ export const EndCard: React.FC<{title: string; lines: string[]; dur: number}> = 
   return (
     <AbsoluteFill style={{background: "rgba(2,3,8,.92)", opacity: o, justifyContent: "center", alignItems: "center"}}>
       <div style={{textAlign: "center"}}>
-        <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 96, letterSpacing: 14, color: pal.paper}}>
+        <div style={{fontFamily: FONT, fontWeight: 700, letterSpacing: title.length > 11 ? 8 : 14,
+          fontSize: title.length > 11 ? 68 : 96, color: pal.paper}}>
           {title.toUpperCase()}
         </div>
-        <div style={{height: 2, width: 520, background: "rgba(255,212,0,.7)", margin: "26px auto"}} />
-        <div style={{display: "flex", gap: 34, justifyContent: "center", alignItems: "center"}}>
+        <div style={{height: 2, width: 520, background: pal.accent, opacity: 0.65, margin: "26px auto"}} />
+        <div style={{display: "flex", flexWrap: "wrap", gap: 26, maxWidth: 1420,
+          justifyContent: "center", alignItems: "center", rowGap: 14}}>
           {lines.map((l, i) => {
             const p = interpolate(f, [12 + i * 6, 34 + i * 6], [0, 1], {...clamp, easing: ease});
             return (
