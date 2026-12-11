@@ -176,6 +176,7 @@ export const LayerView: React.FC<{layer: Layer}> = ({layer}) => {
  * photo par zoom/pan chal raha ho to bhi circle usi part par rehta hai (yehi pehle bug tha).
  */
 export const Spotlight: React.FC<{spots?: Spot[]; shots?: Shot[]; total?: number}> = ({spots = [], shots, total = 0}) => {
+  const pal = usePal();
   const t = useSec();
   const W = 1920;
   const H = 1080;
@@ -213,8 +214,8 @@ export const Spotlight: React.FC<{spots?: Spot[]; shots?: Shot[]; total?: number
             <svg width={W} height={H} style={{position: "absolute", left: 0, top: 0, opacity: o}}>
               <ellipse cx={cx} cy={cy} rx={rx * 0.78} ry={ry * 0.78} fill="none"
                 stroke="rgba(255,255,255,.5)" strokeWidth={1.5} />
-              {s.label && <line x1={lx} y1={cy} x2={lx + 200 * p} y2={cy} stroke="#ffd400" strokeWidth={2.5} />}
-              {s.label && <circle cx={lx} cy={cy} r={5} fill="#ffd400" />}
+              {s.label && <line x1={lx} y1={cy} x2={lx + 200 * p} y2={cy} stroke={pal.accent} strokeWidth={2.5} />}
+              {s.label && <circle cx={lx} cy={cy} r={5} fill={pal.accent} />}
             </svg>
             {s.label && (
               <div style={{position: "absolute", left: lx + 220, top: cy - 20, opacity: o * p,
@@ -299,7 +300,7 @@ export const Hud: React.FC<{items?: HudItem[]}> = ({items = []}) => {
         const yr = h.from + (h.to - h.from) * p;
         return (
           <div key={i} style={{position: "absolute", left: 0, top: 0, width: 1920, height: 1080, opacity: o}}>
-            <div style={{position: "absolute", left: L, top: 270, width: W * p, height: 3, background: "#ffd400"}} />
+            <div style={{position: "absolute", left: L, top: 270, width: W * p, height: 3, background: pal.accent}} />
             <div style={{position: "absolute", left: L + W * p - 6, top: 264, width: 14, height: 14,
               borderRadius: 7, background: "#fff"}} />
             <div style={{position: "absolute", left: L, top: 206, fontFamily: MONO,
