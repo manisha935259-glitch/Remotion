@@ -751,8 +751,8 @@ async def main():
                 }
             lines = td.get("end_lines")
             if not lines:
-                lines = [str(f.get("value") or f.get("label") or "").split(",")[0][:26]
-                         for f in (td.get("facts") or [])][:5]
+                lines = [str(f.get("value") or f.get("label") or "").split(",")[0][:24]
+                         for f in (td.get("facts") or [])][:4]
             if lines:
                 out["end"] = {"title": main[:28] or "The End", "lines": [l for l in lines if l]}
         except Exception as e:
