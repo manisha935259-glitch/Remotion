@@ -2,7 +2,7 @@ import React from "react";
 import {AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
 import {clamp, LayersScene, Letterbox, LEAD, LowerThird, Music, OVERLAP, SceneShell} from "./engine";
 import {Captions} from "./captions";
-import {pickStyle} from "./stylepack";
+import {StyleProvider, pickStyle} from "./stylepack";
 import {ChapterCard, ChapterProgress, EndCard, SceneFlash, TitleCard} from "./cards";
 import {ModelScene} from "./ModelView";
 import {DiagramScene} from "./Diagrams";
@@ -64,6 +64,7 @@ export const DocumentaryVideo: React.FC<Props> = ({beats, music, title, end}) =>
     interpolate(frame, [endFrom - 4, endFrom + 10], [1, 0], clamp);
 
   return (
+    <StyleProvider palette={pack.palette}>
     <AbsoluteFill style={{background: "#000"}}>
       <AbsoluteFill style={{opacity: intro * outro}}>
         {music && <Music src={music} beats={beats} />}
@@ -83,7 +84,7 @@ export const DocumentaryVideo: React.FC<Props> = ({beats, music, title, end}) =>
               </SceneShell>
 
               {b.chapter && (
-                <AbsoluteFill style={{opacity: 1 - cardMask, background: "rgba(2,3,8,.55)"}} />
+                <AbsoluteFill style={{opacity: 1 - cardMask, background: "rgba(2,3,8,.72)"}} />
               )}
 
               {/* chapter card: scene ke upar, pehle ~2.7 second */}
@@ -149,5 +150,6 @@ export const DocumentaryVideo: React.FC<Props> = ({beats, music, title, end}) =>
       </AbsoluteFill>
       <Letterbox />
     </AbsoluteFill>
+    </StyleProvider>
   );
 };

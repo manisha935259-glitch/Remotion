@@ -88,6 +88,16 @@ export const pickStyle = (seedText: string, force = ""): StylePack => {
   };
 };
 
+/** ---- palette context: poore video me ek hi accent ---- */
+import React from "react";
+
+const Ctx = React.createContext<Palette>(PALETTES[0]);
+
+export const StyleProvider: React.FC<{palette: Palette; children: React.ReactNode}> = ({palette, children}) =>
+  React.createElement(Ctx.Provider, {value: palette}, children);
+
+export const usePal = (): Palette => React.useContext(Ctx);
+
 /** beat/shot ke liye deterministic index */
 export const pickIndex = (seed: number, key: string, len: number): number =>
   len > 0 ? (seed + hash(key)) % len : 0;

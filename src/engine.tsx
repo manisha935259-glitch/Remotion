@@ -5,7 +5,8 @@ import {
 } from "remotion";
 import type {Beat, Cam, HudItem, Key, Layer, Shot, Spot, Word} from "./types";
 import {camForShot, toScreen} from "./shotMath";
-import {FONT, GOLD, LETTERBOX, MONO, MUTED, PAPER, SAFE_L, SAFE_T, TRACK, TYPE} from "./theme";
+import {FONT, LETTERBOX, MONO, SAFE_L, SAFE_T, TRACK, TYPE} from "./theme";
+import {usePal} from "./stylepack";
 
 export const LEAD = 0.35;
 export const OVERLAP = 0.4;
@@ -266,6 +267,7 @@ export const CameraRig: React.FC<{cam?: Cam[]; children: React.ReactNode}> = ({c
 
 /* ---------- counter and timeline ---------- */
 export const Hud: React.FC<{items?: HudItem[]}> = ({items = []}) => {
+  const pal = usePal();
   const t = useSec();
   return (
     <>
@@ -280,14 +282,14 @@ export const Hud: React.FC<{items?: HudItem[]}> = ({items = []}) => {
           return (
             <div key={i} style={{position: "absolute", left: SAFE_L, top: 596, opacity: o,
               transform: `translateY(${(1 - o) * 10}px)`}}>
-              <div style={{width: 54, height: 3, background: GOLD, marginBottom: 14}} />
+              <div style={{width: 54, height: 3, background: pal.accent, marginBottom: 14}} />
               <div style={{fontFamily: FONT, fontWeight: 600, fontSize: TYPE.kicker, letterSpacing: TRACK.kicker,
-                color: GOLD, marginBottom: 4}}>{h.label.toUpperCase()}</div>
-              <div style={{fontFamily: MONO, fontWeight: 700, fontSize: TYPE.number, color: PAPER,
+                color: pal.accent, marginBottom: 4}}>{h.label.toUpperCase()}</div>
+              <div style={{fontFamily: MONO, fontWeight: 700, fontSize: TYPE.number, color: pal.paper,
                 textShadow: "0 4px 20px #000", fontVariantNumeric: "tabular-nums", lineHeight: 1.05}}>
                 {v.toLocaleString("en-US")}
                 <span style={{fontFamily: FONT, fontWeight: 600, fontSize: TYPE.unit, marginLeft: 14,
-                  letterSpacing: 4, color: MUTED}}>{h.unit ?? ""}</span>
+                  letterSpacing: 4, color: pal.muted}}>{h.unit ?? ""}</span>
               </div>
             </div>
           );
@@ -301,18 +303,18 @@ export const Hud: React.FC<{items?: HudItem[]}> = ({items = []}) => {
             <div style={{position: "absolute", left: L + W * p - 6, top: 264, width: 14, height: 14,
               borderRadius: 7, background: "#fff"}} />
             <div style={{position: "absolute", left: L, top: 206, fontFamily: MONO,
-              fontSize: 40, fontWeight: 700, color: PAPER, fontVariantNumeric: "tabular-nums",
+              fontSize: 40, fontWeight: 700, color: pal.paper, fontVariantNumeric: "tabular-nums",
               textShadow: "0 3px 14px #000"}}>{Math.round(yr)}</div>
             {h.marks.map((m, j) => {
               const f = (m.y - h.from) / (h.to - h.from);
               if (p < f) return null;
               return (
                 <div key={j} style={{position: "absolute", left: L + W * f - 4, top: 273}}>
-                  <div style={{width: 8, height: 8, borderRadius: 4, background: GOLD}} />
+                  <div style={{width: 8, height: 8, borderRadius: 4, background: pal.accent}} />
                   <div style={{marginTop: j % 2 ? 12 : -56, marginLeft: -24, fontFamily: FONT, fontWeight: 600,
-                    fontSize: 22, letterSpacing: 3, color: PAPER, whiteSpace: "nowrap",
+                    fontSize: 22, letterSpacing: 3, color: pal.paper, whiteSpace: "nowrap",
                     textShadow: "0 2px 10px #000"}}>
-                    <span style={{color: GOLD}}>{m.y}</span>
+                    <span style={{color: pal.accent}}>{m.y}</span>
                     <br />{m.label}
                   </div>
                 </div>
@@ -342,6 +344,7 @@ export const LayersScene: React.FC<{beat: Beat}> = ({beat}) => (
 
 /* ---------- lower third + captions ---------- */
 export const LowerThird: React.FC<{text?: string}> = ({text}) => {
+  const pal = usePal();
   const f = useCurrentFrame();
   if (!text) return null;
   const line = interpolate(f, [8, 34], [0, 1], {...clamp, easing: ease});
@@ -349,11 +352,11 @@ export const LowerThird: React.FC<{text?: string}> = ({text}) => {
   return (
     <div style={{position: "absolute", left: SAFE_L, top: SAFE_T}}>
       <div style={{display: "flex", alignItems: "center", gap: 14, marginBottom: 13}}>
-        <div style={{width: 7, height: 7, borderRadius: 4, background: GOLD, opacity: line}} />
+        <div style={{width: 7, height: 7, borderRadius: 4, background: pal.accent, opacity: line}} />
         <div style={{height: 2, width: 360 * line, background: "rgba(255,212,0,.85)"}} />
       </div>
       <div style={{clipPath: `inset(0 ${rev}% 0 0)`, fontFamily: FONT, fontWeight: 700,
-        fontSize: TYPE.tag, letterSpacing: TRACK.tag, color: PAPER, textShadow: "0 2px 14px #000"}}>
+        fontSize: TYPE.tag, letterSpacing: TRACK.tag, color: pal.paper, textShadow: "0 2px 14px #000"}}>
         {text.toUpperCase()}
       </div>
     </div>
@@ -381,6 +384,7 @@ const chunkWords = (words: Word[]): {from: number; to: number}[] => {
 };
 
 export const Captions: React.FC<{beat: Beat}> = ({beat}) => {
+  const pal = usePal();
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const words: Word[] = beat.words ?? beat.text.split(" ").map((w, i, a) => ({w, t: (i / a.length) * (beat.end - beat.start)}));
@@ -408,7 +412,7 @@ export const Captions: React.FC<{beat: Beat}> = ({beat}) => {
             const pop = spring({frame: frame - Math.round(wd.t * fps), fps, config: {damping: 16, mass: 0.6}});
             return (
               <span key={i} style={{display: "inline-block", margin: "0 10px",
-                color: active ? GOLD : PAPER,
+                color: active ? pal.accent : pal.paper,
                 opacity: spoken ? 1 : 0.55,
                 transform: `translateY(${(1 - pop) * 6}px)`}}>
                 {wd.w}
