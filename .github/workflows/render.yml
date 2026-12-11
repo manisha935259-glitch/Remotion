@@ -144,6 +144,7 @@ jobs:
         env:
           PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
           VOICE_RATE: "+6%"
+          TOPIC_FILE: ${{ inputs.topic }}
         run: |
           set -o pipefail
           python3 director.py 2>&1 | tee director.log

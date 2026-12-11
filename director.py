@@ -736,6 +736,28 @@ async def main():
     map_shots(beats)
 
     out = {"beats": beats}
+
+    # title / end card — topic file se (warna Voyager ka default rehta hai)
+    tf = os.environ.get("TOPIC_FILE") or (os.environ.get("SCRIPT") or "").replace("script.gen.json", "")
+    if tf and os.path.isfile(tf):
+        try:
+            td = json.load(open(tf, encoding="utf-8"))
+            main = td.get("title") or (td.get("topic") or "").split("—")[0].strip()
+            if main:
+                out["title"] = {
+                    "title": main[:28],
+                    "sub": (td.get("subtitle") or (td.get("angle") or "")[:70]) or None,
+                    "kicker": td.get("kicker") or "",
+                }
+            lines = td.get("end_lines")
+            if not lines:
+                lines = [str(f.get("value") or f.get("label") or "").split(",")[0][:26]
+                         for f in (td.get("facts") or [])][:5]
+            if lines:
+                out["end"] = {"title": main[:28] or "The End", "lines": [l for l in lines if l]}
+        except Exception as e:
+            print("topic title skip:", e)
+
     if os.path.exists("public/music.mp3"):
         out["music"] = "music.mp3"
     else:
