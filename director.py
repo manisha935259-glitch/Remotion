@@ -753,6 +753,18 @@ async def main():
                     sh["t"] = round(max(0.0, min(0.95, float(sh.pop("t_frac")))) * length, 2)
                 except (TypeError, ValueError):
                     sh.pop("t_frac", None)
+
+        # pacing: metronome (har shot theek 0.34/0.68 par) bura lagta hai — har beat
+        # me deterministic jitter, taaki cut ke lambai alag lage (kabhi 2s, kabhi 4.5s).
+        shots_ord = sorted((beat.get("shots") or []), key=lambda x: x.get("t", 0))
+        for k, sh in enumerate(shots_ord):
+            if k == 0:
+                continue
+            h = hash(f"{i}:{k}:{sh.get('id','')}") & 0xFFFF
+            j = ((h % 1000) / 1000.0 - 0.5) * 0.9   # +-0.45s
+            lo = shots_ord[k - 1].get("t", 0) + 0.9
+            hi = max(lo, length - 0.7)
+            sh["t"] = round(max(lo, min(hi, sh.get("t", 0) + j)), 2)
         beat["start"] = round(t, 2)
         beat["end"] = round(t + length, 2)
         beats.append(beat)

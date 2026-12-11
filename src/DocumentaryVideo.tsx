@@ -5,6 +5,7 @@ import {Captions} from "./captions";
 import {StyleProvider, pickStyle} from "./stylepack";
 import {ChapterCard, ChapterProgress, EndCard, SceneFlash, TitleCard} from "./cards";
 import {cardText} from "./textpolicy";
+import {StatOverlay} from "./compose";
 import {ModelScene} from "./ModelView";
 import {DiagramScene} from "./Diagrams";
 import {ShotsScene} from "./Shots";
@@ -102,6 +103,9 @@ export const DocumentaryVideo: React.FC<Props> = ({beats, music, title, end}) =>
 
               {/* lower-third (beat tag) jaan-boojh kar hata diya — screen par
                   caption ke alawa sirf naam/doori/saal dikhte hain */}
+              <FadeText dur={dur} from={4} mult={chrome * cardMask}>
+                <StatOverlay text={b.text} lt={(frame - from) / fps} />
+              </FadeText>
               <FadeText dur={dur} from={Math.round(LEAD * fps)} mult={chrome * cardMask}>
                 <Captions beat={b} style={pack.caption} pal={pack.palette} />
               </FadeText>

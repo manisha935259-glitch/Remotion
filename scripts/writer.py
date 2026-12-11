@@ -90,7 +90,10 @@ RULES:
 4. Har beat me ek concrete cheez — number, date, naam, jagah. Hawa-hawai line mana hai.
 5. Ye phrases bilkul band: {", ".join(BANNED)}.
 6. Chapter marker sirf wahan jahan naya hissa shuru ho (max 6), `n` "01".."06".
-7. Har beat me 3 `shots`: `t_frac` 0.0, 0.34, 0.68. Har shot ke `media.queries` me English
+7. Har beat me 3 `shots`: `t_frac` 0.0, 0.34, 0.68. Jab cheez **chalti hui** ho
+   (rocket launch, telescope ghoomta hua, timelapse, computer animation, explosion)
+   to us shot ke `media` me `"type": "video"` bhi daalo (beat me max 1 video) —
+   real footage slideshow se hamesha behtar lagta hai. Har shot ke `media.queries` me English
    words jo NASA/Wikimedia par **asli** photo layen — **2-4 shabd, chhoti query**
    (jaise "M87 black hole", "event horizon telescope", "LIGO laser"), nahi ki lambi line
    aur nahi generic "cinematic space".

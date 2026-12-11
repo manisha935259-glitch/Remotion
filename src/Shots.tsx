@@ -130,7 +130,9 @@ const ShotView: React.FC<{shot: Shot; dur: number; st: number; caption?: string;
       }}>
         <AbsoluteFill style={{
           overflow: "hidden", background: "#04060c",
-          transform: `translate(${cam.mx}px, ${cam.my}px) perspective(1600px) rotateY(${cam.ry}deg) scale(${cam.sc})`,
+          transform: comp === "full"
+            ? `translate(${cam.mx}px, ${cam.my}px) perspective(1600px) rotateY(${cam.ry}deg) scale(${cam.sc})`
+            : `scale(${1 + (cam.sc - 1) * 0.28})`,
         }}>
           {media()}
         </AbsoluteFill>
