@@ -42,6 +42,12 @@ if (picks.length === 0) {
     (b.spots || []).forEach((sp, k) => {
       add(`spot_b${i + 1}_${k + 1}`, start + ((sp.t ?? 0) + 0.9) * FPS);
     });
+    // transition ke frames (motion check) — har shot ke shuru ke 4 aur 9 frame baad
+    (b.shots || []).slice(0, 2).forEach((s2, k) => {
+      const st = (s2.t ?? 0) * FPS;
+      add(`tr_b${i + 1}_${k + 1}_a`, start + st + 4);
+      add(`tr_b${i + 1}_${k + 1}_b`, start + st + 10);
+    });
     // beat ke beech ka ek general frame (scene quality check)
     if (i % 3 === 0) add(`mid_b${i + 1}`, start + len * 0.55 * FPS);
   });

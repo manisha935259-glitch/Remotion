@@ -4,6 +4,7 @@ import {noise2D} from "@remotion/noise";
 import {Grade, Hud, Spotlight, clamp, ease, useSec} from "./engine";
 import {FONT, GOLD, PAPER, SAFE_R, SAFE_T, TRACK, TYPE} from "./theme";
 import {OverlayLabels, ShotOverlays} from "./overlays";
+import {resolveTrans, transitionStyle} from "./motion";
 import {LightSweep} from "./cards";
 import {H, OV, W, camAt, shotSpan, toScreen} from "./shotMath";
 import type {Beat, Shot} from "./types";
@@ -97,34 +98,9 @@ const ShotView: React.FC<{shot: Shot; dur: number; st: number}> = ({shot, dur, s
   const e = interpolate(lt, [0, OV], [0, 1], {...clamp, easing: ease});
   const cam = camAt(shot, lt, dur);
 
-  let tx = 0;
-  let blur = 0;
-  let op = 1;
-  let mult = 1;
-  let clip = "none";
-  let rot = 0;
-  let hue = 0;
-  let mask: string | undefined;
-  switch (shot.trans ?? "fade") {
-    case "slide": tx = (1 - e) * 1000; blur = (1 - e) * 10; op = Math.min(1, e * 3); break;
-    case "whip": tx = (1 - e) * 1900; blur = (1 - e) * 28; break;
-    case "zoom": mult = 1 + (1 - e) * 0.7; op = e; blur = (1 - e) * 8; break;
-    case "iris": clip = `circle(${e * 78}% at 50% 50%)`; break;
-    case "wipe": clip = `inset(0 ${(1 - e) * 100}% 0 0)`; break;
-    case "rack": blur = (1 - e) * 30; op = Math.min(1, e * 2); break;
-    case "flip": rot = (1 - e) * -75; op = Math.min(1, e * 2.5); break;
-    case "blinds": {
-      const bw = (e * 150).toFixed(1);
-      mask = `repeating-linear-gradient(90deg, #000 0px, #000 ${bw}px, transparent ${bw}px, transparent 150px)`;
-      break;
-    }
-    case "glitch":
-      tx = Math.sin(lt * 130) * (1 - e) * 70;
-      hue = (1 - e) * 140;
-      op = Math.min(1, e * 3 + 0.3);
-      break;
-    default: op = e; break;
-  }
+  // transition ab motion library se (professional set) — purane naam alias se map hote hain
+  const tName = resolveTrans(shot.trans, st === 0);
+  const ts = transitionStyle(tName, e, lt);
 
   const kind = shot.kind ?? "image";
   const fit = shot.fit ?? "contain";
@@ -153,10 +129,12 @@ const ShotView: React.FC<{shot: Shot; dur: number; st: number}> = ({shot, dur, s
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{
-        opacity: op, clipPath: clip, WebkitClipPath: clip,
-        maskImage: mask, WebkitMaskImage: mask,
-        filter: `blur(${blur}px) hue-rotate(${hue}deg)`,
-        transform: `perspective(1800px) translateX(${tx}px) rotateY(${rot}deg) scale(${mult})`,
+        opacity: ts.opacity,
+        clipPath: ts.clipPath === "none" ? undefined : ts.clipPath,
+        WebkitClipPath: ts.clipPath === "none" ? undefined : ts.clipPath,
+        filter: ts.filter === "none" ? undefined : ts.filter,
+        transform: ts.transform === "none" ? undefined : ts.transform,
+        boxShadow: ts.boxShadow === "none" ? undefined : ts.boxShadow,
       }}>
         <AbsoluteFill style={{
           overflow: "hidden", background: "#04060c",
@@ -165,6 +143,9 @@ const ShotView: React.FC<{shot: Shot; dur: number; st: number}> = ({shot, dur, s
           {media()}
         </AbsoluteFill>
       </AbsoluteFill>
+      {ts.flash > 0.01 && (
+        <AbsoluteFill style={{background: "#fff", opacity: ts.flash * 0.6, mixBlendMode: "screen"}} />
+      )}
       {shot.overlays && shot.overlays.length > 0 && (
         <>
           <ShotOverlays overlays={shot.overlays} shot={shot} st={st} dur={dur} lt={lt} />
