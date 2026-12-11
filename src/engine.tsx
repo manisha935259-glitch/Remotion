@@ -7,6 +7,7 @@ import type {Beat, Cam, HudItem, Key, Layer, Shot, Spot, Word} from "./types";
 import {camForShot, toScreen} from "./shotMath";
 import {FONT, LETTERBOX, MONO, SAFE_L, SAFE_T, TRACK, TYPE} from "./theme";
 import {usePal} from "./stylepack";
+import {allowLabel} from "./textpolicy";
 
 export const LEAD = 0.35;
 export const OVERLAP = 0.4;
@@ -214,10 +215,10 @@ export const Spotlight: React.FC<{spots?: Spot[]; shots?: Shot[]; total?: number
             <svg width={W} height={H} style={{position: "absolute", left: 0, top: 0, opacity: o}}>
               <ellipse cx={cx} cy={cy} rx={rx * 0.78} ry={ry * 0.78} fill="none"
                 stroke="rgba(255,255,255,.5)" strokeWidth={1.5} />
-              {s.label && <line x1={lx} y1={cy} x2={lx + 200 * p} y2={cy} stroke={pal.accent} strokeWidth={2.5} />}
-              {s.label && <circle cx={lx} cy={cy} r={5} fill={pal.accent} />}
+              {s.label && allowLabel(s.label) && <line x1={lx} y1={cy} x2={lx + 200 * p} y2={cy} stroke={pal.accent} strokeWidth={2.5} />}
+              {s.label && allowLabel(s.label) && <circle cx={lx} cy={cy} r={5} fill={pal.accent} />}
             </svg>
-            {s.label && (
+            {s.label && allowLabel(s.label) && (
               <div style={{position: "absolute", left: lx + 220, top: cy - 20, opacity: o * p,
                 fontFamily: FONT, fontWeight: 600, fontSize: 30, letterSpacing: 5, color: "#fff",
                 textShadow: "0 2px 12px #000", whiteSpace: "nowrap"}}>

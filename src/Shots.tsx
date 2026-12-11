@@ -6,6 +6,7 @@ import {FONT, SAFE_R, SAFE_T, TRACK, TYPE} from "./theme";
 import {usePal} from "./stylepack";
 import {OverlayLabels, ShotOverlays} from "./overlays";
 import {resolveTrans, transitionStyle} from "./motion";
+import {allowLabel} from "./textpolicy";
 import {LightSweep} from "./cards";
 import {H, OV, W, camAt, shotSpan, toScreen} from "./shotMath";
 import type {Beat, Shot} from "./types";
@@ -164,7 +165,7 @@ const ShotView: React.FC<{shot: Shot; dur: number; st: number}> = ({shot, dur, s
           background: `radial-gradient(ellipse 55% 95% at ${10 + lt * 70}% 45%, rgba(255,175,90,.95), rgba(255,90,30,0) 70%)`,
         }} />
       )}
-      {shot.label && (
+      {shot.label && allowLabel(shot.label) && (
         <div style={{
           position: "absolute", right: SAFE_R, top: SAFE_T, display: "flex", alignItems: "center", gap: 14,
           opacity: interpolate(lt, [0.6, 1.1], [0, 1], clamp),
@@ -247,7 +248,7 @@ const LensView: React.FC<{lens: any; shots: Shot[]; total: number}> = ({lens, sh
           </div>
         </div>
       </div>
-      {lens.label && (
+      {lens.label && allowLabel(String(lens.label)) && (
         <div style={{
           position: "absolute", left: lx, top: ly + R + 46, transform: "translate(-50%,-50%)", opacity: o * p,
           fontFamily: FONT, fontWeight: 700, fontSize: 28, letterSpacing: 6, color: pal.paper,

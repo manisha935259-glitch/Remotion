@@ -83,6 +83,9 @@ FACTS (sirf inhi ka istemal karo — koi naya number/date/naam mat banao):
 RULES:
 1. Pehla beat 15 shabd ke andar ka HOOK — sawaal ya chauka dene wali line. Koi intro nahi.
 2. Har beat me ek hi idea. `tts` Devanagari me, `cap` Hinglish (Latin) me — matlab same.
+   **Technical/English shabd (black hole, event horizon, telescope, galaxy, NASA, M87,
+   Sagittarius A*) `tts` me bhi Latin me likho** — voice unhe theek bolti hai aur
+   caption unhi shabdon se banti hai (Devanagari me likhne par "blaik hol" jaisa aata hai).
 3. `cap` 3-12 shabd. Lamba caption screen par bura lagta hai.
 4. Har beat me ek concrete cheez — number, date, naam, jagah. Hawa-hawai line mana hai.
 5. Ye phrases bilkul band: {", ".join(BANNED)}.
@@ -92,7 +95,9 @@ RULES:
    (jaise "M87 black hole", "event horizon telescope", "LIGO laser"), nahi ki lambi line
    aur nahi generic "cinematic space".
 8. `trans`/`move` rotate karo — lagatar same transition nahi. `scene` sirf "SHOTS" rakho.
-9. `label` chhota English text (optional, 2-4 shabd).
+9. `label` sirf NAAM / DORI / SAAL / specific word (2-3 shabd, English, jaise
+   "Sagittarius A*", "55 million light-years", "2019"). Koi sentence, koi Hinglish
+   phrase, koi "hook"/"intro" type text nahi — screen par caption ke alawa sirf yahi dikhta hai.
 10. Sirf JSON do — koi explanation, koi ```fence nahi.
 
 SCHEMA:
