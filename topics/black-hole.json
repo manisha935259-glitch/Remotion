@@ -4,19 +4,60 @@
   "language": "hinglish",
   "beats": 13,
   "facts": [
-    {"label": "Pehli tasveer", "value": "10 April 2019, M87 galaxy ka black hole M87*"},
-    {"label": "Doori", "value": "M87 dharti se 5.35 crore light-year door hai"},
-    {"label": "Weight", "value": "M87* hamare sooraj se 6.5 arab guna bhaari hai"},
-    {"label": "Telescope", "value": "Event Horizon Telescope — duniya ki 8 radio telescopes, ek hi camera ki tarah"},
-    {"label": "Sabse paas", "value": "Gaia BH1 — sirf 1,560 light-year door, 2022 me pata chala"},
-    {"label": "Sagittarius A*", "value": "hamari galaxy ke beech me, 4 million sooraj ke barabar"},
-    {"label": "Horizon", "value": "Event horizon par escape speed roshni se bhi zyada ho jati hai"},
-    {"label": "Hawking", "value": "1974 me Stephen Hawking ne dikhaya ki black hole dheere-dheere vapas bhi ho sakte hain"},
-    {"label": "LIGO", "value": "14 September 2015 — do black holes ke takraav ki awaaz pehli baar suni gayi"},
-    {"label": "Jet", "value": "M87 se 5,000 light-year lambi gas ki dhaar nikal rahi hai"},
-    {"label": "Kuch nahi dikhta", "value": "Black hole khud kuch nahi chhodta — jo chamakta hai wo uske aas paas ka garam gas hai"}
+    {
+      "label": "Pehli tasveer",
+      "value": "10 April 2019, M87 galaxy ka black hole M87*"
+    },
+    {
+      "label": "Doori",
+      "value": "M87 dharti se 5.35 crore light-year door hai"
+    },
+    {
+      "label": "Weight",
+      "value": "M87* hamare sooraj se 6.5 arab guna bhaari hai"
+    },
+    {
+      "label": "Telescope",
+      "value": "Event Horizon Telescope — duniya ki 8 radio telescopes, ek hi camera ki tarah"
+    },
+    {
+      "label": "Sabse paas",
+      "value": "Gaia BH1 — sirf 1,560 light-year door, 2022 me pata chala"
+    },
+    {
+      "label": "Sagittarius A*",
+      "value": "hamari galaxy ke beech me, 4 million sooraj ke barabar"
+    },
+    {
+      "label": "Horizon",
+      "value": "Event horizon par escape speed roshni se bhi zyada ho jati hai"
+    },
+    {
+      "label": "Hawking",
+      "value": "1974 me Stephen Hawking ne dikhaya ki black hole dheere-dheere vapas bhi ho sakte hain"
+    },
+    {
+      "label": "LIGO",
+      "value": "14 September 2015 — do black holes ke takraav ki awaaz pehli baar suni gayi"
+    },
+    {
+      "label": "Jet",
+      "value": "M87 se 5,000 light-year lambi gas ki dhaar nikal rahi hai"
+    },
+    {
+      "label": "Kuch nahi dikhta",
+      "value": "Black hole khud kuch nahi chhodta — jo chamakta hai wo uske aas paas ka garam gas hai"
+    }
   ],
-  "keywords": ["black hole", "event horizon", "M87", "Sagittarius A", "accretion disk", "LIGO black hole", "quasar"],
+  "keywords": [
+    "black hole",
+    "event horizon",
+    "M87",
+    "Sagittarius A",
+    "accretion disk",
+    "LIGO black hole",
+    "quasar"
+  ],
   "queries": [
     "black hole M87 event horizon telescope",
     "Sagittarius A star black hole",
@@ -24,5 +65,15 @@
     "LIGO gravitational waves",
     "quasar jet black hole",
     "hawking radiation illustration"
+  ],
+  "title": "Black Hole",
+  "subtitle": "jo dikhta nahi, par sab kuch ghumata hai",
+  "kicker": "10 April 2019 — pehli tasveer",
+  "end_lines": [
+    "2019 · M87* ki pehli tasveer",
+    "2022 · Sagittarius A*",
+    "2015 · LIGO ki awaaz",
+    "2022 · Gaia BH1",
+    "aaj · 39 shots, ek kahani"
   ]
 }
