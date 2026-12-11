@@ -249,3 +249,60 @@ export const FilmGrade: React.FC<{frame: number}> = ({frame}) => (
     />
   </>
 );
+
+/* ---------------- kinetic stat ---------------- */
+
+/**
+ * Caption me jo number hai use bada kar ke frame me daal dete hain (editorial
+ * "stat" layer). Sirf first ~2.4s, accent color, bahut halka — caption ke
+ * saath compete nahi karta, bas frame ko design deta hai.
+ */
+export const StatOverlay: React.FC<{text?: string; lt: number}> = ({text, lt}) => {
+  const pal = usePal();
+  const m = String(text ?? "").match(/(\d[\d,.\u0966-\u096f]*)\s*(million|billion|thousand|crore|lakh|km|saal|light-years?|degree)?/i);
+  if (!m) return null;
+  const n = m[1];
+  const unit = m[2] ?? "";
+  const a = interpolate(lt, [0.15, 0.75, 2.1, 2.6], [0, 1, 1, 0], clamp);
+  if (a <= 0.001) return null;
+  return (
+    <div
+      style={{
+        position: "absolute", left: 108, bottom: 250, opacity: a * 0.9,
+        transform: `translateY(${(1 - a) * 14}px)`,
+        mixBlendMode: "screen",
+      }}
+    >
+      <div
+        style={{
+          fontFamily: "Inter, system-ui, sans-serif",
+          fontWeight: 800,
+          fontSize: 190,
+          lineHeight: 0.86,
+          letterSpacing: -6,
+          color: pal.accent,
+          opacity: 0.22,
+        }}
+      >
+        {n}
+      </div>
+      {unit ? (
+        <div
+          style={{
+            fontFamily: "Inter, system-ui, sans-serif",
+            fontWeight: 600,
+            fontSize: 26,
+            letterSpacing: 8,
+            textTransform: "uppercase",
+            color: pal.paper,
+            opacity: 0.4,
+            marginTop: 8,
+            marginLeft: 6,
+          }}
+        >
+          {unit}
+        </div>
+      ) : null}
+    </div>
+  );
+};
