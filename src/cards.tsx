@@ -103,25 +103,27 @@ export const EndCard: React.FC<{title: string; lines: string[]; dur: number}> = 
   const f = useCurrentFrame();
   const o = interpolate(f, [0, 20], [0, 1], {...clamp, easing: ease});
   if (o <= 0.001) return null;
-  const chars = lines.length;
   return (
-    <AbsoluteFill style={{background: "rgba(2,3,8,.92)", opacity: o, justifyContent: "center", alignItems: "center"}}>
-      <div style={{textAlign: "center"}}>
+    <AbsoluteFill style={{background: "rgba(2,3,8,.94)", opacity: o, justifyContent: "center", alignItems: "center"}}>
+      <div style={{textAlign: "center", width: 1240}}>
         <div style={{fontFamily: FONT, fontWeight: 700, letterSpacing: title.length > 11 ? 8 : 14,
-          fontSize: title.length > 11 ? 68 : 96, color: pal.paper}}>
+          fontSize: title.length > 11 ? 68 : 96, color: pal.paper, opacity: interpolate(f, [0, 18], [0, 1], clamp)}}>
           {title.toUpperCase()}
         </div>
-        <div style={{height: 2, width: 520, background: pal.accent, opacity: 0.65, margin: "26px auto"}} />
-        <div style={{display: "flex", flexWrap: "wrap", gap: 26, maxWidth: 1420,
-          justifyContent: "center", alignItems: "center", rowGap: 14}}>
+        <div style={{height: 2, width: 420, background: pal.accent, opacity: 0.6, margin: "30px auto 34px"}} />
+        <div style={{display: "flex", flexDirection: "column", gap: 16, alignItems: "center"}}>
           {lines.map((l, i) => {
-            const p = interpolate(f, [12 + i * 6, 34 + i * 6], [0, 1], {...clamp, easing: ease});
+            const st = 10 + i * 7;
+            const p = interpolate(f, [st, st + 22], [0, 1], {...clamp, easing: ease});
             return (
-              <React.Fragment key={i}>
-                {i > 0 && <div style={{width: 6, height: 6, borderRadius: 3, background: pal.accent, opacity: p}} />}
-                <div style={{fontFamily: FONT, fontWeight: 600, fontSize: 24, letterSpacing: 4,
-                  color: i === chars - 1 ? pal.accent : pal.muted, opacity: p}}>{l.toUpperCase()}</div>
-              </React.Fragment>
+              <div key={i} style={{
+                display: "flex", alignItems: "center", gap: 16, opacity: p,
+                transform: `translateY(${(1 - p) * 12}px)`,
+              }}>
+                <div style={{width: 5, height: 5, borderRadius: 3, background: pal.accent, opacity: 0.9}} />
+                <div style={{fontFamily: FONT, fontWeight: 600, fontSize: 27, letterSpacing: 5,
+                  color: i === lines.length - 1 ? pal.accent : pal.muted}}>{l.toUpperCase()}</div>
+              </div>
             );
           })}
         </div>
@@ -129,6 +131,7 @@ export const EndCard: React.FC<{title: string; lines: string[]; dur: number}> = 
     </AbsoluteFill>
   );
 };
+
 
 /* ---------------- progress / chapter indicator ---------------- */
 export const ChapterProgress: React.FC<{beats: Beat[]; total: number}> = ({beats, total}) => {
