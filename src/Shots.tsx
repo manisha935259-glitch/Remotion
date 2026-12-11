@@ -2,7 +2,8 @@ import React from "react";
 import {AbsoluteFill, Img, OffthreadVideo, Sequence, interpolate, staticFile, useVideoConfig} from "remotion";
 import {noise2D} from "@remotion/noise";
 import {Grade, Hud, Spotlight, clamp, ease, useSec} from "./engine";
-import {FONT, GOLD, PAPER, SAFE_R, SAFE_T, TRACK, TYPE} from "./theme";
+import {FONT, SAFE_R, SAFE_T, TRACK, TYPE} from "./theme";
+import {usePal} from "./stylepack";
 import {OverlayLabels, ShotOverlays} from "./overlays";
 import {resolveTrans, transitionStyle} from "./motion";
 import {LightSweep} from "./cards";
@@ -94,6 +95,7 @@ const DepthPlanes: React.FC<{src: string; par: number; lt: number; seed: number}
 };
 
 const ShotView: React.FC<{shot: Shot; dur: number; st: number}> = ({shot, dur, st}) => {
+  const pal = usePal();
   const lt = useSec();
   const e = interpolate(lt, [0, OV], [0, 1], {...clamp, easing: ease});
   const cam = camAt(shot, lt, dur);
@@ -107,6 +109,7 @@ const ShotView: React.FC<{shot: Shot; dur: number; st: number}> = ({shot, dur, s
   const par = shot.parallax ?? 0.75;
 
   const media = () => {
+  const pal = usePal();
     if (!shot.src) return <SpaceFallback seed={seedOf(shot.id)} t={lt} />;
     const src = staticFile(shot.src);
     if (kind === "video") {
@@ -167,8 +170,8 @@ const ShotView: React.FC<{shot: Shot; dur: number; st: number}> = ({shot, dur, s
           opacity: interpolate(lt, [0.6, 1.1], [0, 1], clamp),
         }}>
           <div style={{fontFamily: FONT, fontWeight: 700, fontSize: TYPE.label, letterSpacing: TRACK.label,
-            color: PAPER, textShadow: "0 2px 12px #000"}}>{shot.label.toUpperCase()}</div>
-          <div style={{width: 5, height: 34, background: GOLD}} />
+            color: pal.paper, textShadow: "0 2px 12px #000"}}>{shot.label.toUpperCase()}</div>
+          <div style={{width: 5, height: 34, background: pal.accent}} />
         </div>
       )}
     </AbsoluteFill>
@@ -181,6 +184,7 @@ const ShotView: React.FC<{shot: Shot; dur: number; st: number}> = ({shot, dur, s
  * rehta hai), aur andar wahi photo usi transform + magnification ke saath dikhti hai.
  */
 const LensView: React.FC<{lens: any; shots: Shot[]; total: number}> = ({lens, shots, total}) => {
+  const pal = usePal();
   const t = useSec();
   const span = shotSpan(shots, lens.shot, total);
   if (!span || !span.shot.src || (span.shot.kind ?? "image") === "video") return null;
@@ -221,14 +225,14 @@ const LensView: React.FC<{lens: any; shots: Shot[]; total: number}> = ({lens, sh
       <svg width={W} height={H} style={{position: "absolute", left: 0, top: 0, opacity: o}}>
         {[[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].map((q, i) => (
           <path key={i} d={`M ${q[0]} ${q[1] + q[3] * L} V ${q[1]} H ${q[0] + q[2] * L}`}
-            fill="none" stroke={GOLD} strokeWidth={4} strokeLinecap="square" />
+            fill="none" stroke={pal.accent} strokeWidth={4} strokeLinecap="square" />
         ))}
-        <line x1={sx} y1={c.y} x2={lineX} y2={lineY} stroke={GOLD} strokeWidth={2.5} />
+        <line x1={sx} y1={c.y} x2={lineX} y2={lineY} stroke={pal.accent} strokeWidth={2.5} />
       </svg>
       <div style={{
         position: "absolute", left: lx - R, top: ly - R, width: 2 * R, height: 2 * R, borderRadius: "50%",
         overflow: "hidden", background: "#04060c", opacity: o, transform: `scale(${p})`,
-        boxShadow: `0 0 0 4px ${GOLD}, 0 24px 60px rgba(0,0,0,.75)`,
+        boxShadow: `0 0 0 4px ${pal.accent}, 0 24px 60px rgba(0,0,0,.75)`,
       }}>
         {/* circle ke andar: pehle camera transform, phir magnification */}
         <div style={{
@@ -246,7 +250,7 @@ const LensView: React.FC<{lens: any; shots: Shot[]; total: number}> = ({lens, sh
       {lens.label && (
         <div style={{
           position: "absolute", left: lx, top: ly + R + 46, transform: "translate(-50%,-50%)", opacity: o * p,
-          fontFamily: FONT, fontWeight: 700, fontSize: 28, letterSpacing: 6, color: PAPER,
+          fontFamily: FONT, fontWeight: 700, fontSize: 28, letterSpacing: 6, color: pal.paper,
           textShadow: "0 2px 12px #000", whiteSpace: "nowrap",
         }}>
           {String(lens.label).toUpperCase()}

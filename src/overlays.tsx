@@ -1,13 +1,15 @@
 import React from "react";
 import {interpolate} from "remotion";
 import {camAt, toScreen} from "./shotMath";
-import {FONT, GOLD, PAPER} from "./theme";
+import {FONT} from "./theme";
+import {usePal} from "./stylepack";
 import type {Overlay, Shot} from "./types";
 
 const clampOpts = {extrapolateLeft: "clamp", extrapolateRight: "clamp"} as const;
 const easeOut = (p: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, p)), 3);
 
 const Box: React.FC<{x: number; y: number; w: number; h: number; o: number; grow: number}> = ({x, y, w, h, o, grow}) => {
+  const pal = usePal();
   const L = 26;
   const corners: [number, number, number, number][] = [
     [x, y, 1, 1],
@@ -19,7 +21,7 @@ const Box: React.FC<{x: number; y: number; w: number; h: number; o: number; grow
     <>
       {corners.map((c, i) => (
         <path key={i} d={`M ${c[0]} ${c[1] + c[3] * L} V ${c[1]} H ${c[0] + c[2] * L}`}
-          fill="none" stroke={GOLD} strokeWidth={3.5} strokeLinecap="square" opacity={o * grow} />
+          fill="none" stroke={pal.accent} strokeWidth={3.5} strokeLinecap="square" opacity={o * grow} />
       ))}
     </>
   );
@@ -27,6 +29,7 @@ const Box: React.FC<{x: number; y: number; w: number; h: number; o: number; grow
 
 /** photo ke kisi hisse par professional annotation (circle / bracket / arrow / scan / grid / ruler) */
 export const ShotOverlays: React.FC<{overlays: Overlay[]; shot: Shot; st: number; dur: number; lt: number}> = ({overlays, shot, st, dur, lt}) => {
+  const pal = usePal();
   if (!overlays.length) return null;
   const cam = camAt(shot, lt, dur);
   return (
@@ -54,19 +57,19 @@ export const ShotOverlays: React.FC<{overlays: Overlay[]; shot: Shot; st: number
           return (
             <g key={i} opacity={o}>
               <ellipse cx={cx} cy={cy} rx={R} ry={R * (h / Math.max(w, h) || 1) * 0.9}
-                fill="none" stroke={GOLD} strokeWidth={3} strokeDasharray="10 8" />
-              <circle cx={cx} cy={cy} r={5} fill={GOLD} />
-              <line x1={cx - R - 26} y1={cy} x2={cx - R + 10} y2={cy} stroke={GOLD} strokeWidth={2.5} />
-              <line x1={cx + R - 10} y1={cy} x2={cx + R + 26} y2={cy} stroke={GOLD} strokeWidth={2.5} />
-              <line x1={cx} y1={cy - R - 26} x2={cx} y2={cy - R + 10} stroke={GOLD} strokeWidth={2.5} />
-              <line x1={cx} y1={cy + R - 10} x2={cx} y2={cy + R + 26} stroke={GOLD} strokeWidth={2.5} />
+                fill="none" stroke={pal.accent} strokeWidth={3} strokeDasharray="10 8" />
+              <circle cx={cx} cy={cy} r={5} fill={pal.accent} />
+              <line x1={cx - R - 26} y1={cy} x2={cx - R + 10} y2={cy} stroke={pal.accent} strokeWidth={2.5} />
+              <line x1={cx + R - 10} y1={cy} x2={cx + R + 26} y2={cy} stroke={pal.accent} strokeWidth={2.5} />
+              <line x1={cx} y1={cy - R - 26} x2={cx} y2={cy - R + 10} stroke={pal.accent} strokeWidth={2.5} />
+              <line x1={cx} y1={cy + R - 10} x2={cx} y2={cy + R + 26} stroke={pal.accent} strokeWidth={2.5} />
             </g>
           );
         }
 
         if (ov.kind === "grid") {
           return (
-            <g key={i} opacity={o} stroke={GOLD} strokeWidth={1.5} strokeOpacity={0.55}>
+            <g key={i} opacity={o} stroke={pal.accent} strokeWidth={1.5} strokeOpacity={0.55}>
               <rect x={x} y={y} width={w} height={h} fill="none" strokeWidth={2} />
               <line x1={x + w / 3} y1={y} x2={x + w / 3} y2={y + h} />
               <line x1={x + (2 * w) / 3} y1={y} x2={x + (2 * w) / 3} y2={y + h} />
@@ -84,10 +87,10 @@ export const ShotOverlays: React.FC<{overlays: Overlay[]; shot: Shot; st: number
           const sx = x + w * Math.min(1, Math.max(0, sweep * 1.15));
           return (
             <g key={i} opacity={o}>
-              <rect x={x} y={y} width={w} height={h} fill="none" stroke={GOLD} strokeOpacity={0.35} strokeWidth={1.5} />
+              <rect x={x} y={y} width={w} height={h} fill="none" stroke={pal.accent} strokeOpacity={0.35} strokeWidth={1.5} />
               <rect x={sx - 26} y={y} width={52} height={h} fill="url(#scanGrad)" opacity={0.55} />
-              <line x1={sx} y1={y} x2={sx} y2={y + h} stroke={GOLD} strokeWidth={2.5} />
-              <text x={x} y={y - 16} fill={GOLD} fontFamily="Menlo, Consolas, monospace"
+              <line x1={sx} y1={y} x2={sx} y2={y + h} stroke={pal.accent} strokeWidth={2.5} />
+              <text x={x} y={y - 16} fill={pal.accent} fontFamily="Menlo, Consolas, monospace"
                 fontSize={22} letterSpacing={3}>
                 SCAN {String(Math.round(Math.min(100, sweep * 115))).padStart(3, "0")}%
               </text>
@@ -106,12 +109,12 @@ export const ShotOverlays: React.FC<{overlays: Overlay[]; shot: Shot; st: number
           const ticks = 10;
           return (
             <g key={i} opacity={o}>
-              <line x1={x} y1={y + h} x2={x + w * grow} y2={y + h} stroke={GOLD} strokeWidth={3} />
+              <line x1={x} y1={y + h} x2={x + w * grow} y2={y + h} stroke={pal.accent} strokeWidth={3} />
               {Array.from({length: ticks + 1}, (_, k) => {
                 const tx = x + (w * k) / ticks;
                 if (tx > x + w * grow) return null;
                 return <line key={k} x1={tx} y1={y + h} x2={tx} y2={y + h + (k % 5 === 0 ? 22 : 12)}
-                  stroke={GOLD} strokeWidth={k % 5 === 0 ? 3 : 1.6} />;
+                  stroke={pal.accent} strokeWidth={k % 5 === 0 ? 3 : 1.6} />;
               })}
             </g>
           );
@@ -124,8 +127,8 @@ export const ShotOverlays: React.FC<{overlays: Overlay[]; shot: Shot; st: number
           const ax = px + (ex - px) * grow;
           return (
             <g key={i} opacity={o}>
-              <line x1={px} y1={cy} x2={ax} y2={cy} stroke={GOLD} strokeWidth={3} />
-              <path d={`M ${ex} ${cy} l ${left ? -16 : 16} -9 l 0 18 z`} fill={GOLD} opacity={grow} />
+              <line x1={px} y1={cy} x2={ax} y2={cy} stroke={pal.accent} strokeWidth={3} />
+              <path d={`M ${ex} ${cy} l ${left ? -16 : 16} -9 l 0 18 z`} fill={pal.accent} opacity={grow} />
             </g>
           );
         }
@@ -139,6 +142,7 @@ export const ShotOverlays: React.FC<{overlays: Overlay[]; shot: Shot; st: number
 
 /** overlay ke labels (SVG text ke bajaye HTML, kyunki rendering sharp rehta hai) */
 export const OverlayLabels: React.FC<{overlays: Overlay[]; shot: Shot; st: number; dur: number; lt: number}> = ({overlays, shot, st, dur, lt}) => {
+  const pal = usePal();
   if (!overlays.length) return null;
   const cam = camAt(shot, lt, dur);
   return (
@@ -169,10 +173,10 @@ export const OverlayLabels: React.FC<{overlays: Overlay[]; shot: Shot; st: numbe
             padding: "10px 18px", borderRadius: 5,
             background: "rgba(4,6,12,.82)", border: "1px solid rgba(255,255,255,.14)",
             boxShadow: "0 12px 30px rgba(0,0,0,.55)",
-            fontFamily: FONT, fontWeight: 700, fontSize: 24, letterSpacing: 3, color: PAPER,
+            fontFamily: FONT, fontWeight: 700, fontSize: 24, letterSpacing: 3, color: pal.paper,
             whiteSpace: "nowrap",
           }}>
-            <span style={{display: "inline-block", width: 4, height: 20, background: GOLD}} />
+            <span style={{display: "inline-block", width: 4, height: 20, background: pal.accent}} />
             {ov.label.toUpperCase()}
           </div>
         );
