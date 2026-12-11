@@ -1,6 +1,6 @@
 {
   "name": "voyager-doc",
-  "version": "3.4.5",
+  "version": "3.5.0",
   "private": true,
   "description": "Hindi Voyager 1 documentary rendered with Remotion",
   "scripts": {

@@ -1,6 +1,8 @@
 import asyncio, json, os, re, shutil, subprocess, time, urllib.parse, urllib.request
 import edge_tts
 
+from scripts.hinglish import word_to_hinglish
+
 VOICE = "hi-IN-MadhurNeural"
 VOICE_RATE = os.environ.get("VOICE_RATE", "+0%")  # thoda tez = zyada energy
 LEAD = 0.35      # src/engine.tsx ke LEAD jaisa
@@ -553,7 +555,12 @@ async def speak(i, text):
                     if ch["type"] == "audio":
                         f.write(ch["data"])
                     elif ch["type"] in ("WordBoundary", "SentenceBoundary"):
-                        events.append((ch["offset"] / 1e7, ch.get("duration", 0) / 1e7))
+                        events.append({
+                            "t": ch["offset"] / 1e7,
+                            "d": ch.get("duration", 0) / 1e7,
+                            "w": (ch.get("text") or "").strip(),
+                            "k": ch["type"],
+                        })
             return events, probe(path)
         except Exception as e:
             last = e
@@ -578,25 +585,37 @@ def distribute(ws, t0, t1):
 
 
 def build_words(cap, events, dur):
+    """Aakhri fallback: audio ke word boundaries na hon to text ko barabar baant do."""
     ws = cap.split()
-    n = len(ws)
-    if len(events) >= max(3, int(n * 0.6)):
-        return [{"w": w, "t": round(events[min(int(k * len(events) / n), len(events) - 1)][0], 2)}
-                for k, w in enumerate(ws)]
-    sents = sent_split(cap)
-    if events and len(events) == len(sents):
-        res = []
-        for si, s in enumerate(sents):
-            t0 = events[si][0]
-            if events[si][1] > 0:
-                t1 = t0 + events[si][1]
-            elif si + 1 < len(events):
-                t1 = events[si + 1][0]
-            else:
-                t1 = dur - 0.15
-            res += distribute(s.split(), t0, t1)
-        return res
-    return distribute(ws, 0.15, dur - 0.2)
+    if not ws:
+        return []
+    return distribute(ws, 0.15, max(0.35, dur - 0.2))
+
+
+def words_from_events(events, cap, dur):
+    """Caption ke shabd = jo shabd **bola gaya** (edge-tts WordBoundary ka text).
+
+    Pehle `cap` (script) ke words ko events par index se map karte the — jab
+    cap aur tts ka wording/count thoda bhi alag hota, captions audio se aage
+    ya peeche ho jati thin. Ab shabd hi audio se aate hain, isliye drift = 0.
+    """
+    wb = [e for e in (events or []) if e.get("k") in (None, "WordBoundary")]
+    if not wb:
+        wb = list(events or [])
+    words, seen = [], set()
+    for e in wb:
+        w = (e.get("w") or "").strip()
+        if not w:
+            continue
+        key = (w.lower(), round(e["t"], 1))
+        if key in seen:
+            continue
+        seen.add(key)
+        words.append({"w": word_to_hinglish(w), "t": round(e["t"], 2)})
+    if len(words) < max(2, int(len(cap.split()) * 0.4)):
+        print(f"WORDS fallback: events={len(events or [])} words={len(words)} — text se baant rahe hain")
+        return build_words(cap, events, dur)
+    return words
 
 
 def find_cue(words, spec):
@@ -626,7 +645,7 @@ def preflight():
         scene = b.get("scene", "?")
         if not b.get("tts") or not b.get("cap"):
             WARNINGS.append({"beat": i, "scene": scene, "warning": "tts ya cap khaali hai"})
-        words = [{"w": w, "t": 0.0} for w in (b.get("cap") or "").split()]
+        words = [{"w": w, "t": 0.0} for w in ((b.get("cap") or "") + " " + (b.get("tts") or "")).split()]
         for cue in all_cues({k: b[k] for k in ("shots", "layers", "spots", "hud", "model", "labels", "diagram") if b.get(k)}):
             if not words or find_cue(words, cue) is None:
                 WARNINGS.append({"beat": i, "scene": scene,
@@ -684,12 +703,20 @@ async def main():
                              "warning": f"voice nahi bani — beat silent ({est}s)"})
             events, dur = [], est
         await asyncio.sleep(1.5)
-        words = build_words(b["cap"], events, dur)
+        cap_clean = re.sub(r"\W", "", (b.get("cap") or "").lower())
+        tts_clean = re.sub(r"\W", "", (b.get("tts") or "").lower())
+        if cap_clean != tts_clean:
+            WARNINGS.append({"beat": i, "scene": "TEXT",
+                             "warning": "cap aur tts alag hain — caption bola gaya text se bane"})
+
+        words = words_from_events(events, b["cap"], dur)
         for w in words:
             w["t"] = round(w["t"] + LEAD, 2)
         mid = words[len(words) // 2]["t"]
 
-        beat = {"scene": b.get("scene", "LAYERS"), "text": b["cap"], "words": words,
+        # screen par wahi text jo bola gaya (warna caption audio se match nahi karti)
+        spoken = " ".join(w["w"] for w in words) if words else b["cap"]
+        beat = {"scene": b.get("scene", "LAYERS"), "text": spoken, "words": words,
                 "audio": f"voice/b{i}.mp3"}
         for k in ("tag", "chapter", "spots", "hud", "cam", "model", "labels", "diagram"):
             if b.get(k):

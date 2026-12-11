@@ -3,6 +3,7 @@ import {AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig} from "remoti
 import {clamp, ease} from "./engine";
 import {FONT, INK, LETTERBOX, MONO, SAFE_L, SAFE_T, TRACK} from "./theme";
 import {usePal} from "./stylepack";
+import {cardText} from "./textpolicy";
 import type {Beat} from "./types";
 
 /* ---------------- light sweep (transition accent) ---------------- */
@@ -57,7 +58,7 @@ export const TitleCard: React.FC<{title: string; sub?: string; kicker?: string; 
 };
 
 /* ---------------- chapter card (beat ke shuru me) ---------------- */
-export const ChapterCard: React.FC<{n?: string; title: string; sub?: string; dur: number}> = ({n, title, sub, dur}) => {
+export const ChapterCard: React.FC<{n?: string; title: string; sub?: string; dur: number}> = ({n, title, dur}) => {
   const pal = usePal();
   const f = useCurrentFrame();
   const o = Math.min(
@@ -82,15 +83,12 @@ export const ChapterCard: React.FC<{n?: string; title: string; sub?: string; dur
       )}
       <div style={{position: "absolute", left: SAFE_L, top: 430, maxWidth: 1100}}>
         <div style={{height: 3, width: 96 * wipe, background: pal.accent, marginBottom: 22}} />
-        <div style={{
-          fontFamily: FONT, fontWeight: 700, fontSize: 92, letterSpacing: 4, color: pal.paper,
-          lineHeight: 1.08, transform: `translateY(${rise}px)`, textShadow: "0 8px 40px rgba(0,0,0,.9)",
-        }}>{title.toUpperCase()}</div>
-        {sub && (
+        {title.trim() && (
           <div style={{
-            fontFamily: FONT, fontWeight: 500, fontSize: 32, letterSpacing: 7, color: pal.muted,
-            marginTop: 20, opacity: wipe, transform: `translateY(${rise * 0.5}px)`,
-          }}>{sub.toUpperCase()}</div>
+            fontFamily: FONT, fontWeight: 700, fontSize: title.length > 18 ? 74 : 92, letterSpacing: 4,
+            color: pal.paper, lineHeight: 1.08, transform: `translateY(${rise}px)`,
+            textShadow: "0 8px 40px rgba(0,0,0,.9)",
+          }}>{title.toUpperCase()}</div>
         )}
       </div>
     </AbsoluteFill>
@@ -144,7 +142,7 @@ export const ChapterProgress: React.FC<{beats: Beat[]; total: number}> = ({beats
   const active = [...chapters].reverse().find((x) => t >= x.b.start);
   if (!chapters.length) return null;
   const n = active ? chapters.findIndex((c) => c.i === active.i) + 1 : 0;
-  const label = active?.b.chapter?.title ?? active?.b.tag ?? "";
+  const label = cardText(active?.b.chapter?.title ?? active?.b.tag ?? "");
 
   return (
     <div style={{position: "absolute", left: 0, right: 0, bottom: LETTERBOX - 26, height: 26, opacity: 0.92}}>
@@ -152,9 +150,11 @@ export const ChapterProgress: React.FC<{beats: Beat[]; total: number}> = ({beats
         <div style={{fontFamily: MONO, fontSize: 17, letterSpacing: 2, color: pal.accent}}>
           {String(n).padStart(2, "0")} / {String(chapters.length).padStart(2, "0")}
         </div>
-        <div style={{fontFamily: FONT, fontWeight: 600, fontSize: 17, letterSpacing: 4, color: "rgba(255,255,255,.72)"}}>
-          {label.toUpperCase()}
-        </div>
+        {label ? (
+          <div style={{fontFamily: FONT, fontWeight: 600, fontSize: 17, letterSpacing: 4, color: "rgba(255,255,255,.72)"}}>
+            {label.toUpperCase()}
+          </div>
+        ) : null}
       </div>
       <div style={{position: "absolute", left: SAFE_L, right: SAFE_L, bottom: -10, height: 2, background: "rgba(255,255,255,.14)"}}>
         <div style={{width: `${p * 100}%`, height: 2, background: `linear-gradient(90deg, ${pal.accent}, ${pal.accent}8c)`}} />

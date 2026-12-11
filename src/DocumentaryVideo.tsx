@@ -1,9 +1,10 @@
 import React from "react";
 import {AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
-import {clamp, LayersScene, Letterbox, LEAD, LowerThird, Music, OVERLAP, SceneShell} from "./engine";
+import {clamp, LayersScene, Letterbox, LEAD, Music, OVERLAP, SceneShell} from "./engine";
 import {Captions} from "./captions";
 import {StyleProvider, pickStyle} from "./stylepack";
 import {ChapterCard, ChapterProgress, EndCard, SceneFlash, TitleCard} from "./cards";
+import {cardText} from "./textpolicy";
 import {ModelScene} from "./ModelView";
 import {DiagramScene} from "./Diagrams";
 import {ShotsScene} from "./Shots";
@@ -90,7 +91,7 @@ export const DocumentaryVideo: React.FC<Props> = ({beats, music, title, end}) =>
               {/* chapter card: scene ke upar, pehle ~2.7 second */}
               {b.chapter && (
                 <Sequence from={0} durationInFrames={Math.min(chapterFrames, dur)} layout="none">
-                  <ChapterCard n={b.chapter.n} title={b.chapter.title ?? b.tag ?? ""} sub={b.chapter.sub} dur={Math.min(chapterFrames, dur)} />
+                  <ChapterCard n={b.chapter.n} title={cardText(b.chapter.title ?? b.tag ?? "")} dur={Math.min(chapterFrames, dur)} />
                 </Sequence>
               )}
               {b.chapter && (
@@ -99,9 +100,8 @@ export const DocumentaryVideo: React.FC<Props> = ({beats, music, title, end}) =>
                 </Sequence>
               )}
 
-              <FadeText dur={dur} from={4} mult={chrome * cardMask}>
-                <LowerThird text={b.tag} />
-              </FadeText>
+              {/* lower-third (beat tag) jaan-boojh kar hata diya — screen par
+                  caption ke alawa sirf naam/doori/saal dikhte hain */}
               <FadeText dur={dur} from={Math.round(LEAD * fps)} mult={chrome * cardMask}>
                 <Captions beat={b} style={pack.caption} pal={pack.palette} />
               </FadeText>
