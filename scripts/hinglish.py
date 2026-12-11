@@ -96,6 +96,11 @@ COMMON = {
     "बन": "ban", "मतलब": "matlab", "वजह": "wajah", "सच": "sach",
     "कैसे": "kaise", "क्या": "kya", "क्यों": "kyun", "कौन": "kaun",
     "चमकता": "chamakta", "दिखता": "dikhta", "देखा": "dekha",
+    "गैस": "gas", "डस्ट": "dust", "गोल": "gol", "घूमती": "ghoomti",
+    "डिग्री": "degree", "तापमान": "temperature", "किलोमीटर": "kilometer",
+    "वर्ष": "varsh", "ग्रह": "grah", "तारा": "tara", "तारे": "tare",
+    "पृथ्वी": "Earth", "सूर्य": "Surya", "चांद": "chaand", "आकाशगंगा": "galaxy",
+    "घूमता": "ghoomta", "घूमते": "ghoomte", "बनती fade": "", "चलती": "chalti",
     "सोचिए": "sochiye", "उन्नीस": "unnees", "सोचो": "socho",
 }
 
@@ -172,7 +177,18 @@ def word_to_hinglish(w: str) -> str:
     word = "".join(out)
     if word.endswith("aa"):
         word = word[:-1]  # "itnaa" -> "itna"
+    if core not in LEX:
+        word = _final_schwa(word)
     return word
+
+
+def _final_schwa(s: str) -> str:
+    """...V C a C V$ jaisa aakhri syllable: 'ghoomati' -> 'ghoomti', 'usaki' -> 'uski'.
+    Sirf un shabdon par jo dictionary me nahi hain."""
+    m = re.match(r"^(.*[aeiou])([^aeiouh])a([^aeiou])([aiueo])$", s)
+    if m and len(s) >= 5:
+        return m.group(1) + m.group(2) + m.group(3) + m.group(4)
+    return s
 
 
 def to_hinglish(text: str) -> str:
