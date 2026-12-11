@@ -1,9 +1,10 @@
 import React from "react";
-import {AbsoluteFill, Img, OffthreadVideo, Sequence, interpolate, staticFile, useVideoConfig} from "remotion";
+import {AbsoluteFill, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
 import {noise2D} from "@remotion/noise";
 import {Grade, Hud, Spotlight, clamp, ease, useSec} from "./engine";
 import {FONT, SAFE_R, SAFE_T, TRACK, TYPE} from "./theme";
-import {usePal} from "./stylepack";
+import {hash, usePal} from "./stylepack";
+import {Composition, FilmGrade, pickComp} from "./compose";
 import {OverlayLabels, ShotOverlays} from "./overlays";
 import {resolveTrans, transitionStyle} from "./motion";
 import {allowLabel, sameIdea} from "./textpolicy";
@@ -95,7 +96,7 @@ const DepthPlanes: React.FC<{src: string; par: number; lt: number; seed: number}
   );
 };
 
-const ShotView: React.FC<{shot: Shot; dur: number; st: number; caption?: string}> = ({shot, dur, st, caption}) => {
+const ShotView: React.FC<{shot: Shot; dur: number; st: number; caption?: string; alt?: Shot; index?: number}> = ({shot, dur, st, caption, alt, index = 0}) => {
   const pal = usePal();
   const lt = useSec();
   const e = interpolate(lt, [0, OV], [0, 1], {...clamp, easing: ease});
@@ -106,27 +107,14 @@ const ShotView: React.FC<{shot: Shot; dur: number; st: number; caption?: string}
   const ts = transitionStyle(tName, e, lt);
 
   const kind = shot.kind ?? "image";
-  const fit = shot.fit ?? "contain";
-  const par = shot.parallax ?? 0.75;
+  // composition seed: shot id + index (ek hi beat me sab same na lage)
+  const comp = pickComp(hash(`${shot.id}:${index}`), Boolean(alt?.src));
 
   const media = () => {
-  const pal = usePal();
     if (!shot.src) return <SpaceFallback seed={seedOf(shot.id)} t={lt} />;
-    const src = staticFile(shot.src);
-    if (kind === "video") {
-      return <OffthreadVideo src={src} muted style={{width: "100%", height: "100%", objectFit: "cover"}} />;
-    }
-    if (fit === "cover") {
-      return <Img src={src} style={{width: "100%", height: "100%", objectFit: "cover"}} />;
-    }
     return (
-      <>
-        <DepthPlanes src={src} par={par} lt={lt} seed={seedOf(shot.id)} />
-        <Img src={src} style={{
-          position: "absolute", width: "100%", height: "100%", objectFit: "contain",
-          filter: "drop-shadow(0 30px 60px rgba(0,0,0,.85))",
-        }} />
-      </>
+      <Composition shot={shot} alt={alt} lt={lt} dur={dur} comp={comp}
+        side={index % 2 === 0 ? 1 : -1} />
     );
   };
 
@@ -277,7 +265,7 @@ export const ShotsScene: React.FC<{beat: Beat}> = ({beat}) => {
         return (
           <Sequence key={s.id} from={Math.round(st * fps)}
             durationInFrames={Math.max(2, Math.round((end - st) * fps))} layout="none">
-            <ShotView shot={s} dur={end - st} st={st} caption={beat.text} />
+            <ShotView shot={s} dur={end - st} st={st} caption={beat.text} index={i} alt={shots[i + 1] ?? shots[i - 1]} />
           </Sequence>
         );
       })}
@@ -287,6 +275,7 @@ export const ShotsScene: React.FC<{beat: Beat}> = ({beat}) => {
       <Spotlight spots={beat.spots} shots={shots} total={total} />
       <Hud items={beat.hud} />
       <Grade />
+      <FilmGrade frame={useCurrentFrame()} />
     </AbsoluteFill>
   );
 };
