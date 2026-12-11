@@ -1,6 +1,8 @@
 import React from "react";
 import {AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
-import {Captions, clamp, LayersScene, Letterbox, LEAD, LowerThird, Music, OVERLAP, SceneShell} from "./engine";
+import {clamp, LayersScene, Letterbox, LEAD, LowerThird, Music, OVERLAP, SceneShell} from "./engine";
+import {Captions} from "./captions";
+import {pickStyle} from "./stylepack";
 import {ChapterCard, ChapterProgress, EndCard, SceneFlash, TitleCard} from "./cards";
 import {ModelScene} from "./ModelView";
 import {DiagramScene} from "./Diagrams";
@@ -53,6 +55,8 @@ export const DocumentaryVideo: React.FC<Props> = ({beats, music, title, end}) =>
   const titleFrames = Math.round(TITLE_SEC * fps);
   const endFrames = Math.min(Math.round(END_SEC * fps), Math.max(30, durationInFrames - 30));
   const chapterFrames = Math.round(CHAPTER_SEC * fps);
+  // poore video ka look ek hi seed se — palette + caption style consistent rehte hain
+  const pack = pickStyle(title?.title || beats[0]?.tag || "space", (title as any)?.captionStyle || "");
   const endFrom = Math.max(0, durationInFrames - endFrames);
   // title/end card ke andar koi purana text na dikhe — warna layered/AI-made lagta hai
   const chrome =
@@ -98,7 +102,7 @@ export const DocumentaryVideo: React.FC<Props> = ({beats, music, title, end}) =>
                 <LowerThird text={b.tag} />
               </FadeText>
               <FadeText dur={dur} from={Math.round(LEAD * fps)} mult={chrome * cardMask}>
-                <Captions beat={b} />
+                <Captions beat={b} style={pack.caption} pal={pack.palette} />
               </FadeText>
               {b.audio && (
                 <Sequence from={Math.round(LEAD * fps)} layout="none">
