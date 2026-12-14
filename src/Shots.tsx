@@ -84,7 +84,7 @@ const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
       return <OffthreadVideo src={src} muted style={{width: "100%", height: "100%", objectFit: "cover"}} />;
     }
     if (shot.nativeWidth) {
-      return <Img src={src} style={{position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: shot.nativeWidth, maxHeight: "90%", objectFit: "contain", outline: "2px solid #999"}} />;
+      return <Img src={src} style={{position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: shot.nativeWidth, maxHeight: "90%", objectFit: "contain"}} />;
     }
     if (fit === "cover") {
       return <Img src={src} style={{width: "100%", height: "100%", objectFit: "cover"}} />;

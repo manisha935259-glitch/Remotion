@@ -126,7 +126,7 @@ export const LayerView: React.FC<{layer: Layer}> = ({layer}) => {
       return <OffthreadVideo src={staticFile(layer.src)} muted style={{width: "100%", height: "100%", objectFit: fit}} />;
     }
     if (layer.nativeWidth) {
-      return <Img src={staticFile(layer.src)} style={{position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: layer.nativeWidth, maxWidth: "100%", maxHeight: "100%", objectFit: "contain", outline: "2px solid #999"}} />;
+      return <Img src={staticFile(layer.src)} style={{position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: layer.nativeWidth, maxWidth: "100%", maxHeight: "100%", objectFit: "contain"}} />;
     }
     if (fx) {
       const [a, b, c, d] = fx;
