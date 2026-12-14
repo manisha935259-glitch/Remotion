@@ -49,3 +49,11 @@ These pinned Pixabay IDs are subject to the Pixabay Content License; creator, in
 | 15 | n2 | ocean waves (Pixabay ID 32141) |
 | 15 | n3 | mother kissing baby (Pixabay ID 115458) |
 | 15 | n5 | milky way stars (Pixabay ID 67382) |
+
+### Partial correction: Saturn and Titan
+
+- `c8`: PIA02225 replaces ARC-1980-AC80-7003. NASA identifies it as a Voyager 1 full-disk Saturn image from 18 October 1980: https://photojournal.jpl.nasa.gov/catalog/PIA02225. Border-free appearance and framing: NOT VERIFIED until the downloaded original is visually checked.
+- `tit`: PIA01533 replaces ARC-1980-AC80-7007. NASA identifies it as a Voyager 1 Titan haze image from 12 November 1980; its colors are false colors: https://photojournal.jpl.nasa.gov/catalog/PIA01533. Border-free appearance and framing: NOT VERIFIED until the downloaded original is visually checked.
+- NASA identifies PIA01374 as a Voyager 1 Saturn ring image from 9 November 1980: https://photojournal.jpl.nasa.gov/catalog/PIA01374.
+
+The wider requested media corrections and visual/rights review are not complete. Do not treat the contact sheet as approval of the remaining picks.

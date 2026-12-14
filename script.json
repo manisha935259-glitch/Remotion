@@ -168,8 +168,9 @@
         "id": "c8",
         "cue": "shani-0.2",
         "media": {
-          "pick": "saturn#6",
-          "min_width": 300
+          "type": "image",
+          "nasa_id": "PIA02225",
+          "historic_reason": "Voyager 1 original full-disk Saturn photograph, 18 October 1980."
         },
         "trans": "glitch",
         "move": "panR",
@@ -488,8 +489,9 @@
           0.3
         ],
         "media": {
-          "pick": "titan#4",
-          "min_width": 300
+          "type": "image",
+          "nasa_id": "PIA01533",
+          "historic_reason": "Voyager 1 archival false-color image of Titan haze, 12 November 1980."
         },
         "reveal": {
           "from": "circle",
