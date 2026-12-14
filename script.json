@@ -10,27 +10,12 @@
         "id": "a1",
         "t": 0,
         "media": {
-          "type": "video",
-          "queries": [],
-          "pixabay": "stars space dark",
-          "clip": 24,
-          "pixabay_id": 215694
+          "type": "image",
+          "nasa_id": "PIA17035",
+          "historic_reason": "1977 archival Golden Record and cover photograph."
         },
         "trans": "fade",
         "move": "push"
-      },
-      {
-        "id": "a2",
-        "cue": "chitthi-0.3",
-        "media": {
-          "type": "image",
-          "nasa_id": "PIA17035",
-          "historic_reason": "1977 archival photograph showing the Golden Record and its cover."
-        },
-        "trans": "zoom",
-        "move": "push",
-        "label": "Mementos of Earth",
-        "leak": true
       },
       {
         "id": "a3",
@@ -180,11 +165,8 @@
         "id": "c9",
         "cue": "kisi-0.2",
         "media": {
-          "type": "video",
-          "queries": [],
-          "pixabay": "space nebula flying",
-          "clip": 10,
-          "pixabay_id": 151960
+          "type": "image",
+          "nasa_id": "PIA12110"
         },
         "trans": "zoom",
         "move": "pull",
@@ -394,16 +376,13 @@
     "layers": [
       {
         "id": "bg_stars",
-        "kind": "video",
+        "kind": "image",
         "w": 1920,
         "h": 1080,
         "fit": "cover",
         "media": {
-          "type": "video",
-          "queries": [],
-          "pixabay": "space stars flying",
-          "clip": 14,
-          "pixabay_id": 230304
+          "type": "image",
+          "nasa_id": "GSFC_20171208_Archive_e001792"
         },
         "keys": [
           {
@@ -538,11 +517,11 @@
         "id": "g1",
         "t": 0,
         "media": {
-          "pick": "pale#5",
-          "min_width": 300
+          "type": "image",
+          "nasa_svs": "voyager-timeline1"
         },
         "trans": "fade",
-        "move": "push"
+        "move": "still"
       },
       {
         "id": "g2",
@@ -571,24 +550,19 @@
         "id": "g4",
         "cue": "sab-0.2",
         "media": {
-          "type": "video",
-          "queries": [],
-          "pixabay": "earth from space",
-          "clip": 14,
-          "pixabay_id": 15296
+          "type": "image",
+          "nasa_id": "PIA00013",
+          "historic_reason": "Voyager 1 original 1977 Earth and Moon photograph."
         },
         "trans": "rack",
-        "move": "pull"
+        "move": "still"
       },
       {
         "id": "g7",
         "cue": "phir-0.2",
         "media": {
-          "type": "video",
-          "queries": [],
-          "pixabay": "space stars flying",
-          "clip": 10,
-          "pixabay_id": 216848
+          "type": "image",
+          "nasa_id": "PIA04200"
         },
         "trans": "zoom",
         "move": "push"
@@ -839,41 +813,10 @@
         "id": "l1",
         "t": 0,
         "media": {
-          "type": "video",
-          "queries": [],
-          "pixabay": "deep space stars",
-          "clip": 16,
-          "pixabay_id": 216851
+          "type": "image",
+          "nasa_id": "PIA10388"
         },
         "trans": "fade",
-        "move": "push"
-      },
-      {
-        "id": "l2",
-        "cue": "chhiyattar-0.3",
-        "media": {
-          "type": "video",
-          "queries": [],
-          "pixabay": "nebula space",
-          "clip": 12,
-          "pixabay_id": 5228
-        },
-        "trans": "zoom",
-        "move": "pull",
-        "label": "2076",
-        "leak": true
-      },
-      {
-        "id": "l3",
-        "cue": "khamosh-0.2",
-        "media": {
-          "type": "video",
-          "queries": [],
-          "pixabay": "galaxy space",
-          "clip": 12,
-          "pixabay_id": 192937
-        },
-        "trans": "rack",
         "move": "push"
       }
     ],
@@ -982,28 +925,12 @@
         "id": "n3",
         "cue": "maa-0.2",
         "media": {
-          "type": "video",
-          "queries": [],
-          "pixabay": "mother kissing baby",
-          "clip": 10,
-          "pixabay_id": 115458
+          "type": "image",
+          "nasa_id": "PIA14113",
+          "historic_reason": "Archival Golden Record composite, retained at original size."
         },
         "trans": "rack",
-        "move": "push"
-      },
-      {
-        "id": "n5",
-        "cue": "arabon-0.2",
-        "media": {
-          "type": "video",
-          "queries": [],
-          "pixabay": "milky way stars",
-          "clip": 12,
-          "pixabay_id": 67382
-        },
-        "trans": "zoom",
-        "move": "pull",
-        "leak": true
+        "move": "still"
       }
     ],
     "diagram": {

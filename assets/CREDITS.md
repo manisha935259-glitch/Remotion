@@ -57,3 +57,24 @@ These pinned Pixabay IDs are subject to the Pixabay Content License; creator, in
 - NASA identifies PIA01374 as a Voyager 1 Saturn ring image from 9 November 1980: https://photojournal.jpl.nasa.gov/catalog/PIA01374.
 
 The wider requested media corrections and visual/rights review are not complete. Do not treat the contact sheet as approval of the remaining picks.
+
+### Media correction review (14 December 2026)
+
+NASA/ESA observational replacements, not photographs taken by Voyager: `bg_stars` GSFC_20171208_Archive_e001792 (Hubble Andromeda stars); `c9` PIA12110 (Hubble Deep Field); `g7` PIA04200 (Hubble 30 Doradus); `l1` PIA10388 (Hubble galaxies). They are illustrative, not the view from Voyager. Credits and source pages: https://images.nasa.gov/details/GSFC_20171208_Archive_e001792 , https://photojournal.jpl.nasa.gov/catalog/PIA12110 , https://photojournal.jpl.nasa.gov/catalog/PIA04200 , https://photojournal.jpl.nasa.gov/catalog/PIA10388 .
+
+`g1` uses NASA's published Voyager 1/2 trajectory diagram (a visualization, not a planet photo): https://science.nasa.gov/mission/voyager/voyager-1s-pale-blue-dot/ . `g4` PIA00013 is the Voyager 1 Earth/Moon image taken in 1977, not the 1990 Pale Blue Dot: https://photojournal.jpl.nasa.gov/catalog/PIA00013 .
+
+Planet/moon images in current script: `c7` PIA00029, `e1` PIA00144, `e2` PIA00359 (Jupiter); `c8` PIA02225 and `bg_sat` PIA01374 (Saturn); `tit` PIA01533 (Titan, false color); `g2` PIA00451 (family portrait); `g3` PIA00452 (Earth); `g4` PIA00013 (Earth/Moon). NASA's Photojournal identifies all of these as Voyager 1: https://photojournal.jpl.nasa.gov/catalog/PIA00029 , https://photojournal.jpl.nasa.gov/catalog/PIA00144 , https://photojournal.jpl.nasa.gov/catalog/PIA00359 , https://photojournal.jpl.nasa.gov/catalog/PIA02225 , https://photojournal.jpl.nasa.gov/catalog/PIA01374 , https://photojournal.jpl.nasa.gov/catalog/PIA01533 , https://photojournal.jpl.nasa.gov/catalog/PIA00451 , https://photojournal.jpl.nasa.gov/catalog/PIA00452 , https://photojournal.jpl.nasa.gov/catalog/PIA00013 . Diagram icons do not constitute Voyager planet photographs. Ground/ocean footage is not a view of a planet from space.
+
+Image-search previews visually checked: PIA02225 shows a borderless, recognizable full Saturn disk and rings; PIA01533 shows a borderless close-up of Titan's limb and haze, not its full disk. Exact downloaded originals, and final framing, NOT VERIFIED because Actions artifact downloads fail with EOF in this environment.
+
+| Shot | Narration line | Decision and reason |
+|---|---|---|
+| a1 | Sochiye zara. Ek chitthi. Jo humne andhere mein phenk di thi. | Replace abstract Pixabay 215694 with PIA17035, the real Golden Record. The redundant a2 is removed. |
+| l2 | Do hazaar chhiyattar mein, wo humse lagbhag do roshni-din door hoga. | Remove Pixabay 5228; abstract nebula does not depict Voyager's actual future position. l1 remains as illustrative Hubble observation, not 2076 evidence. |
+| l3 | Bilkul khamosh. Par rukega nahi. | Remove 192937; animated galaxy does not show Voyager's silence or motion. l1 continues; literal fit NOT VERIFIED. |
+| n2 | Lehrein. | Keep 32141 provisionally: source describes ocean ripples, a relevant illustration; video frames and individual rights NOT VERIFIED. |
+| n3 | Ek maa ka chumna. | Replace 115458 (parent holding a hand, not kissing) with PIA14113 Golden Record composite. It illustrates the record, not a mother kissing; suitable literal replacement BLOCKED because footage and rights could not be visually verified. |
+| n5 | Wo arabon saal tak bachi reh sakti hai. | Remove 67382: galaxy timelapse does not show the record's survival. The record image continues; future survival is not directly observable. |
+
+All stock licenses and model releases remain NOT VERIFIED. No media-only success demonstrates creative or license approval.
