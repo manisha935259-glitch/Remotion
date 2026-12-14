@@ -5,8 +5,7 @@
  "shots":[
   {"id":"a1","t":0,"media":{"type":"video","queries":[],"pixabay":"stars space dark","clip":24},"trans":"fade","move":"push"},
   {"id":"a2","cue":"chitthi-0.3","media":{"pick":"golden#4","min_width":400},"trans":"zoom","move":"push","label":"Mementos of Earth","leak":true},
-  {"id":"a3","cue":"ummeed-0.2","media":{"pick":"dsn#2","min_width":600},"trans":"blinds","move":"panR"},
-  {"id":"a4","cue":"unchaas-0.3","media":{"pick":"launch_img#1","min_width":400},"trans":"iris","move":"push","label":"1977 | Voyager 1"}
+  {"id":"a3","cue":"ummeed-0.2","media":{"pick":"dsn#2","min_width":600},"trans":"blinds","move":"panR"}
  ],
  "hud":[{"kind":"counter","cue":"unchaas","dur":2.5,"hold":3,"from":0,"to":49,"label":"Safar ke saal","unit":"SAAL"}]},
 
@@ -21,7 +20,7 @@
  "shots":[
   {"id":"c1","t":0,"media":{"pick":"launch_img#7","min_width":300},"trans":"fade","move":"push","label":"5 Sep 1977"},
   {"id":"c2","cue":"subah-0.2","media":{"pick":"launch_img#2","min_width":300},"trans":"whip","move":"push","label":"Florida"},
-  {"id":"c3","cue":"rocket-0.2","media":{"type":"video","queries":[],"pixabay":"rocket launch","clip":10},"trans":"zoom","move":"push","leak":true},
+  {"id":"c3","cue":"rocket-0.2","media":{"nasa_id":"PIA21746","type":"image","min_width":1280},"trans":"zoom","move":"push","leak":true},
   {"id":"c4","cue":"chhota-0.2","media":{"pick":"golden#3","min_width":300},"trans":"slide","move":"panL","label":"Voyager 1"},
   {"id":"c5","cue":"engineer-0.3","media":{"pick":"golden#1","min_width":300},"trans":"blinds","move":"pull"},
   {"id":"c6","cue":"jawan-0.2","media":{"nasa_id":"PIA21122","queries":["Voyager First Science Meeting"],"title_must":["voyager"],"min_width":700},"trans":"rack","move":"push"},
@@ -102,8 +101,6 @@
   {"id":"g2","cue":"mudo-0.3","media":{"pick":"saturn#14","min_width":300},"trans":"glitch","move":"panR","label":"Family Portrait | 60 frames"},
   {"id":"g3","cue":"arab-0.3","media":{"pick":"pale#3","min_width":300},"trans":"zoom","move":"push","leak":true},
   {"id":"g4","cue":"sab-0.2","media":{"type":"video","queries":[],"pixabay":"earth from space","clip":14},"trans":"rack","move":"pull"},
-  {"id":"g5","cue":"bindu-0.4","media":{"pick":"pale#1","min_width":150},"trans":"iris","move":"push","label":"Voyager 1 | 1990"},
-  {"id":"g6","cue":"naam-0.2","media":{"pick":"pale#3","min_width":300},"trans":"blinds","move":"panL","label":"Pale Blue Dot"},
   {"id":"g7","cue":"phir-0.2","media":{"type":"video","queries":[],"pixabay":"space stars flying","clip":10},"trans":"zoom","move":"push"}
  ],
  "spots":[{"cue":"bindu","dur":4,"region":[0.47,0.40,0.12,0.20],"label":"Dharti"}],
@@ -186,9 +183,7 @@
   {"id":"n1","t":0,"media":{"pick":"golden#2","min_width":600},"trans":"fade","move":"still","label":"Golden Record"},
   {"id":"n2","cue":"lehrein-0.2","media":{"type":"video","queries":[],"pixabay":"ocean waves","clip":10},"trans":"slide","move":"push"},
   {"id":"n3","cue":"maa-0.2","media":{"type":"video","queries":[],"pixabay":"mother kissing baby","clip":10},"trans":"rack","move":"push"},
-  {"id":"n4","cue":"pachpan-0.2","media":{"pick":"golden#5","min_width":300},"trans":"iris","move":"push"},
-  {"id":"n5","cue":"arabon-0.2","media":{"type":"video","queries":[],"pixabay":"milky way stars","clip":12},"trans":"zoom","move":"pull","leak":true},
-  {"id":"n6","cue":"chalti-0.5","media":{"pick":"golden#2","min_width":600},"trans":"fade","move":"pull"}
+  {"id":"n5","cue":"arabon-0.2","media":{"type":"video","queries":[],"pixabay":"milky way stars","clip":12},"trans":"zoom","move":"pull","leak":true}
  ],
  "diagram":{"lens":[{"shot":"n1","cue":"sone-0.3","dur":3,"region":[0.12,0.2,0.28,0.5],"label":"Golden Record","side":"right"}]}}
    ]
