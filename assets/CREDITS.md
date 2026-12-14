@@ -50,13 +50,13 @@ These pinned Pixabay IDs are subject to the Pixabay Content License; creator, in
 | 15 | n3 | mother kissing baby (Pixabay ID 115458) |
 | 15 | n5 | milky way stars (Pixabay ID 67382) |
 
-### Partial correction: Saturn and Titan
+### Earlier partial correction: Saturn and Titan (superseded by review below)
 
-- `c8`: PIA02225 replaces ARC-1980-AC80-7003. NASA identifies it as a Voyager 1 full-disk Saturn image from 18 October 1980: https://photojournal.jpl.nasa.gov/catalog/PIA02225. Border-free appearance and framing: NOT VERIFIED until the downloaded original is visually checked.
-- `tit`: PIA01533 replaces ARC-1980-AC80-7007. NASA identifies it as a Voyager 1 Titan haze image from 12 November 1980; its colors are false colors: https://photojournal.jpl.nasa.gov/catalog/PIA01533. Border-free appearance and framing: NOT VERIFIED until the downloaded original is visually checked.
+- `c8`: PIA02225 replaces ARC-1980-AC80-7003. NASA identifies it as a Voyager 1 full-disk Saturn image from 18 October 1980: https://photojournal.jpl.nasa.gov/catalog/PIA02225. See the later low-resolution visual check; final video framing NOT VERIFIED.
+- `tit`: PIA01533 replaces ARC-1980-AC80-7007. NASA identifies it as a Voyager 1 Titan haze image from 12 November 1980; its colors are false colors: https://photojournal.jpl.nasa.gov/catalog/PIA01533. See the later low-resolution visual check; final video framing NOT VERIFIED.
 - NASA identifies PIA01374 as a Voyager 1 Saturn ring image from 9 November 1980: https://photojournal.jpl.nasa.gov/catalog/PIA01374.
 
-The wider requested media corrections and visual/rights review are not complete. Do not treat the contact sheet as approval of the remaining picks.
+The review below supersedes the earlier source lists. Do not treat a contact sheet as license approval.
 
 ### Media correction review (14 December 2026)
 
@@ -64,7 +64,7 @@ NASA/ESA observational replacements, not photographs taken by Voyager: `bg_stars
 
 `g1` uses NASA/ESA/STScI artist's conceptual Voyager 1 perspective, showing planetary orbits but not a trajectory line: https://science.nasa.gov/asset/hubble/voyager-1s-view-of-solar-system-artists-concept/ . A clearly legible actual trajectory diagram remains NOT VERIFIED. `g4` is NASA 101-KSC-77P-229, a 1977 ground photograph of Voyager 1: https://images.nasa.gov/details/101-KSC-77P-229 .
 
-Planet/moon images in current script: `c7` PIA00029, `e1` PIA00144, `e2` PIA00359 (Jupiter); `c8` PIA02225 and `bg_sat` PIA01374 (Saturn); `tit` PIA01533 (Titan, false color); `g2` PIA00451 (family portrait); `g3` PIA00452 (Earth); No Earth photograph is used for g4. NASA's Photojournal identifies all of these as Voyager 1: https://photojournal.jpl.nasa.gov/catalog/PIA00029 , https://photojournal.jpl.nasa.gov/catalog/PIA00144 , https://photojournal.jpl.nasa.gov/catalog/PIA00359 , https://photojournal.jpl.nasa.gov/catalog/PIA02225 , https://photojournal.jpl.nasa.gov/catalog/PIA01374 , https://photojournal.jpl.nasa.gov/catalog/PIA01533 , https://photojournal.jpl.nasa.gov/catalog/PIA00451 , https://photojournal.jpl.nasa.gov/catalog/PIA00452 , https://photojournal.jpl.nasa.gov/catalog/PIA00013 . Diagram icons do not constitute Voyager planet photographs. Ground/ocean footage is not a view of a planet from space.
+Planet/moon images in current script: `c7` PIA00029, `e1` PIA00144, `e2` PIA00359 (Jupiter); `c8` PIA02225 and `bg_sat` PIA01374 (Saturn); `tit` PIA01533 (Titan, false color); `g2` PIA00451 (family portrait); `g3` PIA00452 (Earth); No Earth photograph is used for g4. NASA's Photojournal identifies all of these as Voyager 1: https://photojournal.jpl.nasa.gov/catalog/PIA00029 , https://photojournal.jpl.nasa.gov/catalog/PIA00144 , https://photojournal.jpl.nasa.gov/catalog/PIA00359 , https://photojournal.jpl.nasa.gov/catalog/PIA02225 , https://photojournal.jpl.nasa.gov/catalog/PIA01374 , https://photojournal.jpl.nasa.gov/catalog/PIA01533 , https://photojournal.jpl.nasa.gov/catalog/PIA00451 , https://photojournal.jpl.nasa.gov/catalog/PIA00452 . Diagram icons do not constitute Voyager planet photographs. Ground/ocean footage is not a view of a planet from space.
 
 Downloaded originals checked as low-resolution previews via preflight: PIA02225 shows borderless Saturn disk and rings; PIA01533 shows a borderless close-up of Titan's limb and haze, not its full disk. No video render was performed, so final framing remains NOT VERIFIED.
 

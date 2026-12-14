@@ -26,10 +26,6 @@ jobs:
           if [ -f preflight/media.json ]; then
             python3 -c 'import json; d=json.load(open("preflight/media.json")); [print("::error::" + x.replace("%", "%25").replace("\n", "%0A")) for x in d["failures"]]; [print("::notice::Beat %s shot %s %s %s %s px" % (x["beat"],x["shot"],x.get("source"),x.get("id"),x.get("width"))) for x in d["media"]]'
           fi
-      - name: Verify selected media previews
-        if: always()
-        run: |
-          python3 -c 'import base64,io,json; from PIL import Image; d=json.load(open("preflight/media.json")); ids={"c8","tit","g1","g4"}; [(lambda i: (i.thumbnail((140,140)),i.save((b:=io.BytesIO()),format="JPEG",quality=25),print("::notice title=PREVIEW-"+x["shot"]+"::"+base64.b64encode(b.getvalue()).decode())))(Image.open(x["path"]).convert("RGB")) for x in d["media"] if x["shot"] in ids]'
       - name: Generate contact sheet
         if: always()
         run: test ! -f preflight/media.json || python3 scripts/contact_sheet.py
