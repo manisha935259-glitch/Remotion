@@ -17,6 +17,12 @@ jobs:
           PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
           MEDIA_ONLY: '1'
         run: python3 director.py
+      - name: Annotate media results
+        if: always()
+        run: |
+          if [ -f preflight/media.json ]; then
+            python3 -c 'import json; d=json.load(open("preflight/media.json")); [print("::error::" + x.replace("%", "%25").replace("\n", "%0A")) for x in d["failures"]]; [print("::notice::Beat %s shot %s %s %s %s px" % (x["beat"],x["shot"],x.get("source"),x.get("id"),x.get("width"))) for x in d["media"]]'
+          fi
       - name: Generate contact sheet
         if: always()
         run: test ! -f preflight/media.json || python3 scripts/contact_sheet.py
