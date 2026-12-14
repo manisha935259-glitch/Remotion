@@ -1,189 +1,1021 @@
 [
-{"scene":"SHOTS","tag":"Ek chitthi, andhere mein","pause":0.5,
- "tts":"सोचिए ज़रा। एक चिट्ठी। जो हमने अँधेरे में फेंक दी थी। इस उम्मीद में, कि शायद कभी, कहीं, कोई उसे पढ़ेगा। उसे गए, उनचास साल हो चुके हैं।",
- "cap":"Sochiye zara. Ek chitthi. Jo humne andhere mein phenk di thi. Is ummeed mein, ki shayad kabhi, kahin, koi use padhega. Use gaye, unchaas saal ho chuke hain.",
- "shots":[
-  {"id":"a1","t":0,"media":{"type":"video","queries":[],"pixabay":"stars space dark","clip":24},"trans":"fade","move":"push"},
-  {"id":"a2","cue":"chitthi-0.3","media":{"pick":"golden#4","min_width":400},"trans":"zoom","move":"push","label":"Mementos of Earth","leak":true},
-  {"id":"a3","cue":"ummeed-0.2","media":{"pick":"dsn#2","min_width":600},"trans":"blinds","move":"panR"}
- ],
- "hud":[{"kind":"counter","cue":"unchaas","dur":2.5,"hold":3,"from":0,"to":49,"label":"Safar ke saal","unit":"SAAL"}]},
-
-{"scene":"DIAGRAM","tag":"Ek light-day door","pause":1.0,"min":12,
- "tts":"और आज भी, वो चिट्ठी, हमें जवाब भेज रही है। आज, उसका हर संदेश हम तक पहुँचने में, पूरा एक दिन लगता है। उसका नाम है, वॉयजर वन।",
- "cap":"Aur aaj bhi, wo chitthi, humein jawab bhej rahi hai. Aaj, uska har sandesh hum tak pahunchne mein, poora ek din lagta hai. Uska naam hai, Voyager One.",
- "diagram":{"kind":"lightday","dur":6,"pulse":{"cue":"sandesh"},"name":{"cue":"voyager"}}},
-
-{"scene":"SHOTS","tag":"5 September 1977","pause":0.8,
- "tts":"पाँच सितंबर, उन्नीस सौ सतहत्तर। फ्लोरिडा की सुबह। एक रॉकेट उठा, और उसके अंदर था एक छोटा सा यान। उसे बनाने वाले इंजीनियर, तब जवान थे। उन्होंने सोचा था, बस कुछ ही साल। बृहस्पति, शनि, और बस। किसी ने नहीं सोचा था, कि ये यान, उनसे भी लंबा सफ़र तय करेगा।",
- "cap":"Paanch september, unnees sau sattahattar. Florida ki subah. Ek rocket utha, aur uske andar tha ek chhota sa yaan. Use banane wale engineer, tab jawan the. Unhone socha tha, bas kuch hi saal. Brihaspati, shani, aur bas. Kisi ne nahi socha tha, ki ye yaan, unse bhi lamba safar tay karega.",
- "shots":[
-  {"id":"c1","t":0,"media":{"pick":"launch_img#7","min_width":300},"trans":"fade","move":"push","label":"5 Sep 1977"},
-  {"id":"c2","cue":"subah-0.2","media":{"pick":"launch_img#2","min_width":300},"trans":"whip","move":"push","label":"Florida"},
-  {"id":"c3","cue":"rocket-0.2","media":{"nasa_id":"PIA21746","type":"image","min_width":1280},"trans":"zoom","move":"push","leak":true},
-  {"id":"c4","cue":"chhota-0.2","media":{"pick":"golden#3","min_width":300},"trans":"slide","move":"panL","label":"Voyager 1"},
-  {"id":"c5","cue":"engineer-0.3","media":{"pick":"golden#1","min_width":300},"trans":"blinds","move":"pull"},
-  {"id":"c6","cue":"jawan-0.2","media":{"nasa_id":"PIA21122","queries":["Voyager First Science Meeting"],"title_must":["voyager"],"min_width":700},"trans":"rack","move":"push"},
-  {"id":"c7","cue":"brihaspati-0.2","media":{"pick":"jupiter#2","min_width":300},"trans":"iris","move":"push","label":"Jupiter"},
-  {"id":"c8","cue":"shani-0.2","media":{"pick":"saturn#6","min_width":300},"trans":"glitch","move":"panR","label":"Saturn"},
-  {"id":"c9","cue":"kisi-0.2","media":{"type":"video","queries":[],"pixabay":"space nebula flying","clip":10},"trans":"zoom","move":"pull","leak":true}
- ]},
-
-{"scene":"MODEL","tag":"Voyager 1, paas se","pause":1.0,
- "tts":"ये है वॉयजर वन। ऊपर, ये क़रीब पौने चार मीटर की डिश, धरती से बात करती है। दूसरी तरफ़, ये तीन बेलन, प्लूटोनियम की गर्मी से बिजली बनाते हैं। वहाँ, क़रीब तेरह मीटर लंबी ये बाँह, चुंबकीय क्षेत्र नापती है। और यहाँ, ये कैमरे, जिन्होंने बृहस्पति और शनि की तस्वीरें खींचीं।",
- "cap":"Ye hai Voyager One. Upar, ye kareeb paune chaar meter ki dish, dharti se baat karti hai. Doosri taraf, ye teen belan, plutonium ki garmi se bijli banate hain. Wahan, kareeb terah meter lambi ye baanh, chumbakiya kshetra naapti hai. Aur yahan, ye camera, jinhone brihaspati aur shani ki tasveerein kheenchi.",
- "model":[
-  {"t":0,"look":"all","az":-40,"el":20,"zoom":1.0},
-  {"cue":"dish-0.5","look":"all","az":-10,"el":25,"zoom":1.15},
-  {"cue":"dish+0.8","look":"dish","az":15,"el":32,"zoom":2.6},
-  {"cue":"belan-0.6","look":"dish","az":15,"el":32,"zoom":2.6},
-  {"cue":"belan+1.0","look":"rtg","az":75,"el":12,"zoom":3.0},
-  {"cue":"baanh-0.6","look":"rtg","az":75,"el":12,"zoom":3.0},
-  {"cue":"baanh+1.0","look":"boom","az":90,"el":0,"zoom":1.5},
-  {"cue":"camera-0.5","look":"boom","az":90,"el":0,"zoom":1.5},
-  {"cue":"camera+0.4","look":"scan","az":-50,"el":20,"zoom":4.6},
-  {"cue":"camera+5","look":"scan","az":-85,"el":16,"zoom":4.6}
- ],
- "labels":[
-  {"cue":"dish","dur":3.2,"at":"dish","text":"High-gain antenna","dx":300,"dy":-140},
-  {"cue":"belan","dur":3.8,"at":"rtg","text":"3 RTG: plutonium se bijli","dx":-60,"dy":-200},
-  {"cue":"baanh","dur":3.5,"at":"boom","text":"Magnetometer boom","dx":260,"dy":120},
-  {"cue":"camera","dur":4.5,"at":"scan","text":"Camera aur instruments","dx":260,"dy":-170}
- ]},
-
-{"scene":"SHOTS","tag":"Jupiter | March 1979","pause":0.4,"min":7,
- "tts":"उसने बृहस्पति के तूफ़ान देखे।",
- "cap":"Usne brihaspati ke toofan dekhe.",
- "shots":[
-  {"id":"e1","t":0,"media":{"pick":"jupiter#9","min_width":300},"trans":"fade","move":"push","label":"Jupiter"},
-  {"id":"e2","cue":"toofan-0.3","media":{"pick":"jupiter#6","min_width":300},"trans":"iris","move":"still","label":"Great Red Spot","leak":true}
- ],
- "diagram":{"lens":[{"shot":"e2","cue":"toofan+0.8","dur":4,"region":[0.43,0.2,0.27,0.3],"label":"Great Red Spot","side":"right"}]}},
-
-{"scene":"MODEL","tag":"Saturn | November 1980","pause":0.4,"min":8,
- "tts":"शनि के छल्ले देखे।",
- "cap":"Shani ke chhalle dekhe.",
- "model":[
-  {"t":0,"look":"all","az":-80,"el":12,"zoom":0.5,"px":8,"py":-1.5},
-  {"t":3.5,"az":-55,"el":10,"zoom":0.6,"px":0,"py":-0.5},
-  {"t":7.5,"az":-25,"el":8,"zoom":0.5,"px":-8,"py":0.8}
- ],
- "layers":[
-  {"id":"bg_stars","kind":"video","w":1920,"h":1080,"fit":"cover",
-   "media":{"type":"video","queries":[],"pixabay":"space stars flying","clip":14},
-   "keys":[{"t":0,"x":960,"y":540,"o":0.9}]},
-  {"id":"bg_sat","kind":"image","w":1250,"h":780,"fit":"contain","shadow":true,"label":"Saturn | 1980",
-   "media":{"pick":"saturn#4","min_width":300},
-   "reveal":{"from":"right","t":0.2,"dur":1.0},
-   "keys":[{"t":0,"x":1300,"y":470,"s":0.9,"o":0},{"t":1.0,"o":1,"s":1},{"t":8,"x":1150,"s":1.1}]}
- ]},
-
-{"scene":"DIAGRAM","tag":"Titan se mod","pause":1.0,"min":16,
- "tts":"और टाइटन के पास से गुज़रते हुए, उसे ऐसा मोड़ मिला, कि वो ग्रहों की दुनिया से बाहर निकल गया। अब उसके आगे कोई ग्रह नहीं था। कोई मंज़िल नहीं। सिर्फ़ अँधेरा। और वो, अकेला, चलता गया।",
- "cap":"Aur Titan ke paas se guzarte hue, use aisa mod mila, ki wo grahon ki duniya se bahar nikal gaya. Ab uske aage koi grah nahi tha. Koi manzil nahi. Sirf andhera. Aur wo, akela, chalta gaya.",
- "diagram":{"kind":"flyby","start":{"cue":"titan-0.5"},"bend":{"cue":"mod"},"end":{"cue":"nikal+1"}},
- "layers":[
-  {"id":"tit","kind":"image","w":420,"h":300,"fit":"cover","shadow":true,"label":"Titan","focus":[0.40,0.36,0.22,0.30],
-   "media":{"pick":"titan#4","min_width":300},
-   "reveal":{"from":"circle","cue":"titan","dur":1.0},
-   "keys":[{"t":0,"x":1640,"y":250,"s":0.9,"o":0},
-           {"cue":"titan","o":0},
-           {"cue":"titan+1","o":1,"s":1},
-           {"cue":"manzil","o":1},
-           {"cue":"manzil+0.8","o":0}]}
- ]},
-
-{"scene":"SHOTS","tag":"14 February 1990","pause":1.3,
- "tts":"चौदह फ़रवरी, उन्नीस सौ नब्बे। उसे हुक्म मिला। मुड़ो, और पीछे देखो। लगभग छह अरब किलोमीटर दूर से, उसने हमें देखा। हम सब, हमारी जंग, हमारे सपने, हमारा हर इंसान, सिर्फ़ एक नन्हा, नीला बिंदु थे। कार्ल सेगन ने उसे नाम दिया, पेल ब्लू डॉट। और फिर, वो मुड़ा, और आगे चल दिया।",
- "cap":"Chaudah february, unnees sau nabbe. Use hukm mila. Mudo, aur peechhe dekho. Lagbhag chhe arab kilometre door se, usne humein dekha. Hum sab, hamari jung, hamare sapne, hamara har insaan, sirf ek nanha, neela bindu the. Carl Sagan ne use naam diya, Pale Blue Dot. Aur phir, wo muda, aur aage chal diya.",
- "shots":[
-  {"id":"g1","t":0,"media":{"pick":"pale#5","min_width":300},"trans":"fade","move":"push"},
-  {"id":"g2","cue":"mudo-0.3","media":{"pick":"saturn#14","min_width":300},"trans":"glitch","move":"panR","label":"Family Portrait | 60 frames"},
-  {"id":"g3","cue":"arab-0.3","media":{"pick":"pale#3","min_width":300},"trans":"zoom","move":"push","leak":true},
-  {"id":"g4","cue":"sab-0.2","media":{"type":"video","queries":[],"pixabay":"earth from space","clip":14},"trans":"rack","move":"pull"},
-  {"id":"g7","cue":"phir-0.2","media":{"type":"video","queries":[],"pixabay":"space stars flying","clip":10},"trans":"zoom","move":"push"}
- ],
- "spots":[{"cue":"bindu","dur":4,"region":[0.47,0.40,0.12,0.20],"label":"Dharti"}],
- "hud":[{"kind":"counter","cue":"arab","dur":3,"hold":4,"from":0,"to":6000000000,"label":"Doori","unit":"KM"}]},
-
-{"scene":"DIAGRAM","tag":"2012: Suraj ki seema paar","pause":0.6,"min":9,
- "tts":"दो हज़ार बारह में, वो सूरज की सीमा के पार निकल गया।",
- "cap":"Do hazaar baarah mein, wo suraj ki seema ke paar nikal gaya.",
- "diagram":{"kind":"bubble","start":{"t":0.4},"cross":{"cue":"seema"},"year":"2012"}},
-
-{"scene":"MODEL","tag":"Aaj, aur chup hona","pause":0.6,
- "tts":"नवंबर दो हज़ार तेईस में, उसने अचानक बेमतलब आँकड़े भेजने शुरू कर दिए। पाँच महीने। फिर इंजीनियरों ने, अरबों किलोमीटर दूर से, उसका कंप्यूटर ठीक किया।",
- "cap":"November do hazaar teis mein, usne achanak bematlab aankde bhejne shuru kar diye. Paanch mahine. Phir engineers ne, arabon kilometre door se, uska computer theek kiya.",
- "model":[
-  {"t":0,"look":"all","az":-60,"el":15,"zoom":0.95},
-  {"cue":"teis","look":"all","az":-25,"el":16,"zoom":1.05},
-  {"cue":"computer-0.6","look":"bus","az":25,"el":22,"zoom":2.6},
-  {"cue":"computer+3","look":"bus","az":55,"el":18,"zoom":2.2}
- ],
- "labels":[{"cue":"computer","dur":3.5,"at":"bus","text":"Flight computer","dx":280,"dy":-160}],
- "hud":[{"kind":"timeline","cue":"teis","dur":8,"hold":6,"from":2020,"to":2026,
-         "marks":[{"y":2023,"label":"Glitch"},{"y":2024,"label":"Theek hua"}]}]},
-
-{"scene":"SHOTS","pause":0.8,"min":9,
- "tts":"और जवाब आया। वो ज़िंदा था। पर हर साल, उसकी बिजली घटती जा रही है।",
- "cap":"Aur jawab aaya. Wo zinda tha. Par har saal, uski bijli ghatti ja rahi hai.",
- "shots":[
-  {"id":"j1","t":0,"media":{"type":"video","queries":["Voyager 1 Team Reacts to Receiving Engineering Data"],"title_must":["team reacts"],"clip":12},"trans":"fade","move":"push","label":"April 2024 | JPL"},
-  {"id":"j2","cue":"bijli-0.3","media":{"pick":"rtg#8","min_width":300},"trans":"iris","move":"push","label":"RTG","leak":true}
- ]},
-
-{"scene":"MODEL","pause":1.0,
- "tts":"शायद दो हज़ार तीस के दशक के बीच तक, वो चुप हो जाएगा। एक एक करके, उसके यंत्र बंद होंगे। और एक दिन, आख़िरी बार, हम उसकी आवाज़ सुनेंगे।",
- "cap":"Shayad do hazaar tees ke dashak ke beech tak, wo chup ho jayega. Ek ek karke, uske yantra band honge. Aur ek din, aakhri baar, hum uski awaaz sunenge.",
- "model":[
-  {"t":0,"look":"all","az":60,"el":14,"zoom":0.95},
-  {"cue":"chup-0.3","look":"dish","az":100,"el":10,"zoom":1.6},
-  {"cue":"yantra","look":"all","az":130,"el":10,"zoom":1.0},
-  {"cue":"awaaz-0.5","look":"all","az":160,"el":12,"zoom":0.8}
- ],
- "layers":[
-  {"id":"dsn","kind":"image","w":560,"h":360,"fit":"cover","shadow":true,"label":"Deep Space Network",
-   "media":{"pick":"dsn#9","min_width":700},
-   "reveal":{"from":"right","cue":"awaaz","dur":1.0},
-   "keys":[{"t":0,"x":1560,"y":380,"s":0.9,"o":0},
-           {"cue":"awaaz-0.2","o":0},
-           {"cue":"awaaz+0.8","o":1,"s":1}]}
- ],
- "hud":[{"kind":"timeline","cue":"shayad","dur":6,"hold":8,"from":2024,"to":2036,
-         "marks":[{"y":2030,"label":"Shayad chup"}]}]},
-
-{"scene":"SHOTS","tag":"Pachas saal baad","pause":0.6,
- "tts":"फिर क्या होगा? दो हज़ार छिहत्तर में, वो हमसे लगभग दो रोशनी-दिन दूर होगा। बिल्कुल ख़ामोश। पर रुकेगा नहीं।",
- "cap":"Phir kya hoga? Do hazaar chhiyattar mein, wo humse lagbhag do roshni-din door hoga. Bilkul khamosh. Par rukega nahi.",
- "shots":[
-  {"id":"l1","t":0,"media":{"type":"video","queries":[],"pixabay":"deep space stars","clip":16},"trans":"fade","move":"push"},
-  {"id":"l2","cue":"chhiyattar-0.3","media":{"type":"video","queries":[],"pixabay":"nebula space","clip":12},"trans":"zoom","move":"pull","label":"2076","leak":true},
-  {"id":"l3","cue":"khamosh-0.2","media":{"type":"video","queries":[],"pixabay":"galaxy space","clip":12},"trans":"rack","move":"push"}
- ],
- "hud":[{"kind":"counter","cue":"chhiyattar","dur":2,"hold":3,"from":0,"to":2,"label":"2076 mein doori","unit":"ROSHNI-DIN"}]},
-
-{"scene":"MODEL","pause":0.6,
- "tts":"अठारह हज़ार साल बाद, वो एक प्रकाश-वर्ष दूर होगा। और लगभग चालीस हज़ार साल बाद, वो एक दूसरे तारे के पास से गुज़रेगा।",
- "cap":"Atthaarah hazaar saal baad, wo ek prakash-varsh door hoga. Aur lagbhag chaalis hazaar saal baad, wo ek doosre taare ke paas se guzrega.",
- "model":[
-  {"t":0,"look":"all","az":-20,"el":12,"zoom":1.0},
-  {"cue":"atthaarah","az":0,"zoom":0.7,"px":-1.5,"py":0.8},
-  {"cue":"chaalis","az":30,"zoom":0.4,"px":-3.2,"py":1.6},
-  {"cue":"guzrega+1","az":50,"zoom":0.25,"px":-4.6,"py":2.3}
- ],
- "hud":[
-  {"kind":"counter","cue":"atthaarah","dur":2,"hold":2,"from":0,"to":1,"label":"18,000 saal baad","unit":"PRAKASH-VARSH"},
-  {"kind":"counter","cue":"chaalis","dur":2.5,"hold":3,"from":0,"to":40000,"label":"Doosre taare ke paas","unit":"SAAL"}
- ]},
-
-{"scene":"SHOTS","pause":0.0,
- "tts":"उसके अंदर, एक सोने की रिकॉर्ड है। लहरें। एक माँ का चूमना। पचपन भाषाओं में नमस्ते। वो अरबों साल तक बची रह सकती है। हम न रहें, तब भी। वो चिट्ठी, चलती रहेगी।",
- "cap":"Uske andar, ek sone ki record hai. Lehrein. Ek maa ka chumna. Pachpan bhashaon mein namaste. Wo arabon saal tak bachi reh sakti hai. Hum na rahein, tab bhi. Wo chitthi, chalti rahegi.",
- "shots":[
-  {"id":"n1","t":0,"media":{"pick":"golden#2","min_width":600},"trans":"fade","move":"still","label":"Golden Record"},
-  {"id":"n2","cue":"lehrein-0.2","media":{"type":"video","queries":[],"pixabay":"ocean waves","clip":10},"trans":"slide","move":"push"},
-  {"id":"n3","cue":"maa-0.2","media":{"type":"video","queries":[],"pixabay":"mother kissing baby","clip":10},"trans":"rack","move":"push"},
-  {"id":"n5","cue":"arabon-0.2","media":{"type":"video","queries":[],"pixabay":"milky way stars","clip":12},"trans":"zoom","move":"pull","leak":true}
- ],
- "diagram":{"lens":[{"shot":"n1","cue":"sone-0.3","dur":3,"region":[0.12,0.2,0.28,0.5],"label":"Golden Record","side":"right"}]}}
-   ]
+  {
+    "scene": "SHOTS",
+    "tag": "Ek chitthi, andhere mein",
+    "pause": 0.5,
+    "tts": "सोचिए ज़रा। एक चिट्ठी। जो हमने अँधेरे में फेंक दी थी। इस उम्मीद में, कि शायद कभी, कहीं, कोई उसे पढ़ेगा। उसे गए, उनचास साल हो चुके हैं।",
+    "cap": "Sochiye zara. Ek chitthi. Jo humne andhere mein phenk di thi. Is ummeed mein, ki shayad kabhi, kahin, koi use padhega. Use gaye, unchaas saal ho chuke hain.",
+    "shots": [
+      {
+        "id": "a1",
+        "t": 0,
+        "media": {
+          "type": "video",
+          "queries": [],
+          "pixabay": "stars space dark",
+          "clip": 24,
+          "pixabay_id": 215694
+        },
+        "trans": "fade",
+        "move": "push"
+      },
+      {
+        "id": "a2",
+        "cue": "chitthi-0.3",
+        "media": {
+          "pick": "golden#4",
+          "min_width": 400
+        },
+        "trans": "zoom",
+        "move": "push",
+        "label": "Mementos of Earth",
+        "leak": true
+      },
+      {
+        "id": "a3",
+        "cue": "ummeed-0.2",
+        "media": {
+          "pick": "dsn#2",
+          "min_width": 600
+        },
+        "trans": "blinds",
+        "move": "panR"
+      }
+    ],
+    "hud": [
+      {
+        "kind": "counter",
+        "cue": "unchaas",
+        "dur": 2.5,
+        "hold": 3,
+        "from": 0,
+        "to": 49,
+        "label": "Safar ke saal",
+        "unit": "SAAL"
+      }
+    ]
+  },
+  {
+    "scene": "DIAGRAM",
+    "tag": "Ek light-day door",
+    "pause": 1.0,
+    "min": 12,
+    "tts": "और आज भी, वो चिट्ठी, हमें जवाब भेज रही है। आज, उसका हर संदेश हम तक पहुँचने में, पूरा एक दिन लगता है। उसका नाम है, वॉयजर वन।",
+    "cap": "Aur aaj bhi, wo chitthi, humein jawab bhej rahi hai. Aaj, uska har sandesh hum tak pahunchne mein, poora ek din lagta hai. Uska naam hai, Voyager One.",
+    "diagram": {
+      "kind": "lightday",
+      "dur": 6,
+      "pulse": {
+        "cue": "sandesh"
+      },
+      "name": {
+        "cue": "voyager"
+      }
+    }
+  },
+  {
+    "scene": "SHOTS",
+    "tag": "5 September 1977",
+    "pause": 0.8,
+    "tts": "पाँच सितंबर, उन्नीस सौ सतहत्तर। फ्लोरिडा की सुबह। एक रॉकेट उठा, और उसके अंदर था एक छोटा सा यान। उसे बनाने वाले इंजीनियर, तब जवान थे। उन्होंने सोचा था, बस कुछ ही साल। बृहस्पति, शनि, और बस। किसी ने नहीं सोचा था, कि ये यान, उनसे भी लंबा सफ़र तय करेगा।",
+    "cap": "Paanch september, unnees sau sattahattar. Florida ki subah. Ek rocket utha, aur uske andar tha ek chhota sa yaan. Use banane wale engineer, tab jawan the. Unhone socha tha, bas kuch hi saal. Brihaspati, shani, aur bas. Kisi ne nahi socha tha, ki ye yaan, unse bhi lamba safar tay karega.",
+    "shots": [
+      {
+        "id": "c1",
+        "t": 0,
+        "media": {
+          "pick": "launch_img#7",
+          "min_width": 300
+        },
+        "trans": "fade",
+        "move": "push",
+        "label": "5 Sep 1977"
+      },
+      {
+        "id": "c2",
+        "cue": "subah-0.2",
+        "media": {
+          "pick": "launch_img#2",
+          "min_width": 300
+        },
+        "trans": "whip",
+        "move": "push",
+        "label": "Florida"
+      },
+      {
+        "id": "c3",
+        "cue": "rocket-0.2",
+        "media": {
+          "nasa_id": "PIA21746",
+          "type": "image",
+          "min_width": 1280
+        },
+        "trans": "zoom",
+        "move": "push",
+        "leak": true
+      },
+      {
+        "id": "c4",
+        "cue": "chhota-0.2",
+        "media": {
+          "pick": "golden#3",
+          "min_width": 300
+        },
+        "trans": "slide",
+        "move": "panL",
+        "label": "Voyager 1"
+      },
+      {
+        "id": "c5",
+        "cue": "engineer-0.3",
+        "media": {
+          "pick": "golden#1",
+          "min_width": 300
+        },
+        "trans": "blinds",
+        "move": "pull"
+      },
+      {
+        "id": "c6",
+        "cue": "jawan-0.2",
+        "media": {
+          "nasa_id": "PIA21122",
+          "queries": [
+            "Voyager First Science Meeting"
+          ],
+          "title_must": [
+            "voyager"
+          ],
+          "min_width": 700
+        },
+        "trans": "rack",
+        "move": "push"
+      },
+      {
+        "id": "c7",
+        "cue": "brihaspati-0.2",
+        "media": {
+          "pick": "jupiter#2",
+          "min_width": 300
+        },
+        "trans": "iris",
+        "move": "push",
+        "label": "Jupiter"
+      },
+      {
+        "id": "c8",
+        "cue": "shani-0.2",
+        "media": {
+          "pick": "saturn#6",
+          "min_width": 300
+        },
+        "trans": "glitch",
+        "move": "panR",
+        "label": "Saturn"
+      },
+      {
+        "id": "c9",
+        "cue": "kisi-0.2",
+        "media": {
+          "type": "video",
+          "queries": [],
+          "pixabay": "space nebula flying",
+          "clip": 10,
+          "pixabay_id": 151960
+        },
+        "trans": "zoom",
+        "move": "pull",
+        "leak": true
+      }
+    ]
+  },
+  {
+    "scene": "MODEL",
+    "tag": "Voyager 1, paas se",
+    "pause": 1.0,
+    "tts": "ये है वॉयजर वन। ऊपर, ये क़रीब पौने चार मीटर की डिश, धरती से बात करती है। दूसरी तरफ़, ये तीन बेलन, प्लूटोनियम की गर्मी से बिजली बनाते हैं। वहाँ, क़रीब तेरह मीटर लंबी ये बाँह, चुंबकीय क्षेत्र नापती है। और यहाँ, ये कैमरे, जिन्होंने बृहस्पति और शनि की तस्वीरें खींचीं।",
+    "cap": "Ye hai Voyager One. Upar, ye kareeb paune chaar meter ki dish, dharti se baat karti hai. Doosri taraf, ye teen belan, plutonium ki garmi se bijli banate hain. Wahan, kareeb terah meter lambi ye baanh, chumbakiya kshetra naapti hai. Aur yahan, ye camera, jinhone brihaspati aur shani ki tasveerein kheenchi.",
+    "model": [
+      {
+        "t": 0,
+        "look": "all",
+        "az": -40,
+        "el": 20,
+        "zoom": 1.0
+      },
+      {
+        "cue": "dish-0.5",
+        "look": "all",
+        "az": -10,
+        "el": 25,
+        "zoom": 1.15
+      },
+      {
+        "cue": "dish+0.8",
+        "look": "dish",
+        "az": 15,
+        "el": 32,
+        "zoom": 2.6
+      },
+      {
+        "cue": "belan-0.6",
+        "look": "dish",
+        "az": 15,
+        "el": 32,
+        "zoom": 2.6
+      },
+      {
+        "cue": "belan+1.0",
+        "look": "rtg",
+        "az": 75,
+        "el": 12,
+        "zoom": 3.0
+      },
+      {
+        "cue": "baanh-0.6",
+        "look": "rtg",
+        "az": 75,
+        "el": 12,
+        "zoom": 3.0
+      },
+      {
+        "cue": "baanh+1.0",
+        "look": "boom",
+        "az": 90,
+        "el": 0,
+        "zoom": 1.5
+      },
+      {
+        "cue": "camera-0.5",
+        "look": "boom",
+        "az": 90,
+        "el": 0,
+        "zoom": 1.5
+      },
+      {
+        "cue": "camera+0.4",
+        "look": "scan",
+        "az": -50,
+        "el": 20,
+        "zoom": 4.6
+      },
+      {
+        "cue": "camera+5",
+        "look": "scan",
+        "az": -85,
+        "el": 16,
+        "zoom": 4.6
+      }
+    ],
+    "labels": [
+      {
+        "cue": "dish",
+        "dur": 3.2,
+        "at": "dish",
+        "text": "High-gain antenna",
+        "dx": 300,
+        "dy": -140
+      },
+      {
+        "cue": "belan",
+        "dur": 3.8,
+        "at": "rtg",
+        "text": "3 RTG: plutonium se bijli",
+        "dx": -60,
+        "dy": -200
+      },
+      {
+        "cue": "baanh",
+        "dur": 3.5,
+        "at": "boom",
+        "text": "Magnetometer boom",
+        "dx": 260,
+        "dy": 120
+      },
+      {
+        "cue": "camera",
+        "dur": 4.5,
+        "at": "scan",
+        "text": "Camera aur instruments",
+        "dx": 260,
+        "dy": -170
+      }
+    ]
+  },
+  {
+    "scene": "SHOTS",
+    "tag": "Jupiter | March 1979",
+    "pause": 0.4,
+    "min": 7,
+    "tts": "उसने बृहस्पति के तूफ़ान देखे।",
+    "cap": "Usne brihaspati ke toofan dekhe.",
+    "shots": [
+      {
+        "id": "e1",
+        "t": 0,
+        "media": {
+          "pick": "jupiter#9",
+          "min_width": 300
+        },
+        "trans": "fade",
+        "move": "push",
+        "label": "Jupiter"
+      },
+      {
+        "id": "e2",
+        "cue": "toofan-0.3",
+        "media": {
+          "pick": "jupiter#6",
+          "min_width": 300
+        },
+        "trans": "iris",
+        "move": "still",
+        "label": "Great Red Spot",
+        "leak": true
+      }
+    ],
+    "diagram": {
+      "lens": [
+        {
+          "shot": "e2",
+          "cue": "toofan+0.8",
+          "dur": 4,
+          "region": [
+            0.43,
+            0.2,
+            0.27,
+            0.3
+          ],
+          "label": "Great Red Spot",
+          "side": "right"
+        }
+      ]
+    }
+  },
+  {
+    "scene": "MODEL",
+    "tag": "Saturn | November 1980",
+    "pause": 0.4,
+    "min": 8,
+    "tts": "शनि के छल्ले देखे।",
+    "cap": "Shani ke chhalle dekhe.",
+    "model": [
+      {
+        "t": 0,
+        "look": "all",
+        "az": -80,
+        "el": 12,
+        "zoom": 0.5,
+        "px": 8,
+        "py": -1.5
+      },
+      {
+        "t": 3.5,
+        "az": -55,
+        "el": 10,
+        "zoom": 0.6,
+        "px": 0,
+        "py": -0.5
+      },
+      {
+        "t": 7.5,
+        "az": -25,
+        "el": 8,
+        "zoom": 0.5,
+        "px": -8,
+        "py": 0.8
+      }
+    ],
+    "layers": [
+      {
+        "id": "bg_stars",
+        "kind": "video",
+        "w": 1920,
+        "h": 1080,
+        "fit": "cover",
+        "media": {
+          "type": "video",
+          "queries": [],
+          "pixabay": "space stars flying",
+          "clip": 14,
+          "pixabay_id": 230304
+        },
+        "keys": [
+          {
+            "t": 0,
+            "x": 960,
+            "y": 540,
+            "o": 0.9
+          }
+        ]
+      },
+      {
+        "id": "bg_sat",
+        "kind": "image",
+        "w": 1250,
+        "h": 780,
+        "fit": "contain",
+        "shadow": true,
+        "label": "Saturn | 1980",
+        "media": {
+          "nasa_id": "PIA01374",
+          "type": "image",
+          "historic_reason": "Voyager 1 original Saturn rings photograph from November 1980."
+        },
+        "reveal": {
+          "from": "right",
+          "t": 0.2,
+          "dur": 1.0
+        },
+        "keys": [
+          {
+            "t": 0,
+            "x": 1300,
+            "y": 470,
+            "s": 0.9,
+            "o": 0
+          },
+          {
+            "t": 1.0,
+            "o": 1,
+            "s": 1
+          },
+          {
+            "t": 8,
+            "x": 1150,
+            "s": 1.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scene": "DIAGRAM",
+    "tag": "Titan se mod",
+    "pause": 1.0,
+    "min": 16,
+    "tts": "और टाइटन के पास से गुज़रते हुए, उसे ऐसा मोड़ मिला, कि वो ग्रहों की दुनिया से बाहर निकल गया। अब उसके आगे कोई ग्रह नहीं था। कोई मंज़िल नहीं। सिर्फ़ अँधेरा। और वो, अकेला, चलता गया।",
+    "cap": "Aur Titan ke paas se guzarte hue, use aisa mod mila, ki wo grahon ki duniya se bahar nikal gaya. Ab uske aage koi grah nahi tha. Koi manzil nahi. Sirf andhera. Aur wo, akela, chalta gaya.",
+    "diagram": {
+      "kind": "flyby",
+      "start": {
+        "cue": "titan-0.5"
+      },
+      "bend": {
+        "cue": "mod"
+      },
+      "end": {
+        "cue": "nikal+1"
+      }
+    },
+    "layers": [
+      {
+        "id": "tit",
+        "kind": "image",
+        "w": 420,
+        "h": 300,
+        "fit": "cover",
+        "shadow": true,
+        "label": "Titan",
+        "focus": [
+          0.4,
+          0.36,
+          0.22,
+          0.3
+        ],
+        "media": {
+          "pick": "titan#4",
+          "min_width": 300
+        },
+        "reveal": {
+          "from": "circle",
+          "cue": "titan",
+          "dur": 1.0
+        },
+        "keys": [
+          {
+            "t": 0,
+            "x": 1640,
+            "y": 250,
+            "s": 0.9,
+            "o": 0
+          },
+          {
+            "cue": "titan",
+            "o": 0
+          },
+          {
+            "cue": "titan+1",
+            "o": 1,
+            "s": 1
+          },
+          {
+            "cue": "manzil",
+            "o": 1
+          },
+          {
+            "cue": "manzil+0.8",
+            "o": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scene": "SHOTS",
+    "tag": "14 February 1990",
+    "pause": 1.3,
+    "tts": "चौदह फ़रवरी, उन्नीस सौ नब्बे। उसे हुक्म मिला। मुड़ो, और पीछे देखो। लगभग छह अरब किलोमीटर दूर से, उसने हमें देखा। हम सब, हमारी जंग, हमारे सपने, हमारा हर इंसान, सिर्फ़ एक नन्हा, नीला बिंदु थे। कार्ल सेगन ने उसे नाम दिया, पेल ब्लू डॉट। और फिर, वो मुड़ा, और आगे चल दिया।",
+    "cap": "Chaudah february, unnees sau nabbe. Use hukm mila. Mudo, aur peechhe dekho. Lagbhag chhe arab kilometre door se, usne humein dekha. Hum sab, hamari jung, hamare sapne, hamara har insaan, sirf ek nanha, neela bindu the. Carl Sagan ne use naam diya, Pale Blue Dot. Aur phir, wo muda, aur aage chal diya.",
+    "shots": [
+      {
+        "id": "g1",
+        "t": 0,
+        "media": {
+          "pick": "pale#5",
+          "min_width": 300
+        },
+        "trans": "fade",
+        "move": "push"
+      },
+      {
+        "id": "g2",
+        "cue": "mudo-0.3",
+        "media": {
+          "pick": "saturn#14",
+          "min_width": 300
+        },
+        "trans": "glitch",
+        "move": "panR",
+        "label": "Family Portrait | 60 frames"
+      },
+      {
+        "id": "g3",
+        "cue": "arab-0.3",
+        "media": {
+          "nasa_id": "PIA00452",
+          "type": "image",
+          "historic_reason": "Historic original Pale Blue Dot from Voyager 1; retain its archival resolution."
+        },
+        "trans": "zoom",
+        "move": "push",
+        "leak": true
+      },
+      {
+        "id": "g4",
+        "cue": "sab-0.2",
+        "media": {
+          "type": "video",
+          "queries": [],
+          "pixabay": "earth from space",
+          "clip": 14,
+          "pixabay_id": 15296
+        },
+        "trans": "rack",
+        "move": "pull"
+      },
+      {
+        "id": "g7",
+        "cue": "phir-0.2",
+        "media": {
+          "type": "video",
+          "queries": [],
+          "pixabay": "space stars flying",
+          "clip": 10,
+          "pixabay_id": 216848
+        },
+        "trans": "zoom",
+        "move": "push"
+      }
+    ],
+    "spots": [
+      {
+        "cue": "bindu",
+        "dur": 4,
+        "region": [
+          0.47,
+          0.4,
+          0.12,
+          0.2
+        ],
+        "label": "Dharti"
+      }
+    ],
+    "hud": [
+      {
+        "kind": "counter",
+        "cue": "arab",
+        "dur": 3,
+        "hold": 4,
+        "from": 0,
+        "to": 6000000000,
+        "label": "Doori",
+        "unit": "KM"
+      }
+    ]
+  },
+  {
+    "scene": "DIAGRAM",
+    "tag": "2012: Suraj ki seema paar",
+    "pause": 0.6,
+    "min": 9,
+    "tts": "दो हज़ार बारह में, वो सूरज की सीमा के पार निकल गया।",
+    "cap": "Do hazaar baarah mein, wo suraj ki seema ke paar nikal gaya.",
+    "diagram": {
+      "kind": "bubble",
+      "start": {
+        "t": 0.4
+      },
+      "cross": {
+        "cue": "seema"
+      },
+      "year": "2012"
+    }
+  },
+  {
+    "scene": "MODEL",
+    "tag": "Aaj, aur chup hona",
+    "pause": 0.6,
+    "tts": "नवंबर दो हज़ार तेईस में, उसने अचानक बेमतलब आँकड़े भेजने शुरू कर दिए। पाँच महीने। फिर इंजीनियरों ने, अरबों किलोमीटर दूर से, उसका कंप्यूटर ठीक किया।",
+    "cap": "November do hazaar teis mein, usne achanak bematlab aankde bhejne shuru kar diye. Paanch mahine. Phir engineers ne, arabon kilometre door se, uska computer theek kiya.",
+    "model": [
+      {
+        "t": 0,
+        "look": "all",
+        "az": -60,
+        "el": 15,
+        "zoom": 0.95
+      },
+      {
+        "cue": "teis",
+        "look": "all",
+        "az": -25,
+        "el": 16,
+        "zoom": 1.05
+      },
+      {
+        "cue": "computer-0.6",
+        "look": "bus",
+        "az": 25,
+        "el": 22,
+        "zoom": 2.6
+      },
+      {
+        "cue": "computer+3",
+        "look": "bus",
+        "az": 55,
+        "el": 18,
+        "zoom": 2.2
+      }
+    ],
+    "labels": [
+      {
+        "cue": "computer",
+        "dur": 3.5,
+        "at": "bus",
+        "text": "Flight computer",
+        "dx": 280,
+        "dy": -160
+      }
+    ],
+    "hud": [
+      {
+        "kind": "timeline",
+        "cue": "teis",
+        "dur": 8,
+        "hold": 6,
+        "from": 2020,
+        "to": 2026,
+        "marks": [
+          {
+            "y": 2023,
+            "label": "Glitch"
+          },
+          {
+            "y": 2024,
+            "label": "Theek hua"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scene": "SHOTS",
+    "pause": 0.8,
+    "min": 9,
+    "tts": "और जवाब आया। वो ज़िंदा था। पर हर साल, उसकी बिजली घटती जा रही है।",
+    "cap": "Aur jawab aaya. Wo zinda tha. Par har saal, uski bijli ghatti ja rahi hai.",
+    "shots": [
+      {
+        "id": "j1",
+        "t": 0,
+        "media": {
+          "nasa_id": "JPL-20240425-VOYAGEf-0001-Voyager 1 Team Reacts to Receiving Engineering Data From Spacecraft",
+          "type": "video",
+          "clip": 12
+        },
+        "trans": "fade",
+        "move": "push",
+        "label": "April 2024 | JPL"
+      },
+      {
+        "id": "j2",
+        "cue": "bijli-0.3",
+        "media": {
+          "pick": "rtg#8",
+          "min_width": 300
+        },
+        "trans": "iris",
+        "move": "push",
+        "label": "RTG",
+        "leak": true
+      }
+    ]
+  },
+  {
+    "scene": "MODEL",
+    "pause": 1.0,
+    "tts": "शायद दो हज़ार तीस के दशक के बीच तक, वो चुप हो जाएगा। एक एक करके, उसके यंत्र बंद होंगे। और एक दिन, आख़िरी बार, हम उसकी आवाज़ सुनेंगे।",
+    "cap": "Shayad do hazaar tees ke dashak ke beech tak, wo chup ho jayega. Ek ek karke, uske yantra band honge. Aur ek din, aakhri baar, hum uski awaaz sunenge.",
+    "model": [
+      {
+        "t": 0,
+        "look": "all",
+        "az": 60,
+        "el": 14,
+        "zoom": 0.95
+      },
+      {
+        "cue": "chup-0.3",
+        "look": "dish",
+        "az": 100,
+        "el": 10,
+        "zoom": 1.6
+      },
+      {
+        "cue": "yantra",
+        "look": "all",
+        "az": 130,
+        "el": 10,
+        "zoom": 1.0
+      },
+      {
+        "cue": "awaaz-0.5",
+        "look": "all",
+        "az": 160,
+        "el": 12,
+        "zoom": 0.8
+      }
+    ],
+    "layers": [
+      {
+        "id": "dsn",
+        "kind": "image",
+        "w": 560,
+        "h": 360,
+        "fit": "cover",
+        "shadow": true,
+        "label": "Deep Space Network",
+        "media": {
+          "pick": "dsn#9",
+          "min_width": 700
+        },
+        "reveal": {
+          "from": "right",
+          "cue": "awaaz",
+          "dur": 1.0
+        },
+        "keys": [
+          {
+            "t": 0,
+            "x": 1560,
+            "y": 380,
+            "s": 0.9,
+            "o": 0
+          },
+          {
+            "cue": "awaaz-0.2",
+            "o": 0
+          },
+          {
+            "cue": "awaaz+0.8",
+            "o": 1,
+            "s": 1
+          }
+        ]
+      }
+    ],
+    "hud": [
+      {
+        "kind": "timeline",
+        "cue": "shayad",
+        "dur": 6,
+        "hold": 8,
+        "from": 2024,
+        "to": 2036,
+        "marks": [
+          {
+            "y": 2030,
+            "label": "Shayad chup"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scene": "SHOTS",
+    "tag": "Pachas saal baad",
+    "pause": 0.6,
+    "tts": "फिर क्या होगा? दो हज़ार छिहत्तर में, वो हमसे लगभग दो रोशनी-दिन दूर होगा। बिल्कुल ख़ामोश। पर रुकेगा नहीं।",
+    "cap": "Phir kya hoga? Do hazaar chhiyattar mein, wo humse lagbhag do roshni-din door hoga. Bilkul khamosh. Par rukega nahi.",
+    "shots": [
+      {
+        "id": "l1",
+        "t": 0,
+        "media": {
+          "type": "video",
+          "queries": [],
+          "pixabay": "deep space stars",
+          "clip": 16,
+          "pixabay_id": 216851
+        },
+        "trans": "fade",
+        "move": "push"
+      },
+      {
+        "id": "l2",
+        "cue": "chhiyattar-0.3",
+        "media": {
+          "type": "video",
+          "queries": [],
+          "pixabay": "nebula space",
+          "clip": 12,
+          "pixabay_id": 5228
+        },
+        "trans": "zoom",
+        "move": "pull",
+        "label": "2076",
+        "leak": true
+      },
+      {
+        "id": "l3",
+        "cue": "khamosh-0.2",
+        "media": {
+          "type": "video",
+          "queries": [],
+          "pixabay": "galaxy space",
+          "clip": 12,
+          "pixabay_id": 192937
+        },
+        "trans": "rack",
+        "move": "push"
+      }
+    ],
+    "hud": [
+      {
+        "kind": "counter",
+        "cue": "chhiyattar",
+        "dur": 2,
+        "hold": 3,
+        "from": 0,
+        "to": 2,
+        "label": "2076 mein doori",
+        "unit": "ROSHNI-DIN"
+      }
+    ]
+  },
+  {
+    "scene": "MODEL",
+    "pause": 0.6,
+    "tts": "अठारह हज़ार साल बाद, वो एक प्रकाश-वर्ष दूर होगा। और लगभग चालीस हज़ार साल बाद, वो एक दूसरे तारे के पास से गुज़रेगा।",
+    "cap": "Atthaarah hazaar saal baad, wo ek prakash-varsh door hoga. Aur lagbhag chaalis hazaar saal baad, wo ek doosre taare ke paas se guzrega.",
+    "model": [
+      {
+        "t": 0,
+        "look": "all",
+        "az": -20,
+        "el": 12,
+        "zoom": 1.0
+      },
+      {
+        "cue": "atthaarah",
+        "az": 0,
+        "zoom": 0.7,
+        "px": -1.5,
+        "py": 0.8
+      },
+      {
+        "cue": "chaalis",
+        "az": 30,
+        "zoom": 0.4,
+        "px": -3.2,
+        "py": 1.6
+      },
+      {
+        "cue": "guzrega+1",
+        "az": 50,
+        "zoom": 0.25,
+        "px": -4.6,
+        "py": 2.3
+      }
+    ],
+    "hud": [
+      {
+        "kind": "counter",
+        "cue": "atthaarah",
+        "dur": 2,
+        "hold": 2,
+        "from": 0,
+        "to": 1,
+        "label": "18,000 saal baad",
+        "unit": "PRAKASH-VARSH"
+      },
+      {
+        "kind": "counter",
+        "cue": "chaalis",
+        "dur": 2.5,
+        "hold": 3,
+        "from": 0,
+        "to": 40000,
+        "label": "Doosre taare ke paas",
+        "unit": "SAAL"
+      }
+    ]
+  },
+  {
+    "scene": "SHOTS",
+    "pause": 0.0,
+    "tts": "उसके अंदर, एक सोने की रिकॉर्ड है। लहरें। एक माँ का चूमना। पचपन भाषाओं में नमस्ते। वो अरबों साल तक बची रह सकती है। हम न रहें, तब भी। वो चिट्ठी, चलती रहेगी।",
+    "cap": "Uske andar, ek sone ki record hai. Lehrein. Ek maa ka chumna. Pachpan bhashaon mein namaste. Wo arabon saal tak bachi reh sakti hai. Hum na rahein, tab bhi. Wo chitthi, chalti rahegi.",
+    "shots": [
+      {
+        "id": "n1",
+        "t": 0,
+        "media": {
+          "pick": "golden#2",
+          "min_width": 600
+        },
+        "trans": "fade",
+        "move": "still",
+        "label": "Golden Record"
+      },
+      {
+        "id": "n2",
+        "cue": "lehrein-0.2",
+        "media": {
+          "type": "video",
+          "queries": [],
+          "pixabay": "ocean waves",
+          "clip": 10,
+          "pixabay_id": 32141
+        },
+        "trans": "slide",
+        "move": "push"
+      },
+      {
+        "id": "n3",
+        "cue": "maa-0.2",
+        "media": {
+          "type": "video",
+          "queries": [],
+          "pixabay": "mother kissing baby",
+          "clip": 10,
+          "pixabay_id": 115458
+        },
+        "trans": "rack",
+        "move": "push"
+      },
+      {
+        "id": "n5",
+        "cue": "arabon-0.2",
+        "media": {
+          "type": "video",
+          "queries": [],
+          "pixabay": "milky way stars",
+          "clip": 12,
+          "pixabay_id": 67382
+        },
+        "trans": "zoom",
+        "move": "pull",
+        "leak": true
+      }
+    ],
+    "diagram": {
+      "lens": [
+        {
+          "shot": "n1",
+          "cue": "sone-0.3",
+          "dur": 3,
+          "region": [
+            0.12,
+            0.2,
+            0.28,
+            0.5
+          ],
+          "label": "Golden Record",
+          "side": "right"
+        }
+      ]
+    }
+  }
+]

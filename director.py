@@ -2,6 +2,8 @@ import asyncio, json, os, re, shutil, subprocess, time, urllib.parse, urllib.req
 
 MEDIA_FAILURES = []
 MEDIA_REASONS = []
+MEDIA_REPORT = []
+LAST_MEDIA = {}
 
 VOICE = "hi-IN-MadhurNeural"
 LEAD = 0.35      # src/engine.tsx ke LEAD jaisa
@@ -155,26 +157,33 @@ def pick_href(hrefs, mtype):
     return None
 
 
-def finish(raw, mtype, name, clip):
+def finish(raw, mtype, name, clip, historic_reason=None):
+    width = probe_w(raw)
+    if not width:
+        raise ValueError("cannot determine source width")
+    if width < 1280 and not (mtype == "image" and historic_reason):
+        raise ValueError(f"source width {width} below 1280 pixels")
+    LAST_MEDIA["width"] = width
+    if os.environ.get("MEDIA_ONLY") == "1":
+        ext = os.path.splitext(raw)[1]
+        out = f"public/media/{name}{ext}"
+        shutil.copyfile(raw, out)
+        return out[len("public/"):]
     if mtype == "video":
         out = f"public/media/{name}.mp4"
         # Never enlarge an undersized input.
-        if probe_w(raw) < 1280:
-            raise ValueError("source width below 1280 pixels")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", raw,
                         "-t", str(clip), "-an",
                         "-vf", "scale=1280:-2,fps=30", "-c:v", "libx264", "-crf", "26",
                         "-preset", "veryfast", "-pix_fmt", "yuv420p", out], check=True)
     else:
-        if probe_w(raw) < 1280:
-            raise ValueError("source width below 1280 pixels")
         out = f"public/media/{name}.jpg"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw,
                         "-vf", "scale='min(2200,iw)':-2", "-q:v", "3", out], check=True)
     return out[len("public/"):]
 
 
-def fetch_nasa(nid, mtype, name, clip):
+def fetch_nasa(nid, mtype, name, clip, historic_reason=None):
     items = jget(f"{NASA}/asset/{urllib.parse.quote(nid)}").get("collection", {}).get("items", [])
     hrefs = [i["href"] for i in items if "href" in i]
     # Try original first, then alternatives if a rendition is unavailable or too small.
@@ -187,16 +196,16 @@ def fetch_nasa(nid, mtype, name, clip):
         raw = "tmp/raw_" + re.sub(r"\W", "_", name) + os.path.splitext(u)[1]
         try:
             open(raw, "wb").write(get(u))
-            return finish(raw, mtype, name, clip)
+            return finish(raw, mtype, name, clip, historic_reason)
         except Exception as e:
             MEDIA_REASONS.append(f"{nid}: {type(e).__name__}: {str(e)[:120]}")
     return None
 
 
-def fetch_pixabay(q, mtype, name, clip):
+def fetch_pixabay(q, mtype, name, clip, pixabay_id):
     qq = urllib.parse.quote(q)
     if mtype == "video":
-        hits = jget(f"https://pixabay.com/api/videos/?key={PIX}&q={qq}&per_page=10")["hits"]
+        hits = jget(f"https://pixabay.com/api/videos/?key={PIX}&id={int(pixabay_id)}")["hits"]
         for h in hits:
             for size in ("large", "medium"):
                 u = h["videos"].get(size, {}).get("url")
@@ -205,7 +214,7 @@ def fetch_pixabay(q, mtype, name, clip):
                     open(raw, "wb").write(get(u))
                     return finish(raw, "video", name, clip)
     else:
-        hits = jget(f"https://pixabay.com/api/?key={PIX}&q={qq}&image_type=photo&per_page=10")["hits"]
+        hits = jget(f"https://pixabay.com/api/?key={PIX}&id={int(pixabay_id)}")["hits"]
         if hits:
             raw = f"tmp/raw_{name}.jpg"
             open(raw, "wb").write(get(hits[0]["largeImageURL"]))
@@ -233,10 +242,6 @@ def nasa_try(spec, name, dmust):
     seen = set()
     tried = 0
     for nid, title in cands:
-        # NASA states the 5230px Pale Blue Dot is enlarged from 666px data.
-        if nid == "PIA23645":
-            MEDIA_REASONS.append(f"{nid}: NASA reports the source was enlarged from 666px")
-            continue
         if nid in seen:
             continue
         seen.add(nid)
@@ -249,14 +254,15 @@ def nasa_try(spec, name, dmust):
                 if avoid and any(a in (title + " " + desc).lower() for a in avoid):
                     print("  avoid-word mila, skip:", nid, title)
                     continue
-            p = fetch_nasa(nid, mtype, name, clip)
+            p = fetch_nasa(nid, mtype, name, clip, spec.get("historic_reason"))
             if not p:
                 continue
             w = probe_w("public/" + p)
-            if min_w and w < min_w and mtype == "image":
+            if min_w and w < min_w and mtype == "image" and not spec.get("historic_reason"):
                 print("  chhoti photo, skip:", nid, title, w)
                 continue
-            print(f"MEDIA OK {name} <- NASA {nid} | {title} | {w}px")
+            LAST_MEDIA.update(source="NASA", id=nid, title=title, license="NASA media guidelines; individual rights NOT VERIFIED")
+            print(f"MEDIA OK {name} <- NASA {nid} | {title} | source {LAST_MEDIA.get('width')}px")
             return p
         except Exception as e:
             MEDIA_REASONS.append(f"{nid}: {type(e).__name__}")
@@ -286,9 +292,12 @@ def media(spec, name):
         return p
     if spec.get("pixabay") and PIX:
         try:
-            p = fetch_pixabay(spec["pixabay"], mtype, name, clip)
+            if not spec.get("pixabay_id"):
+                raise ValueError("Pixabay ID required")
+            p = fetch_pixabay(spec["pixabay"], mtype, name, clip, spec["pixabay_id"])
             if p:
-                print("MEDIA OK", name, "<- PIXABAY", spec["pixabay"])
+                LAST_MEDIA.update(source="Pixabay", id=str(spec["pixabay_id"]), title=spec["pixabay"], license="Pixabay Content License; individual rights NOT VERIFIED")
+                print("MEDIA OK", name, "<- PIXABAY", spec["pixabay_id"])
                 return p
         except Exception as e:
             MEDIA_REASONS.append("Pixabay download failed: " + type(e).__name__)
@@ -307,13 +316,23 @@ def prep(items, i):
             MEDIA_FAILURES.append(f"beat {i + 1} | shot {l['id']} | query unspecified | reason no media or source specified")
         if m:
             MEDIA_REASONS.clear()
+            LAST_MEDIA.clear()
+            if m.get("historic_reason") and not (m.get("nasa_id") and not m.get("pixabay") and m.get("type", "image") == "image"):
+                MEDIA_REASONS.append("historic exception requires a pinned NASA image")
+                p = None
+            else:
+                p = None
             try:
-                p = media(m, f"s{i}_{l['id']}")
+                if not MEDIA_REASONS:
+                    p = media(m, f"s{i}_{l['id']}")
             except Exception as e:
                 p = None
                 MEDIA_REASONS.append(type(e).__name__)
             if p:
                 l["src"] = p
+                if m.get("historic_reason") and LAST_MEDIA.get("width", 1280) < 1280:
+                    l["nativeWidth"] = LAST_MEDIA["width"]
+                MEDIA_REPORT.append(dict(beat=i+1, shot=l["id"], path="public/"+p, **LAST_MEDIA))
                 l["kind"] = "video" if p.endswith(".mp4") else "image"
             else:
                 l["_fail"] = True
@@ -434,6 +453,10 @@ async def main():
                 b["bg"] = bg["src"]
         if b.get("scene") == "SHOTS" and not any(x.get("t") == 0 for x in b.get("shots", [])):
             MEDIA_FAILURES.append(f"beat {i + 1} | shot initial | query none | reason no shot at time zero")
+    if os.environ.get("MEDIA_ONLY") == "1":
+        os.makedirs("preflight", exist_ok=True)
+        with open("preflight/media.json", "w", encoding="utf-8") as f:
+            json.dump({"media": MEDIA_REPORT, "failures": MEDIA_FAILURES}, f, indent=2)
     if MEDIA_FAILURES:
         raise SystemExit("Media preparation failed:\n" + "\n".join(MEDIA_FAILURES))
     if os.environ.get("MEDIA_ONLY") == "1":

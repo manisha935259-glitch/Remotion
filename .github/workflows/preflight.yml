@@ -1,0 +1,31 @@
+name: Media preflight
+on:
+  push:
+    branches: ["arena/2c01b72a-remotion"]
+permissions:
+  contents: read
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install contact sheet dependency
+        run: python3 -m pip install --break-system-packages pillow
+      - name: Download and inspect media only
+        env:
+          PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
+          MEDIA_ONLY: '1'
+        run: python3 director.py
+      - name: Generate contact sheet
+        if: always()
+        run: test ! -f preflight/media.json || python3 scripts/contact_sheet.py
+      - name: Upload media report and contact sheet
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: media-preflight
+          path: |
+            preflight/contact-sheet.jpg
+            preflight/media.json
+          if-no-files-found: warn

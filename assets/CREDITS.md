@@ -7,7 +7,7 @@
 - No SFX files are bundled.
 
 ## NASA picks
-NASA media usage is subject to [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/); third-party rights and individual reuse terms must still be checked. Metadata titles below were reviewed where supplied; licenses, actual download widths, and visual suitability are **NOT VERIFIED**. NASA page size readouts may be erroneous. NASA's PIA23645 is blocked because NASA says its underlying 666px image was enlarged.
+NASA media usage is subject to [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/); third-party rights and individual reuse terms must still be checked. Metadata titles below were reviewed where supplied; licenses, actual download widths, and visual suitability are **NOT VERIFIED**. NASA page size readouts may be erroneous. The original PIA00452 and PIA01374 have explicit historic exceptions in script.json; they are framed at native size if under 1280 pixels. The media-only workflow records measured download widths and preliminary rights status in its artifact.
 
 | Beat | Shot | Source | NASA title / note |
 |---|---|---|---|
@@ -23,29 +23,29 @@ NASA media usage is subject to [NASA media guidelines](https://www.nasa.gov/nasa
 | 3 | c8 | [ARC-1980-AC80-7003](https://images.nasa.gov/details/ARC-1980-AC80-7003) | Voyager 1 Saturn photograph |
 | 5 | e1 | [PIA00144](https://images.nasa.gov/details/PIA00144) | Jupiter with Satellites Io and Europa |
 | 5 | e2 | [PIA00359](https://images.nasa.gov/details/PIA00359) | Jupiter Great Red Spot and White Ovals |
-| 6 | bg_sat | [8109363](https://images.nasa.gov/details/8109363) | Space Science (Saturn system; photo provenance unclear) |
+| 6 | bg_sat | [PIA01374](https://images.nasa.gov/details/PIA01374) | Saturn Ring System, photographed by Voyager 1 on 9 November 1980 |
 | 7 | tit | [ARC-1980-AC80-7007](https://images.nasa.gov/details/ARC-1980-AC80-7007) | Voyager 1 Titan photograph |
 | 8 | g1 | [PIA23681](https://images.nasa.gov/details/PIA23681) | Voyager 1 Perspective for Family Portrait (simulation) |
 | 8 | g2 | [PIA00451](https://images.nasa.gov/details/PIA00451) | Solar System Portrait – 60 Frame Mosaic |
-| 8 | g3 | [PIA23645](https://images.nasa.gov/details/PIA23645) | Pale Blue Dot Revisited (NASA states enlarged from 666px) |
-| 11 | j1 | NASA search: Voyager 1 Team Reacts to Receiving Engineering Data | Dynamic result and license NOT VERIFIED |
+| 8 | g3 | [PIA00452](https://images.nasa.gov/details/PIA00452) | Original Pale Blue Dot (NASA reports 453 x 614) |
+| 11 | j1 | [NASA team reacts video](https://images.nasa.gov/details/JPL-20240425-VOYAGEf-0001-Voyager%201%20Team%20Reacts%20to%20Receiving%20Engineering%20Data%20From%20Spacecraft) | Pinned result; license NOT VERIFIED |
 | 11 | j2 | [PIA25782](https://images.nasa.gov/details/PIA25782) | Voyager’s RTG |
 | 12 | dsn | [PIA23682](https://images.nasa.gov/details/PIA23682) | NASA’s Deep Space Antenna Upgrade to Affect Voyager |
 | 15 | n1 | [PIA14113](https://images.nasa.gov/details/PIA14113) | NOT VERIFIED |
 
-## Dynamic Pixabay searches
-These are unpinned results; creator, asset URL, license and suitability for each returned file are **NOT VERIFIED**. Do not treat these as credits for a finished video.
+## Pinned Pixabay selections
+These pinned Pixabay IDs are subject to the Pixabay Content License; creator, individual rights, suitability and downloaded width remain **NOT VERIFIED** until the workflow report is reviewed.
 
-| Beat | Shot | Query |
+| Beat | Shot | Query and pinned ID |
 |---|---|---|
-| 1 | a1 | stars space dark |
-| 3 | c9 | space nebula flying |
-| 6 | bg_stars | space stars flying |
-| 8 | g4 | earth from space |
-| 8 | g7 | space stars flying |
-| 13 | l1 | deep space stars |
-| 13 | l2 | nebula space |
-| 13 | l3 | galaxy space |
-| 15 | n2 | ocean waves |
-| 15 | n3 | mother kissing baby |
-| 15 | n5 | milky way stars |
+| 1 | a1 | stars space dark (Pixabay ID 215694) |
+| 3 | c9 | space nebula flying (Pixabay ID 151960) |
+| 6 | bg_stars | space stars flying (Pixabay ID 230304) |
+| 8 | g4 | earth from space (Pixabay ID 15296) |
+| 8 | g7 | space stars flying (Pixabay ID 216848) |
+| 13 | l1 | deep space stars (Pixabay ID 216851) |
+| 13 | l2 | nebula space (Pixabay ID 5228) |
+| 13 | l3 | galaxy space (Pixabay ID 192937) |
+| 15 | n2 | ocean waves (Pixabay ID 32141) |
+| 15 | n3 | mother kissing baby (Pixabay ID 115458) |
+| 15 | n5 | milky way stars (Pixabay ID 67382) |
