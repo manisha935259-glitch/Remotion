@@ -518,7 +518,7 @@
         "t": 0,
         "media": {
           "type": "image",
-          "nasa_svs": "voyager-timeline1"
+          "nasa_svs": "voyager-perspective"
         },
         "trans": "fade",
         "move": "still"
@@ -551,8 +551,7 @@
         "cue": "sab-0.2",
         "media": {
           "type": "image",
-          "nasa_id": "PIA00013",
-          "historic_reason": "Voyager 1 original 1977 Earth and Moon photograph."
+          "nasa_id": "101-KSC-77P-229"
         },
         "trans": "rack",
         "move": "still"

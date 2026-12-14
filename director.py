@@ -271,13 +271,13 @@ def nasa_try(spec, name, dmust):
 
 def media(spec, name):
     # Explicitly allow only this NASA-published Voyager trajectory diagram.
-    if spec.get("nasa_svs") == "voyager-timeline1":
-        url = "https://assets.science.nasa.gov/content/dam/science/cds/general/images/2024/04/voyager-timeline1.jpeg"
+    if spec.get("nasa_svs") == "voyager-perspective":
+        url = "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/releases/2017/01/STScI-01EVVBV7ZY6M2VV7FWT1JCHZMR.tif?w=2000&h=1934&fit=clip"
         raw = f"tmp/raw_{name}.jpeg"
         with open(raw, "wb") as f:
             f.write(get(url))
         path = finish(raw, "image", name, 0)
-        LAST_MEDIA.update(source="NASA", id="voyager-timeline1", title="Voyager trajectories (diagram)", license="NASA media guidelines; individual rights NOT VERIFIED")
+        LAST_MEDIA.update(source="NASA", id="voyager-perspective", title="Voyager 1 perspective (artist concept)", license="NASA media guidelines; individual rights NOT VERIFIED")
         return path
     pk = spec.get("pick")
     if pk:
