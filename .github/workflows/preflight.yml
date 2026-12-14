@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install contact sheet dependency
         run: python3 -m pip install --break-system-packages pillow
       - name: Download and inspect media only
@@ -22,7 +22,7 @@ jobs:
         run: test ! -f preflight/media.json || python3 scripts/contact_sheet.py
       - name: Upload media report and contact sheet
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: media-preflight
           path: |
