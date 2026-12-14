@@ -10,8 +10,11 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Install contact sheet dependency
-        run: python3 -m pip install --break-system-packages pillow
+      - name: Install media tools and contact sheet dependency
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 -m pip install --break-system-packages pillow
       - name: Download and inspect media only
         env:
           PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
