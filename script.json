@@ -23,8 +23,9 @@
         "id": "a2",
         "cue": "chitthi-0.3",
         "media": {
-          "pick": "golden#4",
-          "min_width": 400
+          "type": "image",
+          "nasa_id": "PIA17035",
+          "historic_reason": "1977 archival photograph showing the Golden Record and its cover."
         },
         "trans": "zoom",
         "move": "push",
@@ -155,8 +156,9 @@
         "id": "c7",
         "cue": "brihaspati-0.2",
         "media": {
-          "pick": "jupiter#2",
-          "min_width": 300
+          "type": "image",
+          "nasa_id": "PIA00029",
+          "historic_reason": "Voyager 1 historical photograph of Jupiter from 1979."
         },
         "trans": "iris",
         "move": "push",
@@ -314,8 +316,9 @@
         "id": "e1",
         "t": 0,
         "media": {
-          "pick": "jupiter#9",
-          "min_width": 300
+          "type": "image",
+          "nasa_id": "PIA00144",
+          "historic_reason": "Voyager 1 historical photograph of Jupiter, Io and Europa from 1979."
         },
         "trans": "fade",
         "move": "push",
@@ -325,8 +328,9 @@
         "id": "e2",
         "cue": "toofan-0.3",
         "media": {
-          "pick": "jupiter#6",
-          "min_width": 300
+          "type": "image",
+          "nasa_id": "PIA00359",
+          "historic_reason": "Voyager 1 historical photograph of Jupiter Great Red Spot from 1979."
         },
         "trans": "iris",
         "move": "still",
@@ -952,12 +956,12 @@
         "id": "n1",
         "t": 0,
         "media": {
-          "pick": "golden#2",
-          "min_width": 600
+          "type": "image",
+          "nasa_id": "201309120010HQ"
         },
         "trans": "fade",
         "move": "still",
-        "label": "Golden Record"
+        "label": "Golden Record replica"
       },
       {
         "id": "n2",

@@ -31,7 +31,7 @@ NASA media usage is subject to [NASA media guidelines](https://www.nasa.gov/nasa
 | 11 | j1 | [NASA team reacts video](https://images.nasa.gov/details/JPL-20240425-VOYAGEf-0001-Voyager%201%20Team%20Reacts%20to%20Receiving%20Engineering%20Data%20From%20Spacecraft) | Pinned result; license NOT VERIFIED |
 | 11 | j2 | [PIA25782](https://images.nasa.gov/details/PIA25782) | Voyager’s RTG |
 | 12 | dsn | [PIA23682](https://images.nasa.gov/details/PIA23682) | NASA’s Deep Space Antenna Upgrade to Affect Voyager |
-| 15 | n1 | [PIA14113](https://images.nasa.gov/details/PIA14113) | NOT VERIFIED |
+| 15 | n1 | [201309120010HQ](https://images.nasa.gov/details/201309120010HQ) | NASA/Carla Cioffi; Golden Record replica, 2013 |
 
 ## Pinned Pixabay selections
 These pinned Pixabay IDs are subject to the Pixabay Content License; creator, individual rights, suitability and downloaded width remain **NOT VERIFIED** until the workflow report is reviewed.
