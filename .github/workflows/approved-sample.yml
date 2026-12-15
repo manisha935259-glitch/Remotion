@@ -1,0 +1,87 @@
+name: Approved 30-second 540p sample
+on:
+  push:
+    branches: ["arena/2c01b72a-remotion"]
+    paths:
+      - "sample/video/**"
+      - "sample/stills/**"
+      - "scripts/prepare_stills.py"
+      - "scripts/prepare_style_sample.py"
+      - "scripts/inspect_video.py"
+      - ".github/workflows/approved-sample.yml"
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Checkout merged FX library
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: manisha935259-glitch/fx-library
+          ref: 49f22b97f764721749754031af30cc61cd9ee400
+          path: fx-source
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          npm install --no-audit --no-fund
+          python3 -m pip install --break-system-packages 'edge-tts==7.4.2' pillow
+          npx remotion browser ensure
+      - name: Prepare NASA images, locked Edge TTS and CC0 effects
+        run: |
+          python3 scripts/prepare_stills.py
+          python3 scripts/prepare_style_sample.py > prep.log 2>&1 || { tail -5 prep.log | while IFS= read -r line; do echo "::error::$line"; done; exit 1; }
+          cp assets/music.mp3 public/music.mp3
+      - name: Render only thirty seconds at 540p
+        run: |
+          mkdir -p out/frames
+          START=$(date +%s)
+          npx remotion render sample/video/index.tsx Voyager30 out/voyager-30s.mp4 --codec=h264 --scale=0.75 --crf=20 --concurrency=2 --gl=angle --timeout=180000
+          END=$(date +%s)
+          echo "Render seconds: $((END-START))" | tee out/render-time.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Extract one frame per second
+        run: |
+          ffmpeg -y -loglevel error -i out/voyager-30s.mp4 -vf 'fps=1' out/frames/%02d.jpg
+          python3 scripts/inspect_video.py
+      - name: Inspect 00 to 4 seconds
+        run: cat out/FRAMES-00.txt
+      - name: Inspect 05 to 9 seconds
+        run: cat out/FRAMES-05.txt
+      - name: Inspect 10 to 14 seconds
+        run: cat out/FRAMES-10.txt
+      - name: Inspect 15 to 19 seconds
+        run: cat out/FRAMES-15.txt
+      - name: Inspect 20 to 24 seconds
+        run: cat out/FRAMES-20.txt
+      - name: Inspect 25 to 29 seconds
+        run: cat out/FRAMES-25.txt
+      - name: Inspect detail 01
+        run: cat out/DETAIL-01.txt
+      - name: Inspect detail 05
+        run: cat out/DETAIL-05.txt
+      - name: Inspect detail 10
+        run: cat out/DETAIL-10.txt
+      - name: Inspect detail 15
+        run: cat out/DETAIL-15.txt
+      - name: Inspect detail 22
+        run: cat out/DETAIL-22.txt
+      - name: Inspect detail 29
+        run: cat out/DETAIL-29.txt
+      - name: Upload preview and one-second frame extracts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: voyager-style-30s-540p
+          path: |
+            out/voyager-30s.mp4
+            out/frames-contact-sheet.jpg
+            out/frames/*.jpg
+            out/render-time.txt
+          if-no-files-found: error
