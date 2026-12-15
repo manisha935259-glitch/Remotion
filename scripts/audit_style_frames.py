@@ -9,10 +9,17 @@ for n,p in enumerate(files):
  assert max(ImageStat.Stat(im).stddev)>8, f'blank frame: {p}'
  im.thumbnail((240,135)); x=(n%4)*240; y=(n//4)*155; sheet.paste(im,(x,y)); d.text((x+3,y+136),f'{n}s',fill='white')
 sheet.save('out/contact-sheet.jpg',quality=85)
-# Tiny per-second previews exposed as annotations for visual inspection when artifact download is unavailable.
+# Export bounded annotation chunks so inspection works even without artifact access.
+def emit(label, image, quality):
+ out=io.BytesIO(); image.save(out,format='JPEG',quality=quality)
+ data=base64.b64encode(out.getvalue()).decode()
+ for j in range(0,len(data),3000):
+  print(f'::notice title={label}-{j//3000:02}::{data[j:j+3000]}')
 for start in range(0,30,5):
  strip=Image.new('RGB',(140*5,79))
  for k,p in enumerate(files[start:start+5]):
   im=Image.open(p).convert('RGB'); im.thumbnail((140,79)); strip.paste(im,(k*140,0))
- out=io.BytesIO(); strip.save(out,format='JPEG',quality=22)
- print(f'::notice title=FRAMES-{start:02}::{base64.b64encode(out.getvalue()).decode()}')
+ emit(f'FRAMES-{start:02}',strip,25)
+for n in (1,5,9,13,17,21,25,29):
+ im=Image.open(files[n]).convert('RGB'); im.thumbnail((480,270))
+ emit(f'DETAIL-{n:02}',im,35)
