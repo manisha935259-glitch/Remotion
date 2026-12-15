@@ -1,0 +1,67 @@
+name: Nine storyboard stills only
+on:
+  push:
+    branches: ["arena/2c01b72a-remotion"]
+    paths:
+      - "sample/stills/**"
+      - "scripts/prepare_stills.py"
+      - "scripts/contact_stills.py"
+      - ".github/workflows/stills-only.yml"
+permissions:
+  contents: read
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Checkout merged FX library at reviewed revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: manisha935259-glitch/fx-library
+          ref: 49f22b97f764721749754031af30cc61cd9ee400
+          path: fx-source
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+      - name: Install free tools
+        run: |
+          npm install --no-audit --no-fund
+          python3 -m pip install --break-system-packages pillow
+          npx remotion browser ensure
+      - name: Fetch NASA sources and isolate record
+        run: python3 scripts/prepare_stills.py
+      - name: Render nine still frames only
+        run: |
+          mkdir -p out/stills
+          for i in $(seq -w 1 9); do
+            npx remotion still sample/stills/index.tsx "Shot0$i" "out/stills/shot-0$i.png" --frame=60 --gl=angle --timeout=180000
+          done
+          python3 scripts/contact_stills.py
+      - name: Inspect shot 1
+        run: cat out/stills/inspect-01.txt
+      - name: Inspect shot 2
+        run: cat out/stills/inspect-02.txt
+      - name: Inspect shot 3
+        run: cat out/stills/inspect-03.txt
+      - name: Inspect shot 4
+        run: cat out/stills/inspect-04.txt
+      - name: Inspect shot 5
+        run: cat out/stills/inspect-05.txt
+      - name: Inspect shot 6
+        run: cat out/stills/inspect-06.txt
+      - name: Inspect shot 7
+        run: cat out/stills/inspect-07.txt
+      - name: Inspect shot 8
+        run: cat out/stills/inspect-08.txt
+      - name: Inspect shot 9
+        run: cat out/stills/inspect-09.txt
+      - name: Upload contact sheet and full-sized stills
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nine-1280x720-storyboard-stills
+          path: |
+            out/contact-sheet.jpg
+            out/stills/shot-*.png
+          if-no-files-found: error
