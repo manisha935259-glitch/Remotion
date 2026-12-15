@@ -39,10 +39,13 @@ def choose(files):
 def discover(it):
  if it.get('nasa_id'): return choose(nasa_files(it['nasa_id']))
  # JPL page may expose a directly hosted MP4; do not use YouTube or unrelated matches.
- page=html.unescape(readtext(it['page'])).replace('\\/','/')
- urls=re.findall(r'https?://[^\s\"\'<>\\]+?\.(?:mp4|webm)(?:\?[^\s\"\'<>\\]*)?',page,re.I)
- urls=[u.replace('http://','https://',1) for u in urls if trusted(u.replace('http://','https://',1))]
- if urls:return urls[0]
+ try:
+  page=html.unescape(readtext(it['page'])).replace('\\/','/')
+  urls=re.findall(r'https?://[^\s\"\'<>\\]+?\.(?:mp4|webm)(?:\?[^\s\"\'<>\\]*)?',page,re.I)
+  urls=[u.replace('http://','https://',1) for u in urls if trusted(u.replace('http://','https://',1))]
+  if urls:return urls[0]
+ except Exception as e:
+  print('JPL page unavailable:',type(e).__name__, flush=True)
  # Query NASA's video library by title, accept only exact normalized title.
  q=urllib.parse.quote(it['title'])
  data=json.loads(readtext('https://images-api.nasa.gov/search?q='+q+'&media_type=video&page_size=100'))
