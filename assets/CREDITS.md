@@ -78,3 +78,7 @@ Downloaded originals checked as low-resolution previews via preflight: PIA02225 
 | n5 | Wo arabon saal tak bachi reh sakti hai. | Remove 67382: galaxy timelapse does not show the record's survival. The record image continues; future survival is not directly observable. |
 
 All stock licenses and model releases remain NOT VERIFIED. No media-only success demonstrates creative or license approval.
+
+### Background replacement
+
+`bg_stars`: NASA/STScI Hubble observation of the Trumpler 14 star cluster, PIA20468, replacing GSFC_20171208_Archive_e001792. https://photojournal.jpl.nasa.gov/catalog/PIA20468 . This is illustrative imagery, not a view recorded by Voyager. NASA usage guidelines apply; individual rights remain NOT VERIFIED.
