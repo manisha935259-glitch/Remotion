@@ -31,6 +31,55 @@ jobs:
           python3 -m pip install --break-system-packages pillow
       - name: Download and extract silent research stills
         run: python3 research-tool/scripts/footage_research.py
+      - name: Summarize verified files
+        if: always()
+        run: |
+          python3 -c 'import json; d=json.load(open("research-output/manifest.json")); print("::notice title=RESEARCH-SUMMARY::"+json.dumps([{k:x.get(k) for k in ("id","status","width","height","duration","sampled_frames","audio_stream_present","error")} for x in d],separators=(",",":")))'
+      - name: Inspect beauty-1
+        if: always()
+        run: test ! -f research-output/PREVIEW-beauty-1.ann || cat research-output/PREVIEW-beauty-1.ann
+      - name: Inspect beauty-2
+        if: always()
+        run: test ! -f research-output/PREVIEW-beauty-2.ann || cat research-output/PREVIEW-beauty-2.ann
+      - name: Inspect beauty-3
+        if: always()
+        run: test ! -f research-output/PREVIEW-beauty-3.ann || cat research-output/PREVIEW-beauty-3.ann
+      - name: Inspect beauty-4
+        if: always()
+        run: test ! -f research-output/PREVIEW-beauty-4.ann || cat research-output/PREVIEW-beauty-4.ann
+      - name: Inspect beauty-5
+        if: always()
+        run: test ! -f research-output/PREVIEW-beauty-5.ann || cat research-output/PREVIEW-beauty-5.ann
+      - name: Inspect lightday-1
+        if: always()
+        run: test ! -f research-output/PREVIEW-lightday-1.ann || cat research-output/PREVIEW-lightday-1.ann
+      - name: Inspect lightday-2
+        if: always()
+        run: test ! -f research-output/PREVIEW-lightday-2.ann || cat research-output/PREVIEW-lightday-2.ann
+      - name: Inspect lightday-3
+        if: always()
+        run: test ! -f research-output/PREVIEW-lightday-3.ann || cat research-output/PREVIEW-lightday-3.ann
+      - name: Inspect launch
+        if: always()
+        run: test ! -f research-output/PREVIEW-launch.ann || cat research-output/PREVIEW-launch.ann
+      - name: Inspect film-1977
+        if: always()
+        run: test ! -f research-output/PREVIEW-film-1977.ann || cat research-output/PREVIEW-film-1977.ann
+      - name: Inspect jupiter
+        if: always()
+        run: test ! -f research-output/PREVIEW-jupiter.ann || cat research-output/PREVIEW-jupiter.ann
+      - name: Inspect saturn
+        if: always()
+        run: test ! -f research-output/PREVIEW-saturn.ann || cat research-output/PREVIEW-saturn.ann
+      - name: Inspect trajectory
+        if: always()
+        run: test ! -f research-output/PREVIEW-trajectory.ann || cat research-output/PREVIEW-trajectory.ann
+      - name: Inspect pale-blue-dot-context
+        if: always()
+        run: test ! -f research-output/PREVIEW-pale-blue-dot-context.ann || cat research-output/PREVIEW-pale-blue-dot-context.ann
+      - name: Inspect team-2024
+        if: always()
+        run: test ! -f research-output/PREVIEW-team-2024.ann || cat research-output/PREVIEW-team-2024.ann
       - name: Upload sheets and manifest (no video or audio)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

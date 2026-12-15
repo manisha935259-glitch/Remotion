@@ -93,8 +93,7 @@ with tempfile.TemporaryDirectory() as temp:
    emit('PREVIEW-'+it['id'],thumb)
    result.update({'status':'ok','sampled_frames':len(fs),'sheets':math.ceil(len(fs)/48)})
   except Exception as e:result['error']=f'{type(e).__name__}: {str(e)[:240]}'
-  print('::notice title=RESULT-'+it['id']+'::'+json.dumps({k:result.get(k) for k in ('status','width','height','duration','sampled_frames','audio_stream_present','error')},ensure_ascii=True))
-  if (OUT/('PREVIEW-'+it['id']+'.ann')).exists(): print((OUT/('PREVIEW-'+it['id']+'.ann')).read_text(),end='')
+  print(it['id'], result['status'], flush=True)
   if 'dest' in locals():dest.unlink(missing_ok=True)
 json.dump(results,open(OUT/'manifest.json','w'),indent=2,ensure_ascii=False)
 with open(OUT/'README.md','w') as f:
