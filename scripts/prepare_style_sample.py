@@ -29,7 +29,7 @@ async def voice():
 asyncio.run(voice())
 # Pinned NASA original renditions; no stock, invented objects, or library modifications.
 for name,url in {
- 'record.jpg':'https://images-assets.nasa.gov/image/PIA17035/PIA17035~orig.jpg',
+ 'record.jpg':'https://images-assets.nasa.gov/image/PIA21741/PIA21741~orig.jpg',
  'stars.jpg':'https://images-assets.nasa.gov/image/PIA20468/PIA20468~orig.jpg',
  'voyager.jpg':'https://images-assets.nasa.gov/image/101-KSC-77P-229/101-KSC-77P-229~orig.jpg',
  'launch.jpg':'https://images-assets.nasa.gov/image/PIA21746/PIA21746~orig.jpg',

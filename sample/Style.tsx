@@ -18,12 +18,14 @@ export const Style: React.FC=()=>{
  const scene=spoken<0 ? 0 : spoken<4 ? slot%3 : spoken===4 ? 3 : spoken===5 ? 4 : spoken===6 ? 5 : spoken===7 ? 6 : 7;
  const drift=interpolate(f,[0,112],[0,18],{extrapolateRight:'clamp'});
  const shot=shotImages[scene];
+ const left=scene===1?430:scene===2?95:scene%2?300:280;
+ const clip=scene===1?'ellipse(49% 49% at 50% 50%)':scene===2?'polygon(0 4%,100% 0,98% 96%,2% 100%)':'polygon(1% 1%,99% 0,100% 99%,0 100%)';
  const caption=timings.find(x=>frame/FPS>=x.start && frame/FPS<x.end)?.caption || '';
  return <AbsoluteFill style={{backgroundColor:navy,color:cream,fontFamily:'DejaVu Sans, Arial, sans-serif',overflow:'hidden'}}>
   <AbsoluteFill style={{opacity:.36,transform:`scale(1.12) translateX(${-drift/3}px)`}}><Img src={staticFile('style/stars.jpg')} style={{width:'100%',height:'100%',objectFit:'cover',filter:'saturate(.25) brightness(.43)'}}/></AbsoluteFill>
   <div style={{position:'absolute',left:0,top:0,width:960,height:540,background:'linear-gradient(90deg, rgba(16,28,43,.65),transparent 50%,rgba(16,28,43,.3))'}}/>
-  <div style={{position:'absolute',left:scene%2?290:270,top:68,width:420,height:270,background:cream,transform:`rotate(${scene%2?2:-2}deg) translateX(${drift/2}px)`,boxShadow:'0 14px 35px #0008'}}/>
-  <div style={{position:'absolute',left:scene%2?300:280,top:78,width:400,height:250,overflow:'hidden',transform:`rotate(${scene%2?2:-2}deg) translateX(${drift}px)`,background:'#263444',clipPath:'polygon(1% 1%,99% 0,100% 99%,0 100%)'}}><Img src={staticFile('style/'+shot)} style={{width:'100%',height:'100%',objectFit:'cover',transform:`scale(${1+f/2200})`}}/></div>
+  <div style={{position:'absolute',left:left-10,top:68,width:420,height:270,background:cream,transform:`rotate(${scene%2?2:-2}deg) translateX(${drift/2}px)`,boxShadow:'0 14px 35px #0008'}}/>
+  <div style={{position:'absolute',left,top:78,width:400,height:250,overflow:'hidden',transform:`rotate(${scene%2?2:-2}deg) translateX(${drift}px)`,background:'#263444',clipPath:clip}}><Img src={staticFile('style/'+shot)} style={{width:'100%',height:'100%',objectFit:'cover',transform:`scale(${1+f/2200})`}}/></div>
   <Draw f={f} scene={scene}/>
   {scene===3&&<div style={{position:'absolute',left:720,top:130,fontSize:86,fontWeight:900,color:yellow,letterSpacing:-4}}>49</div>}
   {scene===5&&<div style={{position:'absolute',left:70,top:112,fontSize:48,fontWeight:900,color:yellow}}>1 DAY</div>}

@@ -13,8 +13,9 @@ sheet.save('out/contact-sheet.jpg',quality=85)
 def emit(label, image, quality):
  out=io.BytesIO(); image.save(out,format='JPEG',quality=quality)
  data=base64.b64encode(out.getvalue()).decode()
- for j in range(0,len(data),3000):
-  print(f'::notice title={label}-{j//3000:02}::{data[j:j+3000]}')
+ with open(f'out/{label}.annotations','w') as f:
+  for j in range(0,len(data),3000):
+   f.write(f'::notice title={label}-{j//3000:02}::{data[j:j+3000]}\n')
 for start in range(0,30,5):
  strip=Image.new('RGB',(140*5,79))
  for k,p in enumerate(files[start:start+5]):
