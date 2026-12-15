@@ -1,6 +1,13 @@
 name: 30s style sample
 on:
   workflow_dispatch:
+  push:
+    branches: ["arena/2c01b72a-remotion"]
+    paths:
+      - "sample/**"
+      - "scripts/prepare_style_sample.py"
+      - "scripts/audit_style_frames.py"
+      - ".github/workflows/style-sample.yml"
 permissions:
   contents: read
 jobs:
