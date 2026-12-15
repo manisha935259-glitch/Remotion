@@ -22,11 +22,11 @@ jobs:
       - name: Dependencies
         run: |
           npm install --no-audit --no-fund
-          python3 -m pip install --break-system-packages 'edge-tts==7.2.7' pillow
+          python3 -m pip install --break-system-packages 'edge-tts==7.4.2' pillow
           npx remotion browser ensure
       - name: Prepare locked narration and real NASA media
         run: |
-          python3 scripts/prepare_style_sample.py
+          python3 scripts/prepare_style_sample.py > prep.log 2>&1 || { tail -30 prep.log | while IFS= read -r line; do echo "::error::$line"; done; exit 1; }
           cp assets/music.mp3 public/music.mp3
       - name: Render exactly 30 seconds at 540p
         run: |
