@@ -196,6 +196,12 @@ def fetch_nasa(nid, mtype, name, clip, historic_reason=None):
         raw = "tmp/raw_" + re.sub(r"\W", "_", name) + os.path.splitext(u)[1]
         try:
             open(raw, "wb").write(get(u))
+            if nid == "PIA04200" and mtype == "image":
+                # Remove the black wedge at the upper right of this Hubble mosaic.
+                cropped = "tmp/cropped_" + re.sub(r"\W", "_", name) + ".png"
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw,
+                                "-vf", "crop=trunc(iw*0.88/2)*2:ih:0:0", cropped], check=True)
+                raw = cropped
             return finish(raw, mtype, name, clip, historic_reason)
         except Exception as e:
             MEDIA_REASONS.append(f"{nid}: {type(e).__name__}: {str(e)[:120]}")

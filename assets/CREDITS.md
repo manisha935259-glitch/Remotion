@@ -82,3 +82,5 @@ All stock licenses and model releases remain NOT VERIFIED. No media-only success
 ### Background replacement
 
 `bg_stars`: NASA/STScI Hubble observation of the Trumpler 14 star cluster, PIA20468, replacing GSFC_20171208_Archive_e001792. https://photojournal.jpl.nasa.gov/catalog/PIA20468 . This is illustrative imagery, not a view recorded by Voyager. NASA usage guidelines apply; individual rights remain NOT VERIFIED.
+
+`g7` PIA04200: the rightmost 12% of the Hubble mosaic is cropped to remove its black corner wedge; source attribution above is unchanged. The crop applies in preflight and production.
