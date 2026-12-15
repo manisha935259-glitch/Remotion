@@ -26,10 +26,11 @@ export const Style: React.FC=()=>{
   <div style={{position:'absolute',left:0,top:0,width:960,height:540,background:'linear-gradient(90deg, rgba(16,28,43,.65),transparent 50%,rgba(16,28,43,.3))'}}/>
   <div style={{position:'absolute',left:left-10,top:68,width:420,height:270,background:cream,transform:`rotate(${scene%2?2:-2}deg) translateX(${drift/2}px)`,boxShadow:'0 14px 35px #0008'}}/>
   <div style={{position:'absolute',left,top:78,width:400,height:250,overflow:'hidden',transform:`rotate(${scene%2?2:-2}deg) translateX(${drift}px)`,background:'#263444',clipPath:clip}}><Img src={staticFile('style/'+shot)} style={{width:'100%',height:'100%',objectFit:'cover',transform:`scale(${1+f/2200})`}}/></div>
+  {scene===5&&<div style={{position:"absolute",left:86,top:230,width:125,height:125,borderRadius:"50%",overflow:"hidden",border:`3px solid ${cream}`,boxShadow:"0 8px 24px #0008"}}><Img src={staticFile("style/earth.jpg")} style={{width:"100%",height:"100%",objectFit:"cover"}}/></div>}
   <Draw f={f} scene={scene}/>
-  {scene===3&&<div style={{position:'absolute',left:720,top:130,fontSize:86,fontWeight:900,color:yellow,letterSpacing:-4}}>49</div>}
+  {scene===3&&<div style={{position:'absolute',left:765,top:130,fontSize:86,fontWeight:900,color:yellow,letterSpacing:-4}}>49</div>}
   {scene===5&&<div style={{position:'absolute',left:70,top:112,fontSize:48,fontWeight:900,color:yellow}}>1 DAY</div>}
-  {scene===6&&<div style={{position:'absolute',left:66,top:105,fontSize:35,fontWeight:900,color:cream}}>VOYAGER 1</div>}
+  {scene===6&&<div style={{position:'absolute',left:60,top:105,fontSize:26,fontWeight:900,color:cream}}>VOYAGER 1</div>}
   {scene===7&&<div style={{position:'absolute',left:65,top:105,fontSize:34,fontWeight:900,color:yellow}}>5 SEP 1977</div>}
   <Noise/>
   <div style={{position:'absolute',left:65,right:65,bottom:34,height:94,display:'flex',justifyContent:'center',alignItems:'center',textAlign:'center',fontWeight:700,fontSize:25,lineHeight:1.25,textShadow:'0 2px 6px #000, 0 1px 2px #000',background:'linear-gradient(90deg,transparent,rgba(8,16,26,.88) 12%,rgba(8,16,26,.88) 88%,transparent)',padding:'0 18px',boxSizing:'border-box'}}>{caption}</div>
