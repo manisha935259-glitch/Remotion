@@ -30,15 +30,20 @@ jobs:
       missing: ${{ steps.plan.outputs.missing }}
     steps:
       - name: Get code
-        run: git clone --depth 1 https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} .
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
       - name: Tools
         run: |
           which ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
           python3 -m pip install --break-system-packages edge-tts
       - name: Music
+        env:
+          PREVIEW_END: ${{ inputs.t_to }}
+          RENDER_SCALE: ${{ inputs.scale }}
         run: |
           mkdir -p public/media public/voice
-          if [ -f assets/music.mp3 ]; then
+          if python3 -c 'import os,sys; sys.exit(0 if float(os.environ["PREVIEW_END"]) > 0 and 0 < float(os.environ["RENDER_SCALE"]) < 1 else 1)' && [ -f assets/music.mp3 ]; then
             ffmpeg -y -loglevel error -i assets/music.mp3 -t 240 -vn -map_metadata -1 -ac 2 -ar 44100 -b:a 128k public/music.mp3 || rm -f public/music.mp3
           fi
           ls -la public

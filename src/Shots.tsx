@@ -41,7 +41,7 @@ const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
     x1 = (0.5 - (fa + fc / 2)) * W * sf;
     y1 = (0.5 - (fb + fd / 2)) * H * sf;
   }
-  const sc = sc0 + (sc1 - sc0) * k;
+  const sc = shot.nativeWidth ? 1 : sc0 + (sc1 - sc0) * k;
   const mx = x0 + (x1 - x0) * k + noise2D("sx", lt * 0.6, 0) * 5;
   const my = y0 + (y1 - y0) * k + noise2D("sy", 0, lt * 0.6) * 4;
   const ry = r0 + (r1 - r0) * k;
@@ -83,6 +83,9 @@ const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
     if (kind === "video") {
       return <OffthreadVideo src={src} muted style={{width: "100%", height: "100%", objectFit: "cover"}} />;
     }
+    if (shot.nativeWidth) {
+      return <Img src={src} style={{position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: shot.nativeWidth, maxHeight: "90%", objectFit: "contain"}} />;
+    }
     if (fit === "cover") {
       return <Img src={src} style={{width: "100%", height: "100%", objectFit: "cover"}} />;
     }
@@ -102,11 +105,11 @@ const ShotView: React.FC<{shot: Shot; dur: number}> = ({shot, dur}) => {
         opacity: op, clipPath: clip, WebkitClipPath: clip,
         maskImage: mask, WebkitMaskImage: mask,
         filter: `blur(${blur}px) hue-rotate(${hue}deg)`,
-        transform: `perspective(1800px) translateX(${tx}px) rotateY(${rot}deg) scale(${mult})`,
+        transform: `perspective(1800px) translateX(${tx}px) rotateY(${rot}deg) scale(${shot.nativeWidth ? 1 : mult})`,
       }}>
         <AbsoluteFill style={{
           overflow: "hidden", background: "#04060c",
-          transform: `translate(${mx}px, ${my}px) perspective(1600px) rotateY(${ry}deg) scale(${sc})`,
+          transform: `translate(${shot.nativeWidth ? 0 : mx}px, ${shot.nativeWidth ? 0 : my}px) perspective(1600px) rotateY(${ry}deg) scale(${sc})`,
         }}>
           {media()}
         </AbsoluteFill>

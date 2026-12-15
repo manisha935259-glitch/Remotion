@@ -125,6 +125,9 @@ export const LayerView: React.FC<{layer: Layer}> = ({layer}) => {
     if (layer.kind === "video") {
       return <OffthreadVideo src={staticFile(layer.src)} muted style={{width: "100%", height: "100%", objectFit: fit}} />;
     }
+    if (layer.nativeWidth) {
+      return <Img src={staticFile(layer.src)} style={{position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: layer.nativeWidth, maxWidth: "100%", maxHeight: "100%", objectFit: "contain"}} />;
+    }
     if (fx) {
       const [a, b, c, d] = fx;
       return (
@@ -144,7 +147,7 @@ export const LayerView: React.FC<{layer: Layer}> = ({layer}) => {
     <div style={{
       position: "absolute", left: x - w / 2, top: y - (isText ? 0 : h / 2), width: w,
       height: isText ? "auto" : h, opacity: o,
-      transform: `perspective(1600px) rotateY(${rx}deg) rotate(${r}deg) scale(${s})`,
+      transform: `perspective(1600px) rotateY(${rx}deg) rotate(${r}deg) scale(${layer.nativeWidth ? Math.min(1, s) : s})`,
       filter: `blur(${blur}px) brightness(${1 - 0.72 * dim})${layer.shadow ? " drop-shadow(0 28px 50px rgba(0,0,0,.85))" : ""}`,
     }}>
       <div style={{width: "100%", height: "100%", clipPath: clip, WebkitClipPath: clip,
