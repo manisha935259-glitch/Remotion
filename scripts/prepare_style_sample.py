@@ -33,7 +33,7 @@ for name,url in {
  'stars.jpg':'https://images-assets.nasa.gov/image/PIA20468/PIA20468~orig.jpg',
  'voyager.jpg':'https://images-assets.nasa.gov/image/101-KSC-77P-229/101-KSC-77P-229~orig.jpg',
  'launch.jpg':'https://images-assets.nasa.gov/image/PIA21746/PIA21746~orig.jpg',
- 'earth.jpg':'https://images-assets.nasa.gov/image/PIA02265/PIA02265~orig.jpg',
+ 'earth.jpg':'https://images-assets.nasa.gov/image/PIA00013/PIA00013~orig.jpg',
 }.items():
     req=urllib.request.Request(url,headers={'User-Agent':'style-sample/1.0'})
     with urllib.request.urlopen(req,timeout=90) as r, open(root/name,'wb') as f: f.write(r.read())
