@@ -1,0 +1,46 @@
+name: 30s style sample
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+      - name: Dependencies
+        run: |
+          npm install --no-audit --no-fund
+          python3 -m pip install --break-system-packages 'edge-tts==7.2.7' pillow
+          npx remotion browser ensure
+      - name: Prepare locked narration and real NASA media
+        run: |
+          python3 scripts/prepare_style_sample.py
+          cp assets/music.mp3 public/music.mp3
+      - name: Render exactly 30 seconds at 540p
+        run: |
+          mkdir -p out/frames
+          START=$(date +%s)
+          npx remotion render sample/index.tsx StyleSample out/style-sample.mp4 --codec=h264 --crf=20 --concurrency=2
+          END=$(date +%s)
+          echo "Render seconds: $((END-START))" | tee out/render-time.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Extract and audit frames
+        run: |
+          ffmpeg -y -loglevel error -i out/style-sample.mp4 -vf 'fps=1' out/frames/%02d.jpg
+          python3 scripts/audit_style_frames.py
+          ffprobe -v error -show_entries format=duration -of default=nw=1 out/style-sample.mp4 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload preview and frame inspection
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: style-sample-540p
+          path: |
+            out/style-sample.mp4
+            out/render-time.txt
+            out/contact-sheet.jpg
+            out/frames/
+          if-no-files-found: error

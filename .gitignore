@@ -1,0 +1,6 @@
+node_modules/
+public/
+tmp/
+out/
+__pycache__/
+image-search/
