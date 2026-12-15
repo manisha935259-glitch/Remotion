@@ -21,7 +21,6 @@ export type Reveal = {
 };
 
 export type Layer = {
-  nativeWidth?: number;
   id: string;
   kind: "image" | "video" | "text";
   src?: string;
@@ -94,7 +93,6 @@ export type ModelLabel = {
 };
 
 export type Shot = {
-  nativeWidth?: number;
   id: string;
   kind?: "image" | "video";
   src?: string;

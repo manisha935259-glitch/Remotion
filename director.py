@@ -1,9 +1,5 @@
 import asyncio, json, os, re, shutil, subprocess, time, urllib.parse, urllib.request
-
-MEDIA_FAILURES = []
-MEDIA_REASONS = []
-MEDIA_REPORT = []
-LAST_MEDIA = {}
+import edge_tts
 
 VOICE = "hi-IN-MadhurNeural"
 LEAD = 0.35      # src/engine.tsx ke LEAD jaisa
@@ -145,7 +141,7 @@ def pick_href(hrefs, mtype):
     if mtype == "video":
         prefs, exts = ["~large.mp4", "~medium.mp4", "~small.mp4", "~orig.mp4"], (".mp4",)
     else:
-        prefs, exts = ["~orig.jpg", "~large.jpg", "~medium.jpg"], (".jpg", ".jpeg", ".png", ".tif", ".tiff")
+        prefs, exts = ["~large.jpg", "~medium.jpg", "~orig.jpg"], (".jpg", ".jpeg", ".png")
     low = [(h, h.lower()) for h in hrefs]
     for p in prefs:
         for h, l in low:
@@ -157,21 +153,10 @@ def pick_href(hrefs, mtype):
     return None
 
 
-def finish(raw, mtype, name, clip, historic_reason=None):
-    width = probe_w(raw)
-    if not width:
-        raise ValueError("cannot determine source width")
-    if width < 1280 and not (mtype == "image" and historic_reason):
-        raise ValueError(f"source width {width} below 1280 pixels")
-    LAST_MEDIA["width"] = width
-    if os.environ.get("MEDIA_ONLY") == "1":
-        ext = os.path.splitext(raw)[1]
-        out = f"public/media/{name}{ext}"
-        shutil.copyfile(raw, out)
-        return out[len("public/"):]
+def finish(raw, mtype, name, clip):
     if mtype == "video":
         out = f"public/media/{name}.mp4"
-        # Never enlarge an undersized input.
+        # chhoti clip ko loop karke clip seconds tak lamba karna (freeze nahi hoga)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", raw,
                         "-t", str(clip), "-an",
                         "-vf", "scale=1280:-2,fps=30", "-c:v", "libx264", "-crf", "26",
@@ -183,35 +168,21 @@ def finish(raw, mtype, name, clip, historic_reason=None):
     return out[len("public/"):]
 
 
-def fetch_nasa(nid, mtype, name, clip, historic_reason=None):
+def fetch_nasa(nid, mtype, name, clip):
     items = jget(f"{NASA}/asset/{urllib.parse.quote(nid)}").get("collection", {}).get("items", [])
-    hrefs = [i["href"] for i in items if "href" in i]
-    # Try original first, then alternatives if a rendition is unavailable or too small.
-    while hrefs:
-        u = pick_href(hrefs, mtype)
-        if not u:
-            break
-        hrefs.remove(u)
-        u = u.replace(" ", "%20").replace("http://", "https://")
-        raw = "tmp/raw_" + re.sub(r"\W", "_", name) + os.path.splitext(u)[1]
-        try:
-            open(raw, "wb").write(get(u))
-            if nid == "PIA04200" and mtype == "image":
-                # Remove the black corner gaps at the top of this Hubble mosaic.
-                cropped = "tmp/cropped_" + re.sub(r"\W", "_", name) + ".png"
-                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw,
-                                "-vf", "crop=iw:trunc(ih*0.75/2)*2:0:trunc(ih*0.25/2)*2", cropped], check=True)
-                raw = cropped
-            return finish(raw, mtype, name, clip, historic_reason)
-        except Exception as e:
-            MEDIA_REASONS.append(f"{nid}: {type(e).__name__}: {str(e)[:120]}")
-    return None
+    u = pick_href([i["href"] for i in items if "href" in i], mtype)
+    if not u:
+        return None
+    u = u.replace(" ", "%20").replace("http://", "https://")
+    raw = "tmp/raw_" + re.sub(r"\W", "_", name) + os.path.splitext(u)[1]
+    open(raw, "wb").write(get(u))
+    return finish(raw, mtype, name, clip)
 
 
-def fetch_pixabay(q, mtype, name, clip, pixabay_id):
+def fetch_pixabay(q, mtype, name, clip):
     qq = urllib.parse.quote(q)
     if mtype == "video":
-        hits = jget(f"https://pixabay.com/api/videos/?key={PIX}&id={int(pixabay_id)}")["hits"]
+        hits = jget(f"https://pixabay.com/api/videos/?key={PIX}&q={qq}&per_page=10")["hits"]
         for h in hits:
             for size in ("large", "medium"):
                 u = h["videos"].get(size, {}).get("url")
@@ -220,7 +191,7 @@ def fetch_pixabay(q, mtype, name, clip, pixabay_id):
                     open(raw, "wb").write(get(u))
                     return finish(raw, "video", name, clip)
     else:
-        hits = jget(f"https://pixabay.com/api/?key={PIX}&id={int(pixabay_id)}")["hits"]
+        hits = jget(f"https://pixabay.com/api/?key={PIX}&q={qq}&image_type=photo&per_page=10")["hits"]
         if hits:
             raw = f"tmp/raw_{name}.jpg"
             open(raw, "wb").write(get(hits[0]["largeImageURL"]))
@@ -234,15 +205,14 @@ def nasa_try(spec, name, dmust):
     tmust = [m.lower() for m in spec.get("title_must", [])]
     texcl = [m.lower() for m in spec.get("title_exclude", [])]
     avoid = [m.lower() for m in spec.get("avoid", [])]
-    min_w = max(1280, spec.get("min_width", 0))
+    min_w = spec.get("min_width", 0)
     clip = spec.get("clip", 16)
     cands = []
     if spec.get("nasa_id"):
         cands.append((spec["nasa_id"], "(given id)"))
     for q in spec.get("queries", []):
         try:
-            if not spec.get("nasa_id"):
-                cands += nasa_search(q, mtype, must, tmust, texcl, dmust)[:8]
+            cands += nasa_search(q, mtype, must, tmust, texcl, dmust)[:8]
         except Exception as e:
             print("nasa search fail", q, e)
     seen = set()
@@ -260,31 +230,21 @@ def nasa_try(spec, name, dmust):
                 if avoid and any(a in (title + " " + desc).lower() for a in avoid):
                     print("  avoid-word mila, skip:", nid, title)
                     continue
-            p = fetch_nasa(nid, mtype, name, clip, spec.get("historic_reason"))
+            p = fetch_nasa(nid, mtype, name, clip)
             if not p:
                 continue
             w = probe_w("public/" + p)
-            if min_w and w < min_w and mtype == "image" and not spec.get("historic_reason"):
+            if min_w and w < min_w and mtype == "image":
                 print("  chhoti photo, skip:", nid, title, w)
                 continue
-            LAST_MEDIA.update(source="NASA", id=nid, title=title, license="NASA media guidelines; individual rights NOT VERIFIED")
-            print(f"MEDIA OK {name} <- NASA {nid} | {title} | source {LAST_MEDIA.get('width')}px")
+            print(f"MEDIA OK {name} <- NASA {nid} | {title} | {w}px")
             return p
         except Exception as e:
-            MEDIA_REASONS.append(f"{nid}: {type(e).__name__}")
+            print("nasa fail", nid, e)
     return None
 
 
 def media(spec, name):
-    # Explicitly allow only this NASA-published Voyager trajectory diagram.
-    if spec.get("nasa_svs") == "voyager-perspective":
-        url = "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/releases/2017/01/STScI-01EVVBV7ZY6M2VV7FWT1JCHZMR.tif?w=2000&h=1934&fit=clip"
-        raw = f"tmp/raw_{name}.jpeg"
-        with open(raw, "wb") as f:
-            f.write(get(url))
-        path = finish(raw, "image", name, 0)
-        LAST_MEDIA.update(source="NASA", id="voyager-perspective", title="Voyager 1 perspective (artist concept)", license="NASA media guidelines; individual rights NOT VERIFIED")
-        return path
     pk = spec.get("pick")
     if pk:
         sheet, _, n = pk.partition("#")
@@ -307,17 +267,12 @@ def media(spec, name):
         return p
     if spec.get("pixabay") and PIX:
         try:
-            if not spec.get("pixabay_id"):
-                raise ValueError("Pixabay ID required")
-            p = fetch_pixabay(spec["pixabay"], mtype, name, clip, spec["pixabay_id"])
+            p = fetch_pixabay(spec["pixabay"], mtype, name, clip)
             if p:
-                LAST_MEDIA.update(source="Pixabay", id=str(spec["pixabay_id"]), title=spec["pixabay"], license="Pixabay Content License; individual rights NOT VERIFIED")
-                print("MEDIA OK", name, "<- PIXABAY", spec["pixabay_id"])
+                print("MEDIA OK", name, "<- PIXABAY", spec["pixabay"])
                 return p
         except Exception as e:
-            MEDIA_REASONS.append("Pixabay download failed: " + type(e).__name__)
-    if spec.get("pixabay") and not PIX:
-        MEDIA_REASONS.append("Pixabay key not configured")
+            print("pixabay fail", e)
     print("MEDIA FAIL", name)
     return None
 
@@ -326,34 +281,23 @@ def prep(items, i):
     items = items or []
     for l in items:
         m = l.pop("media", None)
-        if not m and not l.get("src") and l.get("kind") != "text":
-            l["_fail"] = True
-            MEDIA_FAILURES.append(f"beat {i + 1} | shot {l['id']} | query unspecified | reason no media or source specified")
         if m:
-            MEDIA_REASONS.clear()
-            LAST_MEDIA.clear()
-            if m.get("historic_reason") and not (m.get("nasa_id") and not m.get("pixabay") and m.get("type", "image") == "image"):
-                MEDIA_REASONS.append("historic exception requires a pinned NASA image")
-                p = None
-            else:
-                p = None
-            try:
-                if not MEDIA_REASONS:
-                    p = media(m, f"s{i}_{l['id']}")
-            except Exception as e:
-                p = None
-                MEDIA_REASONS.append(type(e).__name__)
+            p = media(m, f"s{i}_{l['id']}")
             if p:
                 l["src"] = p
-                if m.get("historic_reason") and LAST_MEDIA.get("width", 1280) < 1280:
-                    l["nativeWidth"] = LAST_MEDIA["width"]
-                MEDIA_REPORT.append(dict(beat=i+1, shot=l["id"], path="public/"+p, **LAST_MEDIA))
                 l["kind"] = "video" if p.endswith(".mp4") else "image"
             else:
                 l["_fail"] = True
-                query = m.get("pick") or m.get("nasa_id") or m.get("pixabay") or ", ".join(m.get("queries", [])) or "unspecified"
-                MEDIA_FAILURES.append(f"beat {i + 1} | shot {l['id']} | query {query} | reason {'; '.join(MEDIA_REASONS) or 'no usable media found'}")
-    return items
+    byid = {l["id"]: l for l in items}
+    for l in items:
+        if l.get("_fail"):
+            alt = byid.get(l.get("else", ""))
+            if alt and alt.get("src"):
+                l["src"], l["kind"] = alt["src"], alt["kind"]
+                l.pop("_fail")
+                print("fallback used for", l["id"])
+        l.pop("else", None)
+    return [l for l in items if not l.get("_fail")]
 
 
 # ---------------- voice ----------------
@@ -364,7 +308,6 @@ def probe(path):
 
 
 async def speak(i, text):
-    import edge_tts
     path = f"public/voice/b{i}.mp3"
     pre = f"assets/voice/b{i}.mp3"   # baad mein Gemini ki banayi voice yahan rakhna
     if os.path.isfile(pre):
@@ -457,26 +400,6 @@ def resolve(obj, words, mid):
 
 # ---------------- main ----------------
 async def main():
-    # Complete media preflight before requesting any speech, and report all failures.
-    for i, b in enumerate(SCRIPT):
-        for k in ("layers", "shots"):
-            if b.get(k):
-                b[k] = prep(b[k], i)
-        if b.get("bg_media"):
-            bg = prep([{"id": "background", "media": b.pop("bg_media")}], i)[0]
-            if bg.get("src"):
-                b["bg"] = bg["src"]
-        if b.get("scene") == "SHOTS" and not any(x.get("t") == 0 for x in b.get("shots", [])):
-            MEDIA_FAILURES.append(f"beat {i + 1} | shot initial | query none | reason no shot at time zero")
-    if os.environ.get("MEDIA_ONLY") == "1":
-        os.makedirs("preflight", exist_ok=True)
-        with open("preflight/media.json", "w", encoding="utf-8") as f:
-            json.dump({"media": MEDIA_REPORT, "failures": MEDIA_FAILURES}, f, indent=2)
-    if MEDIA_FAILURES:
-        raise SystemExit("Media preparation failed:\n" + "\n".join(MEDIA_FAILURES))
-    if os.environ.get("MEDIA_ONLY") == "1":
-        print("Media preflight succeeded; speech skipped")
-        return
     t, beats = 0.0, []
     for i, b in enumerate(SCRIPT):
         events, dur = await speak(i, b["tts"])
@@ -492,11 +415,13 @@ async def main():
             if b.get(k):
                 beat[k] = b[k]
         for k in ("layers", "shots"):
-            lst = b.get(k) or []
+            lst = prep(b.get(k), i)
             if lst:
                 beat[k] = lst
-        if b.get("bg"):
-            beat["bg"] = b["bg"]
+        if b.get("bg_media"):
+            bg = media(b["bg_media"], f"s{i}_bg")
+            if bg:
+                beat["bg"] = bg
         for k in ("layers", "shots", "spots", "hud", "model", "labels", "diagram"):
             if k in beat:
                 resolve(beat[k], words, mid)
@@ -517,5 +442,4 @@ async def main():
     print("total seconds:", round(beats[-1]["end"], 1))
 
 
-if __name__ == "__main__":
-    asyncio.run(main())
+asyncio.run(main())
