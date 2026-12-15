@@ -18,16 +18,14 @@ for b in beats:
 if k == 0:
     sys.exit("koi voice file nahi mili")
 
-voice_mix = "".join(labels) + f"amix=inputs={k}:normalize=0:dropout_transition=0"
+filt.append("".join(labels) + f"amix=inputs={k}:normalize=0:dropout_transition=0,asplit=2[vo][sc]")
 if os.path.isfile("public/music.mp3"):
-    filt.append(voice_mix + ",asplit=2[vo][sc]")
     ins += ["-stream_loop", "-1", "-i", "public/music.mp3"]
     filt.append(f"[{k}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume={VOL},"
                 f"afade=t=in:d=3,afade=t=out:st={total - 5:.2f}:d=5[m]")
     filt.append("[m][sc]sidechaincompress=threshold=0.04:ratio=3:attack=30:release=700[d]")
     filt.append("[vo][d]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-16:TP=-1.5:LRA=11[out]")
 else:
-    filt.append(voice_mix + "[vo]")
     print("music nahi mila, sirf voice")
     filt.append("[vo]loudnorm=I=-16:TP=-1.5:LRA=11[out]")
 

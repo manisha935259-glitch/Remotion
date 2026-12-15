@@ -1,0 +1,29 @@
+name: Calibrate model
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  calib:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Get code
+        run: git clone --depth 1 https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} .
+      - name: Model file
+        run: |
+          mkdir -p public
+          cp assets/voyager.glb public/voyager.glb
+          ls -lh public
+      - run: npm install
+      - run: npx remotion browser ensure
+      - name: Render views
+        run: npx remotion render src/index.ts Calib out/calib --sequence --image-format=png --scale=0.75 --gl=swangle --timeout=300000 --concurrency=1
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -lh out/calib
+          gh release create "calib-${{ github.run_number }}" out/calib/*.png --prerelease --title "Calibration ${{ github.run_number }}" --notes "model views" --repo ${{ github.repository }}
